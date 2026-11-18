@@ -26,7 +26,7 @@ public static class SelfTest
 
     static void Log(string msg) => File.AppendAllText(report, $"  … {DateTime.Now:HH:mm:ss} {msg}{Environment.NewLine}");
 
-    public static async Task<int> Run(string reportPath)
+    public static async Task<int> Run(string reportPath, bool headless = false)
     {
         report = reportPath;
         File.WriteAllText(report, $"Just Say It self-test · {DateTime.Now:u} · {Environment.OSVersion}{Environment.NewLine}{Environment.NewLine}");
@@ -81,8 +81,12 @@ public static class SelfTest
 
         // 3. Context + insertion against a real text box in a separate UI thread
         //    (in real use the target app is another process, never our own thread).
+        Target? target = null;
+        if (headless) Log("SKIP interactive desktop checks (context, OCR, paste, clipboard, global hotkeys): explicitly headless standard-user installation test. Full desktop suite runs in its own interactive job.");
+        else
+        {
         ContextReader.WarmUp();
-        var target = Target.Start();
+        target = Target.Start();
         Log("target window ready");
         await Pump(500);
         ForceForeground(target.Handle);
@@ -162,6 +166,7 @@ public static class SelfTest
             await Pump(200);
             return (afterTriple == 1 && fired == 1, $"triple={afterTriple} afterSlow={fired}");
         });
+        }
 
         await Step("Note Taker: transcribes a conversation", async () =>
         {
@@ -238,7 +243,7 @@ public static class SelfTest
             return (ok, "");
         });
 
-        target.Close();
+        target?.Close();
         var passed = results.Count(r => r.ok);
         File.AppendAllText(report, $"{Environment.NewLine}{passed}/{results.Count} passed in {sw.Elapsed.TotalSeconds:F1}s{Environment.NewLine}");
         return passed == results.Count ? 0 : 1;

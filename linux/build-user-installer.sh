@@ -2,6 +2,7 @@
 # Build on Debian 12 x86_64, never on the user's machine.
 set -eu
 cd "$(dirname "$0")/.."
+ROOT=$(pwd)
 VERSION=2.8.0
 mkdir -p linux/dist
 python3 -m PyInstaller --noconfirm --clean --onedir --name justsayit \
@@ -10,9 +11,9 @@ python3 -m PyInstaller --noconfirm --clean --onedir --name justsayit \
   --paths linux --hidden-import core --hidden-import user_install \
   --hidden-import gi.repository.Gtk --hidden-import gi.repository.WebKit2 \
   --collect-all faster_whisper --collect-all ctranslate2 --collect-all tokenizers \
-  --add-data 'linux/app.py:.' --add-data 'linux/transcribe.py:.' \
-  --add-data 'linux/just-say-it.desktop:.' \
-  --add-data 'integrations/captions:captions' --add-data 'integrations/ciq:ciq' \
+  --add-data "$ROOT/linux/app.py:." --add-data "$ROOT/linux/transcribe.py:." \
+  --add-data "$ROOT/linux/just-say-it.desktop:." \
+  --add-data "$ROOT/integrations/captions:captions" --add-data "$ROOT/integrations/ciq:ciq" \
   --add-binary '/usr/bin/ffmpeg:bin' --add-binary '/usr/bin/parec:bin' \
   linux/bundle-entry.py
 ARCHIVE=linux/build/payload.tar.gz

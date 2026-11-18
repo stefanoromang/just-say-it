@@ -30,7 +30,7 @@ static class Program
             return;
         }
 
-        if (args.Length > 0 && args[0] == "--selftest")
+        if (args.Length > 0 && args[0] is "--selftest" or "--selftest-headless")
         {
             ApplicationConfiguration.Initialize();
         // An unexpected error in one feature must never close the app (and lose a recording).
@@ -41,7 +41,7 @@ static class Program
             SynchronizationContext.SetSynchronizationContext(Ui.Context);
             var report = args.Length > 1 ? args[1] : Path.Combine(Environment.CurrentDirectory, "selftest-report.txt");
             int code = 1;
-            var t = SelfTest.Run(report);
+            var t = SelfTest.Run(report, headless: args[0] == "--selftest-headless");
             t.ContinueWith(r => { code = r.IsCompletedSuccessfully ? r.Result : 1; Application.ExitThread(); },
                 TaskScheduler.FromCurrentSynchronizationContext());
             Application.Run();

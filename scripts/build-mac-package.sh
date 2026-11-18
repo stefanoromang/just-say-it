@@ -21,7 +21,10 @@ if pgrep -x JustSayIt >/dev/null; then
 fi
 EOF
 chmod 755 "$WORK/preinstall"
-pkgbuild --analyze --root "$(dirname "$APP")" "$WORK/components.plist"
-/usr/libexec/PlistBuddy -c 'Set :0:BundleIsRelocatable false' "$WORK/components.plist"
-pkgbuild --component "$APP" --component-plist "$WORK/components.plist" --install-location /Applications --identifier com.stefano.justsayit.pkg --version "$VERSION" --scripts "$WORK" "$OUT"
+mkdir "$WORK/root" "$WORK/scripts"
+cp -R "$APP" "$WORK/root/"
+mv "$WORK/preinstall" "$WORK/scripts/"
+pkgbuild --analyze --root "$WORK/root" "$WORK/components.plist"
+/usr/libexec/PlistBuddy -c 'Add :0:BundleIsRelocatable bool false' "$WORK/components.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c 'Set :0:BundleIsRelocatable false' "$WORK/components.plist"
+pkgbuild --root "$WORK/root" --component-plist "$WORK/components.plist" --install-location /Applications --identifier com.stefano.justsayit.pkg --version "$VERSION" --scripts "$WORK/scripts" "$OUT"
 echo 'Package is locally built, not Developer ID signed/notarized; macOS security confirmation may be required.'

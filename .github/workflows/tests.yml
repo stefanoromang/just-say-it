@@ -116,7 +116,7 @@ jobs:
           $exe = Join-Path $env:LOCALAPPDATA "Programs\JustSayIt\JustSayIt.exe"
           Say "installer exit=$($p.ExitCode) installed=$(Test-Path $exe) path=$exe"
           # 2. App runs as this user
-          $app = Start-Process $exe -ArgumentList "--selftest","C:\jsitest\selftest.txt" -PassThru
+          $app = Start-Process $exe -ArgumentList "--selftest-headless","C:\jsitest\selftest.txt" -PassThru
           $done = $app.WaitForExit(600000)
           Say "app finished=$done exit=$($app.ExitCode)"
           # 3. Uninstall (per-user)
@@ -128,7 +128,7 @@ jobs:
           # 4. Portable mode (no installer at all)
           $dir = Join-Path $env:LOCALAPPDATA "Programs\JustSayIt"
           Expand-Archive C:\jsitest\portable.zip -DestinationPath $dir -Force
-          $pp = Start-Process (Join-Path $dir "JustSayIt.exe") -ArgumentList "--selftest","C:\jsitest\selftest-portable.txt" -PassThru
+          $pp = Start-Process (Join-Path $dir "JustSayIt.exe") -ArgumentList "--selftest-headless","C:\jsitest\selftest-portable.txt" -PassThru
           $pdone = $pp.WaitForExit(600000)
           Say "portable finished=$pdone exit=$($pp.ExitCode)"
           '@
