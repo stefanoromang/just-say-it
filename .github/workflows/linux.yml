@@ -41,7 +41,7 @@ jobs:
       - name: Build tools (CI only; not needed by users)
         run: |
           apt-get update
-          apt-get install -y git gh ca-certificates python3 python3-pip python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 ffmpeg pulseaudio-utils binutils xz-utils
+          apt-get install -y git gh ca-certificates python3 python3-pip python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 ffmpeg pulseaudio-utils binutils xz-utils xvfb xauth dbus-x11
       - uses: actions/checkout@v5
       - name: Build self-contained per-user setup
         run: |
@@ -54,6 +54,8 @@ jobs:
           cp linux/dist/*setup.run /home/jsi-test/setup.run
           chmod 755 /home/jsi-test/setup.run
           su - jsi-test -c 'test "$(id -u)" != 0; /bin/sh /home/jsi-test/setup.run --no-launch; "$HOME/.local/bin/just-say-it" --bundle-check; test -f "$HOME/.local/share/applications/just-say-it.desktop"'
+      - name: Non-root GTK/WebKit startup smoke (no meeting/audio test)
+        run: su - jsi-test -c 'dbus-run-session -- xvfb-run -a "$HOME/.local/bin/just-say-it" --gtk-smoke'
       - name: Double-click download bundle
         run: |
           mkdir -p linux/dist/download

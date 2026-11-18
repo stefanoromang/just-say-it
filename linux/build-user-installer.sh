@@ -7,8 +7,8 @@ VERSION=2.8.0
 mkdir -p linux/dist
 python3 -m PyInstaller --noconfirm --clean --onedir --name justsayit \
   --distpath linux/dist/bundle --workpath linux/build/freeze --specpath linux/build \
-  --additional-hooks-dir linux/hooks --runtime-hook linux/bundle-runtime.py \
-  --paths linux --hidden-import core --hidden-import user_install \
+  --additional-hooks-dir "$ROOT/linux/hooks" --runtime-hook "$ROOT/linux/bundle-runtime.py" \
+  --paths "$ROOT/linux" --hidden-import core --hidden-import user_install --hidden-import app --hidden-import transcribe \
   --hidden-import gi.repository.Gtk --hidden-import gi.repository.WebKit2 \
   --collect-all faster_whisper --collect-all ctranslate2 --collect-all tokenizers \
   --add-data "$ROOT/linux/app.py:." --add-data "$ROOT/linux/transcribe.py:." \
