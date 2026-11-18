@@ -171,8 +171,9 @@ jobs:
 
   mac:
     name: Build + text rules (Mac app)
-    runs-on: macos-26
+    # arm64 runners are currently queue-cancelled by GitHub; Intel can cross-build the shipped arm64 app.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
-      - run: swift build -c release
+      - run: swift build -c release --triple arm64-apple-macosx26.0
       - run: swift run -c release RuleTests
