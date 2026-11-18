@@ -1,0 +1,19 @@
+JUST SAY IT — LINUX PER-USER SETUP
+
+Debian 12+ / compatible Ubuntu, x86_64 desktop, PulseAudio or PipeWire compatibility.
+
+1. Extract the download archive into your Downloads folder.
+2. Open JustSayIt-2.8.0-linux-x64-setup.run and choose Run if prompted.
+   Some desktops require Properties > Permissions > Allow executing as a program.
+   If your file manager opens it as text, use: sh JustSayIt-2.8.0-linux-x64-setup.run
+3. Launch Just Say It from your applications menu. No sudo, root or admin password.
+
+The app, Python, speech engine, GTK/WebKit libraries and audio tools are bundled.
+The selected Whisper model downloads on first use; allow network access for that.
+Optional local AI (Ollama) is separate. Until configured, raw transcription still works.
+App files: ~/.local/opt/just-say-it. Launcher: ~/.local/bin/just-say-it.
+Your notes and settings are not replaced during an upgrade.
+
+Linux remains a preview. Desktop security policies, missing sound services,
+unsupported GPUs, Wayland restrictions and managed devices may need local setup.
+Do not disable the WebKit sandbox or run the application as root.

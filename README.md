@@ -61,6 +61,8 @@ I wanted one tool that does two things well: lets me *write by talking* anywhere
 
 ## Install on Mac
 
+**Double-click setup:** download `JustSayIt-2.8-mac-setup.pkg` from Releases for `/Applications`. Quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper. The existing source/user-local route below needs no unnecessary admin prompt; it installs to `~/Applications`.
+
 Open **Terminal** and paste:
 
 ```bash
@@ -103,7 +105,7 @@ In **Settings › Languages you speak**, pick your main language and up to three
 
 ### Scribe: from what you say to a finished message
 
-Hold **⇧ Shift + Right ⌥** and say what you want, like "tell Laura yes, we can move it to Tuesday at 10, the Madrid numbers are 48 thousand euros". Scribe first lists every point, name and number you said, then writes the message addressed to the right person (it reads the email or chat on screen to know who and what you're replying to), in the language of the conversation, and checks no number was lost. Choose its tone (Formal by default) in **Settings › Scribe tone**.
+Hold **⇧ Shift + your dictation key** and say what you want, like "tell Laura yes, we can move it to Tuesday at 10, the Madrid numbers are 48 thousand euros". Scribe preserves the details and writes the message body—not "Hi Laura", your name or a signature. Screen context explains the topic, not who to invent as sender/recipient. Explicitly dictated openings and names inside the message remain. It aims for natural professional wording, not padded AI boilerplate. Choose the tone in **Settings › Scribe tone**.
 
 ## Note Taker
 
@@ -213,7 +215,7 @@ Then turn on **Join my calendar calls automatically**. The first time you join a
 
 **No administrator password needed.** Just Say It installs and runs for your Windows account only, so it works on work PCs and normal (non-admin) accounts.
 
-**Easiest:** download **`JustSayIt-Setup-2.7.0.exe`** from the [latest release](https://github.com/stefanoromang/just-say-it/releases/latest) and run it. It installs to `%LOCALAPPDATA%\Programs\JustSayIt`.
+**Easiest:** download **`JustSayIt-Setup-2.8.0.exe`** from the [latest release](https://github.com/stefanoromang/just-say-it/releases/latest), double-click it and choose **Install**. It installs for your account to `%LOCALAPPDATA%\Programs\JustSayIt`, with no UAC elevation or administrator credentials. Do not choose GitHub's source-code zip for normal installation. SmartScreen/antivirus or company policies can still warn or block an unsigned application; no installer can safely override those policies.
 
 **Or** open PowerShell and paste:
 
@@ -277,11 +279,11 @@ Active modes pulse. The colors are bright neon so they stand out on light and da
 
 Just Say It checks published releases at startup and daily while running—more than twice a week—and installs automatically after recording, transcription, dictation, open result cards and CollectivIQ sends finish. Mac builds the published tag; Windows validates the official download URL and SHA-256 digest. Missing checksums block automatic Windows installs. Checking/installation are independent options in **Settings › Updates**.
 
-The app cannot check while closed or offline; it resumes when running again. Installation briefly restarts Mac/Windows. Debian may ask for your system password. Meeting caption capture still needs the optional connector's one-time setup.
+The app cannot check while closed or offline; it resumes when running again. Installation briefly restarts the app. Linux's recommended user-local setup/update needs no system password; the optional `.deb` is still a system install. A Mac `/Applications` installation may require administrator authentication. Caption capture still needs the connector's one-time setup.
 
 ## Debian / Linux preview
 
-Download **`just-say-it_2.7.0_all.deb`** from the release and install with your package manager. Run `/usr/share/just-say-it/setup-speech.sh` once for local Whisper. Optional cleanup/Scribe uses separately installed local Ollama. See [linux/README.md](linux/README.md) for dependencies and limits.
+**No-admin download:** `JustSayIt-2.8.0-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-2.8.0-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-2.8.0-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
 
 This new preview is **not full Mac/Windows parity**: start/end recordings manually and use Copy. No automatic call detection, calendar joining, screen context, global hold key, automatic insertion or learned dictionary yet. Only Mac receives hands-on validation here; Debian source/package checks do not establish real desktop/audio compatibility.
 

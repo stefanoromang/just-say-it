@@ -33,4 +33,41 @@ jobs:
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload '${{ github.event.release.tag_name }}' linux/dist/*.deb
+        run: gh release upload '${{ github.event.release.tag_name }}' linux/dist/*.deb --clobber
+  user-installer:
+    runs-on: ubuntu-latest
+    container: debian:12
+    steps:
+      - name: Build tools (CI only; not needed by users)
+        run: |
+          apt-get update
+          apt-get install -y git gh ca-certificates python3 python3-pip python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 ffmpeg pulseaudio-utils binutils xz-utils
+      - uses: actions/checkout@v5
+      - name: Build self-contained per-user setup
+        run: |
+          python3 -m venv --system-site-packages /opt/builder
+          /opt/builder/bin/pip install pyinstaller==6.16.0 faster-whisper==1.2.1
+          PATH=/opt/builder/bin:$PATH sh linux/build-user-installer.sh
+      - name: Install and dependency-check as an unprivileged user (not an audio test)
+        run: |
+          useradd --create-home jsi-test
+          cp linux/dist/*setup.run /home/jsi-test/setup.run
+          chmod 755 /home/jsi-test/setup.run
+          su - jsi-test -c 'test "$(id -u)" != 0; /bin/sh /home/jsi-test/setup.run --no-launch; "$HOME/.local/bin/just-say-it" --bundle-check; test -f "$HOME/.local/share/applications/just-say-it.desktop"'
+      - name: Double-click download bundle
+        run: |
+          mkdir -p linux/dist/download
+          cp linux/dist/*setup.run linux/dist/download/
+          cp linux/INSTALL.txt linux/dist/download/README.txt
+          tar -C linux/dist/download -czf linux/dist/JustSayIt-2.8.0-linux-x64-download.tar.gz .
+      - uses: actions/upload-artifact@v5
+        with:
+          name: JustSayIt-Linux-user-setup
+          path: |
+            linux/dist/*setup.run
+            linux/dist/*download.tar.gz
+      - name: Attach release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload '${{ github.event.release.tag_name }}' linux/dist/*setup.run linux/dist/*download.tar.gz --clobber

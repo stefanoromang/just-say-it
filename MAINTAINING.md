@@ -53,7 +53,7 @@ Build output (`.build/`, `build/`, `bin/`, `obj/`) is not kept; it's recreated b
 3. Add an entry to `CHANGELOG.md`.
 4. Test locally: `swift run -c release RuleTests` and `dotnet test windows/JustSayIt.Tests/JustSayIt.Tests.csproj`, then `./build-app.sh` to try it on your Mac.
 5. Upload: `git add -A && git commit -m "…" && git push`. GitHub runs all checks, including the Windows self-test on a real Windows machine and a no-admin install test.
-6. When checks pass, publish: `gh release create vX.Y … --latest`. GitHub attaches Windows installers and the Debian preview. Upload the locally signed Mac zip and caption connector zip too. Daily updates install when idle; Debian may need system authentication.
+6. When checks pass, publish a draft and upload all prebuilt artifacts before marking it latest: Windows Setup/portable, Linux user setup/download archive plus optional `.deb`, Mac zip/`.pkg`, caption connector. Never publish an incomplete latest release. Linux user-local setup needs no admin password; only the optional system packages use system authentication. Mac package build: `sh scripts/build-mac-package.sh` after `./build-app.sh`.
 
 ## Caption / Debian source checks
 

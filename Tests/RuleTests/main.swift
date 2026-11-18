@@ -185,6 +185,24 @@ var passed = 0
     check("captions off by default", !Prefs().captureMeetingCaptions)
     check("auto installs on by default", Prefs().installUpdatesAutomatically)
 
+    let scribeCases: [(String, String, String)] = [
+        ("Hi Stefano,\n\nThe report is ready.\n\nBest regards,\nLaura", "say the report is ready", "The report is ready."),
+        ("Stefano: The report is ready.", "say the report is ready", "The report is ready."),
+        ("Laura,\n\nPlease send the file by 5.", "tell Laura to send the file by 5", "Please send the file by 5."),
+        ("The report is ready.\n\nStefano", "say the report is ready", "The report is ready."),
+        ("Hola Stefano,\nEl informe está listo.\n\nSaludos cordiales,\nLaura", "el informe está listo", "El informe está listo."),
+        ("Gentile Laura,\nIl rapporto è pronto.\n\nCordiali saluti,\nStefano", "il rapporto è pronto", "Il rapporto è pronto."),
+        ("Olá Laura,\nO relatório está pronto.\n\nAtenciosamente,\nStefano", "o relatório está pronto", "O relatório está pronto."),
+        ("Hi Laura,\nPlease send the report.", "Hi Laura, please send the report", "Hi Laura,\nPlease send the report."),
+        ("Laura will send the report to Stefano.", "Laura will send the report to Stefano", "Laura will send the report to Stefano."),
+        ("We need 48,000 euros by Friday.\n\nKind regards,\nStefano", "we need 48,000 euros by Friday", "We need 48,000 euros by Friday."),
+        ("Hi Laura\nThe report is ready.", "tell Laura the report is ready", "The report is ready."),
+        ("Hello means hola.", "Hello means hola", "Hello means hola.")
+    ]
+    for (output, said, expected) in scribeCases {
+        check("Scribe body: \(said)", ScribeRules.bodyOnly(output, dictated: said, context: "Mail: Laura Bianchi to Stefano Roman Gunness"), expected)
+    }
+
     print(failures == 0 ? "✓ All \(passed) Mac rule tests passed" : "\(failures) failed, \(passed) passed")
     exit(failures == 0 ? 0 : 1)
 }

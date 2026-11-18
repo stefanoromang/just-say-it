@@ -23,8 +23,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleExecutable</key><string>JustSayIt</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.7</string>
-  <key>CFBundleVersion</key><string>18</string>
+  <key>CFBundleShortVersionString</key><string>2.8</string>
+  <key>CFBundleVersion</key><string>19</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 Stefano Roman Gunness. MIT License.</string>
   <key>LSMinimumSystemVersion</key><string>26.0</string>
   <key>LSUIElement</key><true/>
@@ -70,29 +70,30 @@ if [ -z "$JUSTSAYIT_UPDATER" ] && pgrep -x JustSayIt >/dev/null; then
     exit 1
   fi
 fi
-mkdir -p ~/Applications
-NEXT="$HOME/Applications/Just Say It.next.app"
+DEST="${JUSTSAYIT_INSTALL_DIR:-$HOME/Applications}"
+mkdir -p "$DEST"
+NEXT="$DEST/Just Say It.next.app"
 if [ -e "$NEXT" ]; then
   echo "An earlier staged app exists at $NEXT; leaving it untouched." >&2
   exit 1
 fi
 cp -R "$APP" "$NEXT"
 codesign --verify --deep --strict "$NEXT"
-if [ -e "$HOME/Applications/Just Say It.app" ]; then
-  BACKUP="$HOME/Applications/Just Say It.previous.app"
+if [ -e "$DEST/Just Say It.app" ]; then
+  BACKUP="$DEST/Just Say It.previous.app"
   if [ -e "$BACKUP" ]; then
     echo "An earlier backup exists at $BACKUP; leaving it untouched." >&2
     rm -rf "$NEXT"
     exit 1
   fi
-  mv "$HOME/Applications/Just Say It.app" "$BACKUP"
-  if ! mv "$NEXT" "$HOME/Applications/Just Say It.app"; then
-    mv "$BACKUP" "$HOME/Applications/Just Say It.app"
+  mv "$DEST/Just Say It.app" "$BACKUP"
+  if ! mv "$NEXT" "$DEST/Just Say It.app"; then
+    mv "$BACKUP" "$DEST/Just Say It.app"
     exit 1
   fi
   rm -rf "$BACKUP"
 else
-  mv "$NEXT" "$HOME/Applications/Just Say It.app"
+  mv "$NEXT" "$DEST/Just Say It.app"
 fi
 rm -rf "$APP"
-echo "Installed: ~/Applications/Just Say It.app"
+echo "Installed: $DEST/Just Say It.app"

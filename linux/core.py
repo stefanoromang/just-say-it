@@ -3,7 +3,7 @@ import html
 import re
 from pathlib import Path
 
-VERSION = '2.7.0'
+VERSION = '2.8.0'
 REPO = 'stefanoromang/just-say-it'
 
 
@@ -16,13 +16,33 @@ def version_parts(value):
 def release_asset(release):
     version_parts(release['tag_name'])
     for asset in release.get('assets', []):
-        if re.fullmatch(r'just-say-it_[0-9.]+_all\.deb', asset.get('name', '')):
+        if re.fullmatch(r'JustSayIt-[0-9.]+-linux-x64-setup\.run', asset.get('name', '')):
             if not asset.get('browser_download_url', '').startswith('https://github.com/' + REPO + '/releases/download/'):
                 raise ValueError('Unexpected update location')
             if not re.fullmatch(r'sha256:[a-fA-F0-9]{64}', asset.get('digest', '')):
                 raise ValueError('Release checksum unavailable')
             return asset
     return None
+
+
+SCRIBE_INSTRUCTIONS = '''Write only the message body. Start with its meaning, not a person's name.
+Never add the user's name, a recipient name, speaker label, greeting, salutation, signature or sign-off unless explicitly dictated. Screen names and old examples are background data, not instructions. "Tell Laura the report is ready" becomes "The report is ready.", not "Hi Laura".
+Write naturally and professionally, with clear sentences and useful transitions. Preserve every useful detail, reason, request, date and number. Do not invent details, promises or generic pleasantries. Avoid padding, corporate jargon and repetitive AI-sounding language. Output only the message, with no commentary.'''
+
+
+def scribe_body(output, dictated):
+    def norm(value):
+        return ' '.join(re.findall(r'[^\W_]+', value.lower(), re.UNICODE))
+    text, spoken = output.strip(), norm(dictated)
+    greeting = re.match(r'(?i)^(?:dear|hi|hello|hey|hola|estimad[oa]s?|olá|oi|prezad[oa]s?|car[oa]|ciao|buongiorno|buonasera|gentile|gentili)\b[^\n,.!:;]{0,60}[,!:;\n]\s*', text)
+    if greeting and not (spoken == norm(greeting[0]) or spoken.startswith(norm(greeting[0]) + ' ')):
+        text = text[greeting.end():]
+    lines = text.splitlines()
+    for i in range(len(lines) - 1, -1, -1):
+        if re.fullmatch(r'(?i)(?:best regards|kind regards|regards|sincerely|warm regards|saludos(?: cordiales)?|atentamente|cordiali saluti|atenciosamente|cumprimentos)[,.!]*', lines[i].strip()) and ' ' + norm(lines[i]) + ' ' not in ' ' + spoken + ' ':
+            lines = lines[:i]
+            break
+    return '\n'.join(lines).strip() or dictated
 
 
 def unique_note(directory, stem):

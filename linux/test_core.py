@@ -1,7 +1,8 @@
 from pathlib import Path
 import tempfile
 import unittest
-from core import combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route
+from core import combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body
+from user_install import install
 
 
 class CoreTests(unittest.TestCase):
@@ -37,10 +38,34 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ValueError): version_parts('2.7;execute')
 
     def test_update_source_and_hash(self):
-        release = dict(tag_name='v2.8', assets=[dict(name='just-say-it_2.8.0_all.deb', digest='sha256:' + 'a' * 64, browser_download_url='https://github.com/stefanoromang/just-say-it/releases/download/v2.8/test.deb')])
+        release = dict(tag_name='v2.8', assets=[dict(name='JustSayIt-2.8.0-linux-x64-setup.run', digest='sha256:' + 'a' * 64, browser_download_url='https://github.com/stefanoromang/just-say-it/releases/download/v2.8/JustSayIt-2.8.0-linux-x64-setup.run')])
         self.assertIsNotNone(release_asset(release))
         release['assets'][0]['browser_download_url'] = 'https://attacker.invalid/payload'
         with self.assertRaises(ValueError): release_asset(release)
+
+    def test_scribe_does_not_invent_greetings(self):
+        self.assertEqual(scribe_body('Hi Stefano,\nThe report is ready.\n\nBest regards,\nLaura', 'the report is ready'), 'The report is ready.')
+        self.assertEqual(scribe_body('Hi Laura,\nThe report is ready.', 'Hi Laura, the report is ready'), 'Hi Laura,\nThe report is ready.')
+        self.assertEqual(scribe_body('Laura will send the report.', 'Laura will send the report'), 'Laura will send the report.')
+
+    def test_user_install_only_touches_home_and_keeps_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp); source = base / 'source'; source.mkdir()
+            binary = source / 'justsayit'; binary.write_text('#!/bin/sh\nexit 0\n'); binary.chmod(0o755)
+            home = base / 'User With Spaces'; home.mkdir()
+            notes = home / 'Documents/Just Say It Notes'; notes.mkdir(parents=True); (notes / 'keep.txt').write_text('Keep my notes')
+            launcher = install(source, home, '2.8.0')
+            self.assertTrue(launcher.is_file()); self.assertTrue(launcher.stat().st_mode & 0o111)
+            first = (home / '.local/opt/just-say-it/current').resolve()
+            install(source, home, '2.8.0')
+            self.assertTrue(first.exists()); self.assertNotEqual(first, (home / '.local/opt/just-say-it/current').resolve())
+            self.assertEqual((notes / 'keep.txt').read_text(), 'Keep my notes')
+            self.assertIn(str(launcher), (home / '.local/share/applications/just-say-it.desktop').read_text())
+
+    def test_install_rejects_missing_binary_and_invalid_version(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(ValueError): install(temp, temp, '../../escape')
+            with self.assertRaises(ValueError): install(temp, temp, '2.8.0')
 
     def test_collectiviq_rule(self):
         self.assertEqual(route('route:notetaker:Notetaker', 'RAW', 'AI'), ('Notetaker', 'RAW'))

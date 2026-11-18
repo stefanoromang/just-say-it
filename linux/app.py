@@ -23,7 +23,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
 from gi.repository import Gtk, GLib, WebKit2, Gdk
-from core import VERSION, REPO, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route
+from core import VERSION, REPO, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, scribe_body
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get('XDG_DATA_HOME', str(Path.home() / '.local/share'))) / 'JustSayIt'
@@ -112,7 +112,7 @@ class App(Gtk.Application):
         self.check(settings, 'Send finished meeting notes to CollectivIQ', 'ciq')
         self.label(settings, 'Notetaker DDR → raw. Other DDR → AI version. No DDR → CIQ Chat with Gemini + Nemotron.')
         self.check(settings, 'Check daily and install verified releases when idle', 'auto_update')
-        self.label(settings, 'Updates never interrupt a recording. Debian package installation may require your system password. A checksum is verified before opening the installer.')
+        self.label(settings, 'Updates never interrupt a recording. The per-user setup needs no sudo or administrator account; its checksum is verified first.')
         self.check(settings, 'Start with my desktop session', 'autostart', self.autostart)
         for name, key, choices in [('Speech model', 'model', ['base', 'small', 'large-v3-turbo'])]:
             box = Gtk.Box(spacing=16); self.label(box, name)
@@ -125,7 +125,7 @@ class App(Gtk.Application):
         language.set_placeholder_text('en,es,pt,it (up to four)')
         language.connect('activate', lambda e: self.set_pref('languages', list(dict.fromkeys(x.strip() for x in e.get_text().split(',') if x.strip().isalpha()))[:4] or ['en']))
         self.label(settings, 'Languages you speak (codes, comma-separated; press Enter to save)'); settings.pack_start(language, False, False, 0)
-        self.label(settings, 'Local speech setup: run /usr/share/just-say-it/setup-speech.sh once (downloads faster-whisper into your user folder). Optional AI: install Ollama and the qwen2.5:1.5b model. No cloud speech service is used.')
+        self.label(settings, 'The per-user setup includes the speech engine; the chosen speech model downloads on first use. Debian system-package installs need setup-speech.sh once. Optional AI: local Ollama with qwen2.5:1.5b. No cloud speech service is used.')
         self.label(settings, 'Ctrl+Alt+Space toggles notes while this window is focused. For a global desktop shortcut, assign “just-say-it --toggle” in your desktop settings. X11 supports paste via xdotool; Wayland uses Copy.')
         sc = Gtk.ScrolledWindow(); sc.add(settings); tabs.append_page(sc, Gtk.Label(label='Settings'))
         manager = WebKit2.WebsiteDataManager(base_data_directory=str(DATA / 'webkit'), base_cache_directory=str(DATA / 'webkit-cache'))
@@ -173,7 +173,8 @@ class App(Gtk.Application):
     def autostart(self):
         path = Path.home() / '.config/autostart/just-say-it.desktop'
         if self.prefs['autostart']:
-            path.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT / 'just-say-it.desktop', path)
+            installed = Path.home() / '.local/share/applications/just-say-it.desktop'
+            path.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(installed if installed.exists() else ROOT / 'just-say-it.desktop', path)
         else:
             path.unlink(missing_ok=True)
 
@@ -208,6 +209,10 @@ class App(Gtk.Application):
         self.worker(self.audio_loop)
 
     def transcribe(self, file):
+        if getattr(sys, 'frozen', False):
+            result = subprocess.run([sys.executable, '--transcribe', str(file), self.prefs['model'], ','.join(self.prefs['languages'])], capture_output=True, text=True, timeout=900)
+            if result.returncode: raise RuntimeError(result.stderr[-1000:])
+            return result.stdout.strip()
         venv = DATA / 'speech/bin/python'
         if not venv.exists(): raise RuntimeError('Run setup-speech.sh first to enable local speech recognition. Audio is retained if transcription fails.')
         result = subprocess.run([str(venv), str(ROOT / 'transcribe.py'), str(file), self.prefs['model'], ','.join(self.prefs['languages'])], capture_output=True, text=True, timeout=900)
@@ -279,10 +284,11 @@ class App(Gtk.Application):
 
     def polish(self, text, mode):
         instruction = 'Clean this transcript without dropping details or changing speaker names. Preserve the spoken languages. Do not invent facts.'
-        if mode == 'scribe': instruction = 'Write the complete formal message the user asked for. Include every spoken point, name and number. Output only the message.'
+        if mode == 'scribe': instruction = SCRIBE_INSTRUCTIONS
         if mode == 'dictation': instruction = 'Fix grammar, punctuation and recognition errors. Preserve the spoken languages. Output only the dictated text, never answer it.'
         try:
-            return request('http://127.0.0.1:11434/api/generate', json.dumps({'model': self.prefs['ollama_model'], 'system': instruction, 'prompt': text, 'stream': False}).encode()).get('response', '').strip() or text
+            output = request('http://127.0.0.1:11434/api/generate', json.dumps({'model': self.prefs['ollama_model'], 'system': instruction, 'prompt': text, 'stream': False}).encode()).get('response', '').strip() or text
+            return scribe_body(output, text) if mode == 'scribe' else output
         except (OSError, ValueError): return text
 
     def write_note(self):
@@ -390,11 +396,10 @@ class App(Gtk.Application):
                     path = directory / asset['name']
                     with urllib.request.urlopen(asset['browser_download_url'], timeout=120) as response, path.open('wb') as output: shutil.copyfileobj(response, output)
                     if 'sha256:' + hashlib.sha256(path.read_bytes()).hexdigest() != asset['digest']: path.unlink(); raise ValueError('Update checksum mismatch')
-                    # Debian owns /usr/share: use the desktop's privilege prompt, never write a sudo password.
-                    if not shutil.which('pkexec'): raise RuntimeError('Install the downloaded .deb with your package manager: ' + str(path))
-                    subprocess.run(['pkexec', '/usr/bin/dpkg', '-i', str(path)], check=True)
+                    subprocess.run(['/bin/sh', str(path), '--no-launch'], check=True)
                     self.status('Update installed. Restarting…'); self.pending_update = None
-                    subprocess.Popen(['/bin/sh', '-c', 'sleep 2; exec just-say-it'])
+                    launcher = str(Path.home() / '.local/bin/just-say-it')
+                    subprocess.Popen(['/bin/sh', '-c', 'sleep 2; exec "$1"', 'restart', launcher])
                     GLib.idle_add(self.quit)
                 except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error: self.status('Update not installed: ' + str(error))
                 finally: self.installing = False

@@ -163,6 +163,8 @@ jobs:
           if ($r -notmatch "removed=True") { throw "per-user uninstall failed" }
           if ($r -notmatch "app finished=True") { throw "app did not run" }
           if ($r -notmatch "portable finished=True") { throw "portable app did not run" }
+          if ($r -notmatch "app finished=True exit=0") { throw "installed app self-test failed as a standard user" }
+          if ($r -notmatch "portable finished=True exit=0") { throw "portable app self-test failed as a standard user" }
           # The app started and ran its checks as a normal user; settings + speech model live in the user's folders.
           if (-not (Select-String "$work\selftest.txt" -Pattern "PASS  Settings load/save" -Quiet)) { throw "app could not save settings as a standard user" }
           Write-Host "Installed, ran and uninstalled as a standard user with no administrator rights."
@@ -170,7 +172,6 @@ jobs:
   mac:
     name: Build + text rules (Mac app)
     runs-on: macos-26
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v5
       - run: swift build -c release

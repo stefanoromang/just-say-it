@@ -1,0 +1,1 @@
+../../Sources/JustSayIt/ScribeRules.swift

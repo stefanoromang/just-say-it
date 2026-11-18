@@ -190,6 +190,8 @@ final class Updater: ObservableObject {
             var env = ProcessInfo.processInfo.environment
             env["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin"
             env["JUSTSAYIT_UPDATER"] = "1"
+            // Update the running copy rather than create a competing app in another folder.
+            env["JUSTSAYIT_INSTALL_DIR"] = Bundle.main.bundleURL.deletingLastPathComponent().path
             p.environment = env
             do { try p.run() } catch {
                 await MainActor.run { Updater.shared.installing = false; Updater.shared.status = "Update could not start: \(error.localizedDescription)" }
@@ -212,7 +214,7 @@ final class Updater: ObservableObject {
 
     /// Quit, then open the freshly installed copy.
     static func relaunch() {
-        let app = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Just Say It.app")
+        let app = Bundle.main.bundleURL
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
         p.arguments = ["-c", "while pgrep -x JustSayIt >/dev/null; do sleep 0.3; done; open \"\(app.path)\""]

@@ -3,7 +3,7 @@
 ; https://github.com/stefanoromang/just-say-it
 
 #define AppName "Just Say It"
-#define AppVersion "2.7.0"
+#define AppVersion "2.8.0"
 #define AppPublisher "Stefano Roman Gunness"
 #define AppURL "https://github.com/stefanoromang/just-say-it"
 #define AppExe "JustSayIt.exe"
@@ -23,6 +23,8 @@ VersionInfoDescription={#AppName} Setup
 DefaultDirName={localappdata}\Programs\JustSayIt
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
+DisableDirPage=yes
+DisableWelcomePage=yes
 ; Per-user install: never asks for an administrator password.
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=
@@ -38,7 +40,7 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
-CloseApplications=force
+CloseApplications=yes
 RestartApplications=no
 
 [Languages]

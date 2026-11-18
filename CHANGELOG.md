@@ -2,6 +2,20 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 2.8 – 2026-11-18
+
+### Scribe: your message, not an invented name
+- Removed default email greetings, recipient-name prefixes and signatures. Screen context and learned examples no longer authorise adding a name; Scribe starts with the message itself.
+- Explicitly dictated greetings remain, as do names within the message. Tested boundary guard removes context-derived greetings/name labels/sign-offs without stripping names from the body.
+- More natural professional wording: keep your details, reasons, requests and numbers; avoid generic pleasantries, jargon and invented elaboration. Applied to Mac, Windows and Linux. No claim that every possible model hallucination is eliminated.
+
+### Easier local installation
+- Windows Setup remains strictly per-user, self-contained, `PrivilegesRequired=lowest` and `asInvoker`. Removed welcome/directory steps and force-close-on-upgrade. Standard-user CI checks installed and portable self-test exit codes, not just process completion.
+- New Linux x86_64 per-user setup bundles Python, speech engine, GTK/WebKit and audio tools; installs under `~/.local` without sudo, pkexec or system-package changes. Speech models download on first use; optional local Ollama remains separate. Linux desktop **Allow executing / Run** may still be necessary.
+- Linux automatic updates now use the official checksum-verified user installer. The `.deb` remains an optional system installation and still needs system permissions; it is not the recommended no-admin download.
+- New Mac `.pkg` for `/Applications` can use macOS Installer authentication and refuses to overwrite a running app. Existing user-local/source installation remains available. App has a local signature; package is not Developer ID signed/notarized.
+- Installers do not bypass SmartScreen, Gatekeeper, managed-device restrictions, execution permissions or unavailable audio services. Linux remains a preview; see platform limitations in `linux/README.md`.
+
 ## 2.7 – 2026-11-12
 
 ### Speaker-labelled meeting transcripts (optional)
