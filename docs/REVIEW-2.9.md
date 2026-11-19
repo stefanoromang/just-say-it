@@ -30,3 +30,9 @@ Source commit `dfd8c613660cc35fdff2217abb98975b9eab0445` was pushed and `git ls-
 The first local Mac install request stopped safely because the running 2.8 app did not complete a clean quit while its CollectivIQ window was present. It did not force-terminate or delete queued/in-flight work. A later normal Quit completed, then the candidate installed successfully: bundle version **2.9**, signature verification passed, running process confirmed. English/Spanish and CIQ preferences were preserved; the new defaults are Violet/System. No future update/installer claim is implied.
 
 Further on-screen inspection was stopped when the user resumed work and the Note Taker was actively recording. The new Mac theme controls are built and model/persistence tested, but all live theme combinations were not manually inspected. No recording was ended for testing. Mac/Windows candidates and the locally built unsigned Mac package are kept in `candidates/2.9/`, separate from published deliverables. Current Linux source changes are retained but no new 2.9 Linux bundle was built on this Mac.
+
+## Access restored — 2026-11-19
+
+The user reauthorized GitHub CLI through the browser device flow. The API now identifies `stefanoromang` and reports admin/push rights on `stefanoromang/just-say-it`; the three pending local commits pushed successfully. The earlier 403/401/404 results above are historical observations, not the current account state. Browser login alone had not repaired the expired CLI credentials. This confirms this repository's present access, not permanent access or all repositories' permissions.
+
+Required Actions workflows will now be run explicitly for the current commit. Also corrected the Windows manual-build workflow: a manually dispatched build must produce artifacts only, never attach a new version's files to whichever older release is currently latest.

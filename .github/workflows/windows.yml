@@ -54,10 +54,10 @@ jobs:
             windows/dist/JustSayIt-*-portable.zip
 
       - name: Attach to release
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'release'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = if ("${{ github.event_name }}" -eq "release") { "${{ github.event.release.tag_name }}" } else { (gh release view --json tagName -q .tagName) }
+          $tag = "${{ github.event.release.tag_name }}"
           gh release upload $tag (Get-Item windows/dist/JustSayIt-Setup-*.exe).FullName (Get-Item windows/dist/JustSayIt-Windows-Setup.exe).FullName (Get-Item windows/dist/JustSayIt-*-portable.zip).FullName --clobber

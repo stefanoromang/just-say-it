@@ -19,3 +19,5 @@ This repository's historical `install-windows.cmd` ran PowerShell and `pause`. O
 ## Current blocker
 
 On 2026-11-19 GitHub reported the owner account suspended (API 403) and the public repo returned 404. Restore the account/repository before sending any GitHub release links or claiming automatic updates can work. Existing saved notes are local and unaffected.
+
+**Resolved later on 2026-11-19:** the browser session was accessible and the user completed GitHub CLI device authorization. API identity/admin/push checks and the remaining source push succeeded. The earlier errors are retained as troubleshooting history; new download links still require completed release builds and publication.
