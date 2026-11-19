@@ -58,6 +58,10 @@ public sealed class NoteWindow : Form
         Controls.Add(mid);
         Controls.Add(top);
         Controls.Add(bottom);
+        AppTheme.Apply(this);
+        void OnPreferences() => Ui.Run(() => { if (!IsDisposed) AppTheme.Apply(this); });
+        Store.Shared.Changed += OnPreferences;
+        FormClosed += (_, _) => Store.Shared.Changed -= OnPreferences;
 
         toggle.Click += (_, _) => { if (n.IsRecording) n.EndByUser(); else Controller.Shared.ToggleNotes(); };
         copy.Click += (_, _) => { var t = n.TranscriptText(); if (t.Length > 0) Inserter.SetClipboard(t); };
@@ -77,7 +81,7 @@ public sealed class NoteWindow : Form
         if (IsDisposed) return;
         var elapsed = n.IsRecording ? "  " + NoteTaker.Stamp((DateTime.Now - n.StartedAt).TotalSeconds) : "";
         title.Text = (n.IsRecording ? "● Recording" : "Note Taker") + elapsed;
-        title.ForeColor = n.IsRecording ? Color.Firebrick : Color.Black;
+        title.ForeColor = n.IsRecording ? (AppTheme.Dark ? Color.LightCoral : Color.Firebrick) : AppTheme.Foreground;
         status.Text = n.Status + (n.IsRecording ? " · " + CaptionConnector.Shared.Status : "");
         toggle.Text = n.IsRecording ? "■ End Note Taker" : "● New note";
         open.Visible = !n.IsRecording && n.LastNotePath != null;
@@ -91,12 +95,12 @@ public sealed class NoteWindow : Form
             if (!appendOnly) { transcript.Clear(); shownLines = 0; }
             foreach (var l in lines.Skip(Math.Max(shownLines, 0)))
             {
-                transcript.SelectionColor = Color.Gray;
+                transcript.SelectionColor = AppTheme.Dark ? Color.Silver : Color.DimGray;
                 transcript.AppendText(NoteTaker.Stamp(l.Time) + "  ");
-                transcript.SelectionColor = l.Speaker == "Me" ? Color.FromArgb(110, 70, 220) : Color.SteelBlue;
+                transcript.SelectionColor = AppTheme.Dark ? (l.Speaker == "Me" ? Color.Plum : Color.LightSkyBlue) : (l.Speaker == "Me" ? AppTheme.Accent : Color.SteelBlue);
                 transcript.SelectionFont = Bold;
                 transcript.AppendText(l.Speaker + ": ");
-                transcript.SelectionColor = Color.Black;
+                transcript.SelectionColor = AppTheme.Foreground;
                 transcript.SelectionFont = transcript.Font;
                 transcript.AppendText(l.Text + "\n\n");
             }

@@ -203,6 +203,14 @@ var passed = 0
         check("Scribe body: \(said)", ScribeRules.bodyOnly(output, dictated: said, context: "Mail: Laura Bianchi to Stefano Roman Gunness"), expected)
     }
 
+    for palette in AppPalette.allCases {
+        var p = Prefs(); p.palette = palette; p.appearance = .dark
+        let decoded = try! JSONDecoder().decode(Prefs.self, from: JSONEncoder().encode(p))
+        check("theme round trip \(palette.rawValue)", decoded.palette == palette && decoded.appearance == .dark)
+    }
+    let badTheme = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"palette":"invalid","appearance":"invalid"}"#.utf8))
+    check("unknown theme falls back safely", badTheme.palette == .violet && badTheme.appearance == .system)
+
     print(failures == 0 ? "✓ All \(passed) Mac rule tests passed" : "\(failures) failed, \(passed) passed")
     exit(failures == 0 ? 0 : 1)
 }

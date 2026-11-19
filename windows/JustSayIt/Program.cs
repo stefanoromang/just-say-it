@@ -63,8 +63,18 @@ static class Program
         }
         catch { }
 
-        using var ctx = new TrayApp(showWindow: !args.Contains("--background"));
-        Application.Run(ctx);
+        try
+        {
+            using var ctx = new TrayApp(showWindow: !args.Contains("--background"));
+            Application.Run(ctx);
+        }
+        catch (Exception e)
+        {
+            LogError(e);
+            MessageBox.Show("Just Say It could not start. Your notes have not been removed.\n\n" + e.Message
+                + "\n\nInstall using JustSayIt-Windows-Setup.exe. If your organisation blocks executable files, ask IT to approve it. Startup details are in LocalAppData\\JustSayIt\\errors.log.",
+                "Just Say It — startup problem", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     static void LogError(Exception e)

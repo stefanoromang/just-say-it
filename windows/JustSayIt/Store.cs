@@ -110,6 +110,8 @@ public class HistoryItem
 
 public class Prefs
 {
+    public string Palette { get; set; } = "violet";
+    public string Appearance { get; set; } = "system";
     public HotkeyChoice Hotkey { get; set; } = HotkeyChoice.RightAlt;
     public string Language { get; set; } = "auto";
     /// Every language you speak (Whisper codes, e.g. "en", "es"). With two or more, each phrase is
@@ -236,6 +238,8 @@ public class Store
     /// A hand-edited or old prefs.json can contain "null" for lists: replace them so nothing crashes.
     public static void Repair(Prefs p)
     {
+        p.Palette = AppearanceOptions.Palette(p.Palette);
+        p.Appearance = AppearanceOptions.Mode(p.Appearance);
         p.CalendarFeeds ??= new();
         p.CalendarFeeds.RemoveAll(f => f == null || f.Url == null);
         p.DisabledCallServices ??= new();

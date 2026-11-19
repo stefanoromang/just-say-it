@@ -12,6 +12,14 @@
 
 ---
 
+## Download Windows — no terminal
+
+### [Download JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe)
+
+Double-click the `.exe`, then choose **Install**. Setup does not require Terminal, PowerShell, an Enter key or administrator credentials. If you see “Press any key”, you opened an old `.cmd`/`.ps1` source launcher, not this compiled installer. Do not download **Source code** for normal installation. [Installation help](windows/INSTALL.txt).
+
+Windows 10 2004+ / Windows 11, x64-compatible hardware. Company policy, AppLocker, WDAC, SmartScreen or antivirus can still block unapproved unsigned apps. No installer can guarantee access to every restricted PC; ask IT for approval instead of disabling protections.
+
 Just Say It turns your voice into polished text wherever your cursor is: Gmail, Outlook, Slack, Notion, ChatGPT, VS Code, anything. Hold a key, talk naturally, let go. Filler words disappear, punctuation is fixed, and the tone matches the app you're in.
 
 Press **Right Shift three times** and the **Note Taker** records and transcribes a whole conversation or call, then turns it into structured meeting notes.
@@ -27,6 +35,10 @@ I wanted one tool that does two things well: lets me *write by talking* anywhere
 **Contents:** [Features](#features) · [Requirements](#requirements) · [Install on Mac](#install-on-mac) · [Note Taker](#note-taker) · [Meetings](#meetings-auto-join-and-take-notes) · [Install on Windows](#install-on-windows) · [Updates](#updates) · [Privacy](#privacy) · [Build from source](#build-from-source) · [Author](#author)
 
 ## Features
+
+- **Personal appearance:** Violet, Ocean, Forest, Rose or Amber, with System/Light/Dark modes. Changes apply immediately and recording-status colors stay unchanged.
+- **Setup & support:** readiness indicators, retry controls and copyable diagnostics without transcripts or account data.
+- **Find your notes:** title search; result cards show live word/character counts.
 
 - **Works in every app.** Text goes straight into the text box you're using. A result card also lets you edit, copy, or rewrite it.
 - **Zero-edit dictation.** Removes "um", "uh", "like", repeated words and false starts, and adds punctuation and capitalization.
@@ -61,7 +73,7 @@ I wanted one tool that does two things well: lets me *write by talking* anywhere
 
 ## Install on Mac
 
-**Double-click setup:** download `JustSayIt-2.8-mac-setup.pkg` from Releases for `/Applications`. Quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper. The existing source/user-local route below needs no unnecessary admin prompt; it installs to `~/Applications`.
+**Double-click setup:** download `JustSayIt-2.9-mac-setup.pkg` from Releases for `/Applications`. Quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper. The existing source/user-local route below needs no unnecessary admin prompt; it installs to `~/Applications`.
 
 Open **Terminal** and paste:
 
@@ -213,25 +225,13 @@ Then turn on **Join my calendar calls automatically**. The first time you join a
 
 ## Install on Windows
 
-**No administrator password needed.** Just Say It installs and runs for your Windows account only, so it works on work PCs and normal (non-admin) accounts.
+**No administrator password requested by setup.** Installation is per-user. A managed work PC may still forbid unsigned/unapproved executable files; per-user installation does not override that policy.
 
-**Easiest:** download **`JustSayIt-Setup-2.8.0.exe`** from the [latest release](https://github.com/stefanoromang/just-say-it/releases/latest), double-click it and choose **Install**. It installs for your account to `%LOCALAPPDATA%\Programs\JustSayIt`, with no UAC elevation or administrator credentials. Do not choose GitHub's source-code zip for normal installation. SmartScreen/antivirus or company policies can still warn or block an unsigned application; no installer can safely override those policies.
+**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-2.9.0.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
 
-**Or** open PowerShell and paste:
+No PowerShell command is required. The old source launchers now only open the GUI download; they no longer execute an installation script or pause for Enter.
 
-```powershell
-irm https://raw.githubusercontent.com/stefanoromang/just-say-it/main/install-windows.ps1 | iex
-```
-
-(You can also download this repository and double-click `install-windows.cmd`.)
-
-**If your PC blocks setup programs**, use the no-installer mode. It unzips the app into your user folder and adds shortcuts:
-
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/stefanoromang/just-say-it/main/install-windows.ps1))) -Portable
-```
-
-The one-line installer also switches to this mode by itself if the setup program is blocked. A **portable zip** is on the release page too.
+**Portable use, where approved by IT:** download the portable zip, extract it into a writable user folder and open `JustSayIt.exe`. This does not install shortcuts automatically or bypass security policy. There is no automatic fallback that force-closes the app or removes an existing installation.
 
 ### First launch (Windows)
 
@@ -239,9 +239,9 @@ The one-line installer also switches to this mode by itself if the setup program
 2. Click into any text box, **hold Right Alt**, talk, and let go.
 3. *(Optional)* Screen context is on by default: it reads the visible email or chat with Windows' offline OCR so names are spelled right. Turn it off in Settings if you prefer.
 
-**Built-in local AI:** the installer downloads a small, fast AI model (Qwen 2.5 1.5B, about 1.1 GB) that runs **inside Just Say It on your PC**. No extra programs, no admin rights, works offline. It powers smart cleanup, Scribe, AI Rewrite, smart transcripts and meeting summaries. If the download is skipped or interrupted, the app finishes it on first launch. You can switch to *Better quality* (Llama 3.2 3B) in **Settings**. If you already use [Ollama](https://ollama.com), it's used as a fallback.
+**Built-in local AI:** optional during setup; otherwise prepared by the app (Qwen 2.5 1.5B, about 1.1 GB). It runs inside Just Say It and works offline once downloaded. Speech recognition also needs its one-time model download. A blocked model host can leave these features unavailable even when installation succeeds. Use setup diagnostics and retry; your network/IT team may need to approve the model host. You can switch to *Better quality* in Settings. Local Ollama is an optional fallback.
 
-> Windows SmartScreen may warn about an unrecognized app because the installer isn't code-signed. Click **More info → Run anyway**.
+> The installer is not publicly code-signed. SmartScreen or organisational policy may warn or block it. Follow your device's policy and obtain IT approval where required; do not disable security controls.
 
 ### Windows hotkeys
 
@@ -283,7 +283,7 @@ The app cannot check while closed or offline; it resumes when running again. Ins
 
 ## Debian / Linux preview
 
-**No-admin download:** `JustSayIt-2.8.0-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-2.8.0-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-2.8.0-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
+**No-admin download:** `JustSayIt-2.9.0-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-2.9.0-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-2.9.0-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
 
 This new preview is **not full Mac/Windows parity**: start/end recordings manually and use Copy. No automatic call detection, calendar joining, screen context, global hold key, automatic insertion or learned dictionary yet. Only Mac receives hands-on validation here; Debian source/package checks do not establish real desktop/audio compatibility.
 

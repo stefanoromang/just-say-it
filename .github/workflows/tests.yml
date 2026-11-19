@@ -23,6 +23,7 @@ jobs:
           python3 -m unittest discover -s integrations/captions -p 'test_*.py'
           python3 -m unittest discover -s linux -p 'test_*.py'
           node integrations/captions/test_extract.js
+          python3 scripts/test_distribution.py
 
   windows-build:
     name: Build (Windows app)
@@ -85,6 +86,11 @@ jobs:
           & $sdk.FullName -nologo -inputresource:"windows\dist\JustSayIt\JustSayIt.exe;#1" -out:manifest.xml
           Get-Content manifest.xml
           if (-not (Select-String -Path manifest.xml -Pattern 'level="asInvoker"' -Quiet)) { throw "App manifest does not request asInvoker" }
+          foreach ($file in @((Get-Item windows/dist/JustSayIt-Setup-*.exe).FullName, 'windows/dist/JustSayIt/JustSayIt.exe')) {
+            $bytes = [IO.File]::ReadAllBytes($file)
+            $offset = [BitConverter]::ToInt32($bytes, 60)
+            if ([BitConverter]::ToUInt16($bytes, $offset + 24 + 68) -ne 2) { throw "Not a GUI executable: $file" }
+          }
       - name: Install and run as a standard user (no admin)
         shell: pwsh
         run: |

@@ -5,6 +5,7 @@ import AppKit
 import SwiftUI
 
 struct NoteView: View {
+    @ObservedObject var store = Store.shared
     @ObservedObject var n = NoteTaker.shared
     @ObservedObject var tick = Ticker.shared
     @ObservedObject var captions = CaptionConnector.shared
@@ -25,7 +26,7 @@ struct NoteView: View {
                         .help("Finish now, save the notes and send them to CollectivIQ")
                 } else {
                     Button { Task { await n.start() } } label: { Label("New note", systemImage: "record.circle") }
-                        .buttonStyle(.borderedProminent).tint(.purple)
+                        .buttonStyle(.borderedProminent).tint(store.prefs.palette.color)
                 }
             }
             Text(n.status + (n.isRecording ? (n.origin == .call ? " · stops by itself when the call ends" : " · press Right ⇧ three times or End Note Taker to finish") : ""))
@@ -77,7 +78,7 @@ struct NoteView: View {
             }
 
             HStack {
-                Button("Copy transcript") { n.copyAll() }.disabled(n.lines.isEmpty)
+                Button("Copy transcript") { n.copyAll() }.disabled(n.lines.isEmpty && captions.lines.isEmpty)
                 if let u = n.lastNoteURL, !n.isRecording {
                     Button("Open note") { NSWorkspace.shared.open(u) }
                 }
@@ -88,6 +89,7 @@ struct NoteView: View {
         }
         .padding(16)
         .frame(minWidth: 520, minHeight: 380)
+        .modifier(AppTheme())
     }
 }
 

@@ -20,6 +20,7 @@ public sealed class ResultCard : Form
     readonly Button rewrite = new();
     readonly Button raw = new();
     readonly Label busy = new();
+    readonly Label count = new();
 
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public string Text2 { get => box.Text; set { box.Text = value; box.SelectionStart = box.TextLength; } }
@@ -84,8 +85,14 @@ public sealed class ResultCard : Form
 
         var hint = new Label { Text = "Ctrl+Enter Insert · Esc Close", ForeColor = Color.Silver, Font = new Font("Segoe UI", 8f) };
         hint.SetBounds(14, 278, 300, 18);
+        count.SetBounds(310, 278, 196, 18); count.TextAlign = ContentAlignment.MiddleRight;
+        box.TextChanged += (_, _) => count.Text = $"{box.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length} words · {box.TextLength} chars";
 
-        Controls.AddRange(new Control[] { mode, busy, context, box, note, insert, copy, rewrite, raw, hint });
+        Controls.AddRange(new Control[] { mode, busy, context, box, note, insert, copy, rewrite, raw, hint, count });
+        AppTheme.Apply(this);
+        void OnPreferences() => Ui.Run(() => { if (!IsDisposed) AppTheme.Apply(this); });
+        Store.Shared.Changed += OnPreferences;
+        FormClosed += (_, _) => Store.Shared.Changed -= OnPreferences;
         AcceptButton = null;
     }
 

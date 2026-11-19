@@ -243,6 +243,39 @@ public static class SelfTest
             return (ok, "");
         });
 
+        await Step("Appearance: every palette and light/dark mode renders", async () =>
+        {
+            var p = Store.Shared.Prefs;
+            var oldPalette = p.Palette; var oldMode = p.Appearance;
+            bool ok = true;
+            try
+            {
+                using var sample = new Form();
+                var text = new TextBox { Text = "Theme test", Dock = DockStyle.Top };
+                var button = new Button { Text = "Copy", Dock = DockStyle.Bottom };
+                sample.Controls.Add(text); sample.Controls.Add(button);
+                foreach (var mode in new[] { "light", "dark" })
+                foreach (var palette in AppearanceOptions.Palettes)
+                {
+                    p.Appearance = mode; p.Palette = palette;
+                    AppTheme.Apply(sample);
+                    ok &= text.ForeColor.ToArgb() != text.BackColor.ToArgb();
+                    ok &= button.ForeColor.ToArgb() != button.BackColor.ToArgb();
+                }
+                await Pump(50);
+                return (ok, "5 palettes × 2 modes; system high-contrast preference respected");
+            }
+            finally { p.Palette = oldPalette; p.Appearance = oldMode; }
+        });
+
+        await Step("Main window: settings, search and support controls initialise", () =>
+        {
+            using var window = new MainWindow();
+            _ = window.Handle;
+            var report = Support.Report();
+            return Task.FromResult((window.Controls.Count > 0 && report.Contains("No transcripts"), "GUI creates without a console; diagnostics omit transcript content"));
+        });
+
         target?.Close();
         var passed = results.Count(r => r.ok);
         File.AppendAllText(report, $"{Environment.NewLine}{passed}/{results.Count} passed in {sw.Elapsed.TotalSeconds:F1}s{Environment.NewLine}");

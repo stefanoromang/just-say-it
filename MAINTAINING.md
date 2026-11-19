@@ -53,7 +53,7 @@ Build output (`.build/`, `build/`, `bin/`, `obj/`) is not kept; it's recreated b
 3. Add an entry to `CHANGELOG.md`.
 4. Test locally: `swift run -c release RuleTests` and `dotnet test windows/JustSayIt.Tests/JustSayIt.Tests.csproj`, then `./build-app.sh` to try it on your Mac.
 5. Upload: `git add -A && git commit -m "…" && git push`. GitHub runs all checks, including the Windows self-test on a real Windows machine and a no-admin install test.
-6. When checks pass, publish a draft and upload all prebuilt artifacts before marking it latest: Windows Setup/portable, Linux user setup/download archive plus optional `.deb`, Mac zip/`.pkg`, caption connector. Never publish an incomplete latest release. Linux user-local setup needs no admin password; only the optional system packages use system authentication. Mac package build: `sh scripts/build-mac-package.sh` after `./build-app.sh`.
+6. When checks pass, publish a draft and upload all prebuilt artifacts before marking it latest: Windows versioned Setup **and identical `JustSayIt-Windows-Setup.exe` alias**/portable, Linux user setup/download archive plus optional `.deb`, Mac zip/`.pkg`, caption connector. Never publish an incomplete latest release. Linux user-local setup needs no admin password; only optional system packages use system authentication. Mac package build: `sh scripts/build-mac-package.sh` after `./build-app.sh`. Verify `scripts/test_distribution.py` and the executable GUI subsystem checks; don't restore terminal-based installation commands.
 
 ## Caption / Debian source checks
 

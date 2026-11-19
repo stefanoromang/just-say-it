@@ -16,6 +16,7 @@ final class ResultModel: ObservableObject {
 }
 
 struct ResultView: View {
+    @ObservedObject var store = Store.shared
     @ObservedObject var m: ResultModel
     var onInsert: () -> Void
     var onCopy: () -> Void
@@ -26,10 +27,10 @@ struct ResultView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: "waveform.circle.fill").foregroundStyle(.purple).font(.title3)
+                Image(systemName: "waveform.circle.fill").foregroundStyle(store.prefs.palette.color).font(.title3)
                 Text("Just Say It").font(.headline)
                 Text(m.mode).font(.caption.bold()).padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(Capsule().fill(.purple.opacity(0.2)))
+                    .background(Capsule().fill(store.prefs.palette.color.opacity(0.2)))
                 Spacer()
                 if m.busy { ProgressView().controlSize(.small) }
                 Button(action: onClose) { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
@@ -51,7 +52,7 @@ struct ResultView: View {
             HStack(spacing: 8) {
                 Button(action: onInsert) { Label(m.autoInserted ? "Insert again" : "Insert", systemImage: "text.insert") }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent).tint(.purple)
+                    .buttonStyle(.borderedProminent).tint(store.prefs.palette.color)
                 Button(action: onCopy) { Label("Copy", systemImage: "doc.on.doc") }
                     .keyboardShortcut("c", modifiers: [.command, .shift])
                 Menu {
@@ -63,12 +64,17 @@ struct ResultView: View {
                 Spacer()
             }
             .disabled(m.busy)
-            Text("↩ Insert · ⇧⌘C Copy · Esc Close").font(.caption2).foregroundStyle(.tertiary)
+            HStack {
+                Text("↩ Insert · ⇧⌘C Copy · Esc Close")
+                Spacer()
+                Text("\(m.text.split(whereSeparator: \.isWhitespace).count) words · \(m.text.count) characters").monospacedDigit()
+            }.font(.caption2).foregroundStyle(.secondary)
         }
         .padding(16)
         .frame(width: 480)
         .background(.regularMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 14))
+        .modifier(AppTheme())
     }
 }
 

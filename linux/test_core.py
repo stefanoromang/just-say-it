@@ -3,9 +3,21 @@ import tempfile
 import unittest
 from core import combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body
 from user_install import install
+from appearance import PALETTES, MODES, css
 
 
 class CoreTests(unittest.TestCase):
+    def test_palette_contrast_and_fallback(self):
+        def luminance(color):
+            values = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
+            values = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in values]
+            return sum(v*w for v,w in zip(values, (0.2126, 0.7152, 0.0722)))
+        self.assertEqual(len(PALETTES), 5); self.assertEqual(MODES, ('system', 'light', 'dark'))
+        for name, color in PALETTES.items():
+            self.assertGreaterEqual(1.05 / (luminance(color) + 0.05), 4.5, name)
+            for dark in (True, False): self.assertIn(color, css(name, dark))
+        self.assertIn(PALETTES['violet'], css('invalid', False))
+
     def test_vtt_names(self):
         rows = parse_transcript('WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n<v María Rossi>Hello &amp; welcome.</v>\n\n00:00:04.000 --> 00:00:05.000\n<v Stefano>Thank you.</v>')
         self.assertEqual(rows, [{'speaker': 'María Rossi', 'text': 'Hello & welcome.'}, {'speaker': 'Stefano', 'text': 'Thank you.'}])

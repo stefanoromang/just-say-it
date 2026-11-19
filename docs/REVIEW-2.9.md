@@ -1,0 +1,22 @@
+# 2.9 — ten focused review/improvement passes
+
+Scope is installation clarity, usability and appearance, not bypassing endpoint policy. The exact customer error is unavailable; the terminal symptom matches the old source launcher, not proof that every failure had that cause. No arbitrary claim that ten features make an app perfect.
+
+| Pass | Improvement | Verification / limits |
+|---|---|---|
+| 1. Download identity | Stable GUI `JustSayIt-Windows-Setup.exe` alias + prominent link/source shortcut | CI checks PE GUI subsystem and alias artifact. No console-installer path is advertised. |
+| 2. Legacy source entry | `.cmd`/`.ps1` now only open the compiled download; no pause, PowerShell install, forced kill or destructive fallback | Distribution regression tests. `.cmd` may flash a shell when opened, but no Enter prompt; normal `.exe` does not invoke it. |
+| 3. Setup logging | Inno Setup logging enabled; troubleshooting instructions bundled | Static distribution test + standard-user install job. Logs may contain user paths; diagnostics copy does not. |
+| 4. Readiness | Setup & support actions and speech/AI readiness; Mac retry and existing Windows AI retry | Build/desktop smoke checks. Offline model use requires an initial model download; blocked network is not disguised as install success. |
+| 5. Color palettes | Violet/Ocean/Forest/Rose/Amber, persisted with safe fallback | Mac/Windows round trips, Python accent contrast test (white-on-accent >= 4.5:1). |
+| 6. Appearance modes | System/Light/Dark, immediate application and preview on Mac | Windows runtime loops through 10 variants; Linux parses 10 CSS variants; Mac UI inspection. High contrast/website content are not force-themed. |
+| 7. Note search | Saved title filtering on all platforms | Mac/Windows native filtering; Linux picker filter. No note deletion or content indexing. |
+| 8. Result counts | Live word/character counts after edits | Native text-change bindings; not a tokenizer, character-count conventions vary by runtime. |
+| 9. Offline-safe setup | Optional large AI download unchecked; no model-host network step required by plain setup | Inno task assertion + standard-user install with tasks disabled. App's first speech/AI setup can still need network. |
+| 10. Error recovery | GUI startup/install errors, transcript-free diagnostic copy and support folder | Windows MainWindow creation self-test; Mac report inspection; Linux GTK startup smoke. Process policies can block before the app can show any error. |
+
+## Test interpretation
+
+Local rule/fixture checks do not establish real customer policy compatibility. Existing Windows full interactive and separate noninteractive standard-user tests remain required. Linux CI uses a non-root account and a virtual display for bundle/GTK-WebKit smoke, not real microphone/meeting tests. Mac is the available hands-on platform. No signing/notarization credentials were available: installer reputation warnings remain possible.
+
+Final counts and workflow results must be taken from Actions for the released commit; do not report a queued/cancelled job as passed. Keep finished older deliverables unless authorised to delete; clean only task-owned test/build scratch.

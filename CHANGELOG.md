@@ -2,6 +2,19 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 2.9 – 2026-11-19
+
+### Terminal-free Windows download path
+- Found the reported “press a key” behaviour in the old repository `.cmd` launcher: it invoked PowerShell and ended in `pause`. Legacy launchers now only hand off to the compiled GUI installer download. No execution-policy override, forced process kill, security-marker removal or destructive portable fallback.
+- New stable **JustSayIt-Windows-Setup.exe** release asset and prominent download link. Build checks verify both app and setup use the Windows GUI subsystem. Setup keeps lowest privileges, logs installation and no longer selects the optional AI download by default.
+- Setup/install success does not imply a managed computer approves an unsigned app or can reach speech-model hosts. AppLocker/WDAC/SmartScreen and enterprise policies are not bypassed.
+
+### Personal workspace and support
+- Five saved palettes: Violet, Ocean, Forest, Rose, Amber. System/Light/Dark modes; native Mac appearance, Windows system/high-contrast respect, Linux CSS variants. Recording-status colors remain distinct from palette selection.
+- Live palette/appearance controls; title search for saved notes; live result word/character counts; setup-readiness/support controls; transcript-free diagnostic copy; support-folder actions; startup/install error explanations.
+- Themes cover main app, result card and Note Taker on Mac/Windows; native web content remains controlled by the website. Linux remains a preview with the documented platform gaps.
+- Ten focused review/improvement entries and test coverage are recorded in `docs/REVIEW-2.9.md`. No claim of working on every restricted computer or being bug-free.
+
 ## 2.8 – 2026-11-18
 
 ### Scribe: your message, not an invented name

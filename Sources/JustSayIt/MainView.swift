@@ -60,6 +60,7 @@ struct MainView: View {
             }
             .navigationTitle(ui.pane.rawValue)
         }
+        .modifier(AppTheme())
         .onAppear { c.refreshPermissions() }
         .onReceive(NotificationCenter.default.publisher(for: .openPane)) { note in
             if let raw = note.object as? String, let p = Pane(rawValue: raw) { ui.pane = p }
@@ -415,6 +416,7 @@ struct SettingsPane: View {
 
     var body: some View {
         Form {
+            AppearanceSettings(store: store)
             Picker("Dictation hotkey", selection: Binding(get: { store.prefs.hotkey }, set: { c.setHotkey($0) })) {
                 ForEach(HotkeyChoice.allCases) { Text($0.label).tag($0) }
             }
@@ -467,6 +469,7 @@ struct SettingsPane: View {
             Toggle("Restore my clipboard after inserting", isOn: $store.prefs.restoreClipboard)
             Text(c.modelStatus).font(.caption).foregroundStyle(.secondary)
             UpdatesSection(store: store)
+            SupportSettings(c: c, store: store)
         }
         .formStyle(.grouped)
         .task {
@@ -525,6 +528,7 @@ final class UIState: ObservableObject {
     @Published var text = ""
     @Published var input = ""
     @Published var output = ""
+    @Published var search = ""
     @Published var busy = false
     @Published var locales: [Locale] = []
 }
@@ -534,6 +538,7 @@ final class UIState: ObservableObject {
 struct NotesPane: View {
     @ObservedObject var store: Store
     @ObservedObject var n = NoteTaker.shared
+    @StateObject private var ui = UIState()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -543,7 +548,7 @@ struct NotesPane: View {
                 Button { n.toggle() } label: {
                     Label(n.isRecording ? "End Note Taker" : "Start Note Taker", systemImage: n.isRecording ? "stop.fill" : "record.circle")
                 }
-                .buttonStyle(.borderedProminent).tint(n.isRecording ? .red : .purple)
+                .buttonStyle(.borderedProminent).tint(n.isRecording ? .red : store.prefs.palette.color)
                 Button("Show live window") { NoteWindow.shared.show() }
                 Button("Open notes folder") { NSWorkspace.shared.open(NoteTaker.notesDir) }
             }
@@ -553,7 +558,7 @@ struct NotesPane: View {
                     Label(store.prefs.noteCaptureSystemAudio
                           ? (ContextReader.hasScreenAccess ? "**Others:** computer audio (Zoom, Meet, Teams…)" : "**Others:** needs Screen Recording permission (Home › Fix)")
                           : "**Others:** off (turn on in Settings)", systemImage: "speaker.wave.2")
-                    Text("Everything is transcribed on this Mac. Notes are saved as Markdown in Documents › Just Say It Notes. Always tell people when you're recording them.")
+                    Text("Transcribed on this Mac. Plain-text notes are saved in Documents › Just Say It Notes. Always tell people when you're recording them.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(6)
@@ -561,10 +566,11 @@ struct NotesPane: View {
             Label("Send recordings to CollectivIQ: see **CollectivIQ** in the sidebar.", systemImage: "bubble.left.and.text.bubble.right")
                 .font(.caption).foregroundStyle(.secondary)
             Text("Saved notes").font(.headline)
+            TextField("Search saved note titles", text: $ui.search).textFieldStyle(.roundedBorder)
             if n.saved.isEmpty {
                 Text("No notes yet.").foregroundStyle(.secondary)
             }
-            ForEach(n.saved) { note in
+            ForEach(n.saved.filter { ui.search.isEmpty || $0.title.localizedCaseInsensitiveContains(ui.search) }) { note in
                 HStack {
                     Image(systemName: "doc.text")
                     Text(note.title)
@@ -726,7 +732,7 @@ struct UpdatesSection: View {
                 Spacer()
                 if u.installing { ProgressView().controlSize(.small) }
                 if u.updateAvailable, let v = u.latest {
-                    Button("Install \(v)") { u.install() }.buttonStyle(.borderedProminent).tint(.purple).disabled(u.installing)
+                    Button("Install \(v)") { u.install() }.buttonStyle(.borderedProminent).tint(store.prefs.palette.color).disabled(u.installing)
                 } else {
                     Button("Check now") { Task { await u.check(userInitiated: true) } }.disabled(u.installing)
                 }

@@ -7,7 +7,16 @@ import sys
 if '--install-user' in sys.argv:
     from core import VERSION
     from user_install import install, bundle_root
-    binary = install(bundle_root(), Path.home(), VERSION)
+    try:
+        binary = install(bundle_root(), Path.home(), VERSION)
+    except Exception as error:
+        if '--no-launch' in sys.argv: raise
+        import gi
+        gi.require_version('Gtk', '3.0')
+        from gi.repository import Gtk
+        message = Gtk.MessageDialog(message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.CLOSE, text='Just Say It could not install')
+        message.format_secondary_text(str(error) + '\nNo system permissions were requested and your notes were not deleted.')
+        message.run(); message.destroy(); sys.exit(1)
     print('Installed for your user: ' + str(binary))
     if '--no-launch' not in sys.argv:
         import subprocess
@@ -33,6 +42,10 @@ elif '--gtk-smoke' in sys.argv:
     from gi.repository import Gtk, WebKit2, GLib
     import app
     window = Gtk.Window(title='Just Say It package smoke test')
+    from appearance import PALETTES, css
+    provider = Gtk.CssProvider()
+    for palette in PALETTES:
+        for dark in (True, False): provider.load_from_data(css(palette, dark).encode())
     web = WebKit2.WebView(); window.add(web); window.show_all()
     passed = False
     def loaded(_, event):
@@ -44,7 +57,7 @@ elif '--gtk-smoke' in sys.argv:
     web.load_html('<!doctype html><title>Just Say It</title><p>Local startup check</p>', 'about:blank')
     GLib.timeout_add_seconds(30, lambda: (Gtk.main_quit(), False)[1])
     Gtk.main()
-    print(json.dumps({'gtk_window_and_webkit': passed, 'uid': os.getuid()}))
+    print(json.dumps({'gtk_window_and_webkit': passed, 'theme_variants_parsed': 10, 'uid': os.getuid()}))
     sys.exit(0 if passed else 1)
 else:
     import runpy

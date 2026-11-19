@@ -12,6 +12,7 @@ public sealed class MainWindow : Form
     readonly TabControl tabs = new() { Dock = DockStyle.Fill, Padding = new Point(14, 6) };
     Label? modelLabel, aiLabel, statsLabel, lastLabel;
     readonly System.Windows.Forms.Timer refresh = new() { Interval = 1500 };
+    string appliedTheme = "";
 
     static readonly Font H1 = new("Segoe UI Semibold", 20f);
     static readonly Font H2 = new("Segoe UI Semibold", 11f);
@@ -37,6 +38,14 @@ public sealed class MainWindow : Form
         tabs.TabPages.Add(HistoryTab());
         tabs.TabPages.Add(SettingsTab());
         Controls.Add(tabs);
+        AppTheme.Apply(this);
+        appliedTheme = store.Prefs.Palette + store.Prefs.Appearance;
+        void OnPreferences() => Ui.Run(() => {
+            var value = store.Prefs.Palette + store.Prefs.Appearance;
+            if (!IsDisposed && value != appliedTheme) { appliedTheme = value; AppTheme.Apply(this); }
+        });
+        store.Changed += OnPreferences;
+        FormClosed += (_, _) => store.Changed -= OnPreferences;
 
         c.StatusChanged += OnStatus;
         refresh.Tick += async (_, _) => await UpdateStatus();
@@ -86,7 +95,15 @@ public sealed class MainWindow : Form
         setup.Controls.Add(modelLabel);
         setup.Controls.Add(aiLabel);
         setup.Controls.Add(aiBtn);
+        var retrySpeech = new Button { Text = "Retry speech setup", AutoSize = true };
+        retrySpeech.Click += async (_, _) => { retrySpeech.Enabled = false; try { await c.PrepareModel(); } finally { retrySpeech.Enabled = true; } };
+        setup.Controls.Add(retrySpeech);
         f.Controls.Add(Group("Setup", setup));
+        var supportRow = new FlowLayoutPanel { AutoSize = true };
+        var diagnostics = new Button { Text = "Copy setup diagnostics", AutoSize = true };
+        diagnostics.Click += (_, _) => Inserter.SetClipboard(Support.Report());
+        supportRow.Controls.Add(diagnostics);
+        f.Controls.Add(supportRow);
 
         var hk = Labels.Of(store.Prefs.Hotkey);
         var how = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
@@ -257,14 +274,17 @@ public sealed class MainWindow : Form
         folder.Click += (_, _) => Open(NoteTaker.NotesDir);
         row.Controls.AddRange(new Control[] { toggle, show, folder });
         f.Controls.Add(row);
-        f.Controls.Add(L("Me: your microphone · Others: computer audio (Zoom, Meet, Teams…). Transcribed on this PC; notes are saved as Markdown in Documents › Just Say It Notes. Always tell people when you're recording them.", Small, Color.Gray));
+        f.Controls.Add(L("Me: your microphone · Others: computer audio. Plain-text notes are saved in Documents › Just Say It Notes. Always tell people when you're recording them.", Small, Color.Gray));
         var list = new ListBox { Width = 800, Height = 300 };
+        var search = new TextBox { Width = 800, PlaceholderText = "Search saved note titles" };
+        f.Controls.Add(search);
         void Reload()
         {
             list.Items.Clear();
-            foreach (var file in NoteTaker.SavedNotes())
+            foreach (var file in NoteTaker.SavedNotes().Where(p => Path.GetFileName(p).Contains(search.Text, StringComparison.OrdinalIgnoreCase)))
                 list.Items.Add(Path.GetFileName(file));
         }
+        search.TextChanged += (_, _) => Reload();
         page.Enter += (_, _) => Reload();
         list.DoubleClick += (_, _) => { if (list.SelectedItem is string n) Open(Path.Combine(NoteTaker.NotesDir, n)); };
         var ciq = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
@@ -496,6 +516,16 @@ public sealed class MainWindow : Form
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 560));
         int r = 0;
         void Row(string label, Control ctl) { grid.Controls.Add(new Label { Text = label, AutoSize = true, Margin = new Padding(0, 8, 0, 0) }, 0, r); grid.Controls.Add(ctl, 1, r); r++; }
+        var palette = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
+        foreach (var value in AppearanceOptions.Palettes) palette.Items.Add(value);
+        palette.SelectedItem = AppearanceOptions.Palette(p.Palette);
+        palette.SelectedIndexChanged += (_, _) => { p.Palette = palette.SelectedItem!.ToString()!; store.Save(); };
+        Row("Color palette", palette);
+        var appearance = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
+        foreach (var value in AppearanceOptions.Modes) appearance.Items.Add(value);
+        appearance.SelectedItem = AppearanceOptions.Mode(p.Appearance);
+        appearance.SelectedIndexChanged += (_, _) => { p.Appearance = appearance.SelectedItem!.ToString()!; store.Save(); };
+        Row("Window appearance", appearance);
 
         var hotkey = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
         foreach (HotkeyChoice h in Enum.GetValues<HotkeyChoice>()) hotkey.Items.Add(Labels.Of(h));
@@ -633,6 +663,14 @@ public sealed class MainWindow : Form
         installAuto.CheckedChanged += (_, _) => { p.InstallUpdatesAutomatically = installAuto.Checked; store.Save(); };
         upd.Controls.AddRange(new Control[] { auto, installAuto, L("Checks daily while running. Never interrupts recording, dictation, result cards or CollectivIQ sends.", Small, Color.DimGray), updStatus, updBtn });
         f.Controls.Add(Group("Updates", upd));
+        var support = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
+        support.Controls.Add(L("Windows Setup is a normal .exe. If a terminal asks for Enter, use the compiled installer rather than an old source script. Company policy blocks require IT approval.", Small, Color.DimGray));
+        var copyReport = new Button { Text = "Copy setup diagnostics (no transcripts)", AutoSize = true };
+        copyReport.Click += (_, _) => Inserter.SetClipboard(Support.Report());
+        var supportFolder = new Button { Text = "Open support folder", AutoSize = true };
+        supportFolder.Click += (_, _) => Open(Store.Dir);
+        support.Controls.AddRange(new Control[] { copyReport, supportFolder });
+        f.Controls.Add(Group("Setup & support", support));
 
         var link = new LinkLabel { Text = "github.com/stefanoromang/just-say-it", AutoSize = true, Margin = new Padding(0, 20, 0, 0) };
         link.LinkClicked += (_, _) => Open("https://github.com/stefanoromang/just-say-it");

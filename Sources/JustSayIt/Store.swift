@@ -121,6 +121,8 @@ struct HistoryItem: Codable, Identifiable, Hashable {
 }
 
 struct Prefs: Codable {
+    var palette: AppPalette = .violet
+    var appearance: AppAppearance = .system
     var hotkey: HotkeyChoice = .rightOption
     var localeID: String = "en_US"
     /// Every language you speak (first = main). With more than one, Just Say It works out which one
@@ -197,6 +199,8 @@ struct Prefs: Codable {
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         let def = Prefs()
+        palette = (try? c.decode(AppPalette.self, forKey: .palette)) ?? .violet
+        appearance = (try? c.decode(AppAppearance.self, forKey: .appearance)) ?? .system
         hotkey = (try? c.decode(HotkeyChoice.self, forKey: .hotkey)) ?? def.hotkey
         localeID = (try? c.decode(String.self, forKey: .localeID)) ?? def.localeID
         languages = (try? c.decode([String].self, forKey: .languages)) ?? []

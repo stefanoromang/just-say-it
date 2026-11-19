@@ -1,0 +1,24 @@
+JUST SAY IT FOR WINDOWS — START HERE
+
+Download JustSayIt-Windows-Setup.exe (or the versioned JustSayIt-Setup-*.exe).
+Double-click it and choose Install. No Terminal, PowerShell, Enter key, Python,
+.NET installation or administrator credentials are required for the normal setup.
+The installer installs for your Windows account in LocalAppData\Programs\JustSayIt.
+
+If you see a terminal asking you to press a key, you opened an old .cmd/.ps1
+script, not the current compiled Setup.exe. Close it and use:
+https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe
+
+Windows 10 2004+ / Windows 11, x64-compatible processor required. Speech models
+download separately the first time; setup itself does not need a model download.
+If model hosting is blocked, the app opens but dictation cannot start until the
+model is available. Use Settings > Setup & support to check readiness.
+
+SmartScreen, antivirus, AppLocker, WDAC or a managed-device policy can still
+block an unsigned application. Do not disable those protections: ask your IT
+administrator to approve this repository's executable. A portable zip is for
+approved no-install use, not a way around policy. Extract it before opening
+JustSayIt.exe; do not run from inside the compressed folder.
+
+Setup writes a standard Inno Setup log in your Temp folder. App diagnostics
+can be copied from Settings > Setup & support; no transcript is included.

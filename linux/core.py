@@ -3,7 +3,7 @@ import html
 import re
 from pathlib import Path
 
-VERSION = '2.8.0'
+VERSION = '2.9.0'
 REPO = 'stefanoromang/just-say-it'
 
 

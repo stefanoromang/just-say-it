@@ -24,6 +24,7 @@ gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
 from gi.repository import Gtk, GLib, WebKit2, Gdk
 from core import VERSION, REPO, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, scribe_body
+from appearance import PALETTES, MODES, css
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get('XDG_DATA_HOME', str(Path.home() / '.local/share'))) / 'JustSayIt'
@@ -46,7 +47,7 @@ def request(url, data=None):
 class App(Gtk.Application):
     def __init__(self):
         super().__init__(application_id='com.stefano.justsayit')
-        self.prefs = {'captions': False, 'auto_update': True, 'ciq': False, 'languages': ['en', 'es'], 'model': 'small', 'ollama_model': 'qwen2.5:1.5b', 'system_audio': True, 'autostart': True}
+        self.prefs = {'captions': False, 'auto_update': True, 'ciq': False, 'languages': ['en', 'es'], 'model': 'small', 'ollama_model': 'qwen2.5:1.5b', 'system_audio': True, 'autostart': True, 'palette': 'violet', 'appearance': 'system'}
         try:
             self.prefs.update(json.loads((DATA / 'prefs.json').read_text()))
         except (OSError, ValueError):
@@ -83,9 +84,9 @@ class App(Gtk.Application):
         self.window.set_default_size(960, 680)
         self.window.connect('delete-event', self.close_requested)
         self.window.connect('key-press-event', self.key)
-        css = Gtk.CssProvider()
-        css.load_from_data(b'window {background:#f6f7fb;color:#242735} .title {font-size:30px;font-weight:700} .subtitle {color:#5e6475} .card {background:white;border-radius:12px;padding:20px} button {padding:8px 14px} .primary {background:#5642b9;color:white} textview {font-family:monospace;font-size:14px} notebook tab {padding:12px}')
-        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.theme = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), self.theme, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.apply_theme()
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=24)
         self.window.add(outer)
         title = Gtk.Label(label='Just Say It', xalign=0); title.get_style_context().add_class('title'); outer.pack_start(title, False, False, 0)
@@ -103,8 +104,21 @@ class App(Gtk.Application):
         actions = Gtk.Box(spacing=8); notes.pack_start(actions, False, False, 0)
         self.button(actions, 'Copy', lambda *_: self.copy())
         self.button(actions, 'Notes folder', lambda *_: subprocess.Popen(['xdg-open', str(NOTES)]))
+        self.count_label = Gtk.Label(label='0 words · 0 characters')
+        actions.pack_end(self.count_label, False, False, 0)
+        self.buffer.connect('changed', lambda b: self.update_count())
+        note_search = Gtk.Entry(placeholder_text='Search saved note titles; press Enter')
+        note_search.connect('activate', lambda e: self.search_notes(e.get_text()))
+        notes.pack_start(note_search, False, False, 0)
         tabs.append_page(notes, Gtk.Label(label='Note Taker'))
         settings = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=20)
+        for title, key, values in [('Color palette', 'palette', list(PALETTES)), ('Window appearance', 'appearance', list(MODES))]:
+            self.label(settings, title)
+            choice = Gtk.ComboBoxText()
+            for value in values: choice.append_text(value)
+            choice.set_active(values.index(self.prefs.get(key)) if self.prefs.get(key) in values else 0)
+            choice.connect('changed', lambda c, k=key: (self.set_pref(k, c.get_active_text()), self.apply_theme()))
+            settings.pack_start(choice, False, False, 0)
         self.check(settings, 'Add Teams / Meet captions with speaker names', 'captions')
         self.label(settings, 'Turn on visible captions in Teams web or Meet, then start capture from the browser extension. Local audio stays as a separate backup.')
         self.button(settings, 'Set up caption connector', lambda *_: subprocess.Popen(['xdg-open', str(ROOT / 'captions')]))
@@ -127,6 +141,8 @@ class App(Gtk.Application):
         self.label(settings, 'Languages you speak (codes, comma-separated; press Enter to save)'); settings.pack_start(language, False, False, 0)
         self.label(settings, 'The per-user setup includes the speech engine; the chosen speech model downloads on first use. Debian system-package installs need setup-speech.sh once. Optional AI: local Ollama with qwen2.5:1.5b. No cloud speech service is used.')
         self.label(settings, 'Ctrl+Alt+Space toggles notes while this window is focused. For a global desktop shortcut, assign “just-say-it --toggle” in your desktop settings. X11 supports paste via xdotool; Wayland uses Copy.')
+        self.button(settings, 'Copy setup diagnostics (no transcripts)', lambda *_: self.copy_diagnostics())
+        self.button(settings, 'Open support folder', lambda *_: subprocess.Popen(['xdg-open', str(DATA)]))
         sc = Gtk.ScrolledWindow(); sc.add(settings); tabs.append_page(sc, Gtk.Label(label='Settings'))
         manager = WebKit2.WebsiteDataManager(base_data_directory=str(DATA / 'webkit'), base_cache_directory=str(DATA / 'webkit-cache'))
         context = WebKit2.WebContext.new_with_website_data_manager(manager)
@@ -145,6 +161,41 @@ class App(Gtk.Application):
 
     def set_pref(self, key, value):
         self.prefs[key] = value; self.save()
+
+    def apply_theme(self):
+        mode = self.prefs.get('appearance', 'system')
+        if mode == 'system':
+            Gtk.Settings.get_default().reset_property('gtk-application-prefer-dark-theme')
+            settings = Gtk.Settings.get_default()
+            dark = settings.get_property('gtk-application-prefer-dark-theme') or 'dark' in settings.get_property('gtk-theme-name').lower()
+        else:
+            dark = mode == 'dark'
+            Gtk.Settings.get_default().set_property('gtk-application-prefer-dark-theme', dark)
+        self.theme.load_from_data(css(self.prefs.get('palette'), dark).encode())
+
+    def update_count(self):
+        text = self.buffer.get_text(self.buffer.get_start_iter(), self.buffer.get_end_iter(), False)
+        self.count_label.set_text(f'{len(text.split())} words · {len(text)} characters')
+
+    def copy_diagnostics(self):
+        text = json.dumps({'version': VERSION, 'platform': sys.platform, 'bundled_runtime': bool(getattr(sys, 'frozen', False)),
+                           'languages': self.prefs['languages'], 'appearance': self.prefs.get('appearance'), 'palette': self.prefs.get('palette'),
+                           'audio_tools': {x: bool(shutil.which(x)) for x in ['parec', 'ffmpeg']},
+                           'notice': 'No transcript, account data, screen contents or file paths included.'}, indent=2)
+        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(text, -1)
+        self.status('Setup diagnostics copied')
+
+    def search_notes(self, query):
+        dialog = Gtk.FileChooserDialog(title='Saved notes', parent=self.window, action=Gtk.FileChooserAction.OPEN)
+        dialog.add_buttons('Cancel', Gtk.ResponseType.CANCEL, 'Open', Gtk.ResponseType.OK)
+        dialog.set_current_folder(str(NOTES))
+        filter = Gtk.FileFilter(); filter.set_name('Matching notes')
+        for path in NOTES.glob('*.txt'):
+            if query.casefold() in path.name.casefold(): filter.add_pattern(path.name)
+        dialog.add_filter(filter)
+        if dialog.run() == Gtk.ResponseType.OK:
+            subprocess.Popen(['xdg-open', dialog.get_filename()])
+        dialog.destroy()
 
     def check(self, box, text, key, changed=None):
         widget = Gtk.CheckButton(label=text); widget.set_active(bool(self.prefs.get(key)))

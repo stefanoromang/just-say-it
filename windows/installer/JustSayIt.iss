@@ -3,7 +3,7 @@
 ; https://github.com/stefanoromang/just-say-it
 
 #define AppName "Just Say It"
-#define AppVersion "2.8.0"
+#define AppVersion "2.9.0"
 #define AppPublisher "Stefano Roman Gunness"
 #define AppURL "https://github.com/stefanoromang/just-say-it"
 #define AppExe "JustSayIt.exe"
@@ -25,6 +25,7 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 DisableDirPage=yes
 DisableWelcomePage=yes
+SetupLogging=yes
 ; Per-user install: never asks for an administrator password.
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=
@@ -47,12 +48,13 @@ RestartApplications=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "localai"; Description: "Download the built-in local AI now (1.1 GB, recommended – smart cleanup, Scribe, smart transcripts and summaries work offline)"; GroupDescription: "Local AI:"
+Name: "localai"; Description: "Download the local AI now (1.1 GB; optional, can be done in the app later)"; GroupDescription: "Local AI:"; Flags: unchecked
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
 Name: "startup"; Description: "Start Just Say It when Windows starts"; GroupDescription: "Startup:"
 
 [Files]
 Source: "..\dist\JustSayIt\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\INSTALL.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "Free, private voice typing – by Stefano Roman Gunness"

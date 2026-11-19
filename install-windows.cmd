@@ -1,5 +1,5 @@
 @echo off
-rem Just Say It - Windows installer launcher (double-click me)
+rem Legacy source-download handoff. The normal download is the compiled Setup.exe.
 rem Created by Stefano Roman Gunness - MIT License
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install-windows.ps1"
-pause
+start "" "https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe"
+exit /b
