@@ -20,3 +20,11 @@ Scope is installation clarity, usability and appearance, not bypassing endpoint 
 Local rule/fixture checks do not establish real customer policy compatibility. Existing Windows full interactive and separate noninteractive standard-user tests remain required. Linux CI uses a non-root account and a virtual display for bundle/GTK-WebKit smoke, not real microphone/meeting tests. Mac is the available hands-on platform. No signing/notarization credentials were available: installer reputation warnings remain possible.
 
 Final counts and workflow results must be taken from Actions for the released commit; do not report a queued/cancelled job as passed. Keep finished older deliverables unless authorised to delete; clean only task-owned test/build scratch.
+
+## Current delivery blocker — 2026-11-19
+
+Local build/rules: Mac app builds; **128 Mac rule checks**, **108 Windows rule checks**, **13 Linux core/theme tests**, **9 caption-host tests**, **4 distribution checks** and synthetic JS caption fixtures passed. Windows self-contained portable cross-publish succeeded; its actual PE subsystem is 2 (Windows GUI), not console. These do not establish that the Windows installer was executed on the customer's machine.
+
+Source commit `dfd8c613660cc35fdff2217abb98975b9eab0445` was pushed and `git ls-remote` confirmed it. Immediately afterwards GitHub's API returned **403 “Your account was suspended”**, and the public repository returned **404**. New Actions runs/artifacts and release publication could not be verified. The new Windows Setup, Linux bundle/runtime tests and final release must remain **pending**, not called successful. A suspended repository also prevents normal customer downloads and update checks. Restore the GitHub account/repository through GitHub support; do not evade that restriction through alternate accounts.
+
+The first local Mac install request stopped safely because the running 2.8 app did not complete a clean quit while its CollectivIQ window was present. It did not force-terminate or delete queued/in-flight work. The locally built candidate must not be described as already running until installation/version checks actually confirm that.
