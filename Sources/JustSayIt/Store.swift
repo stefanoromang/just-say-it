@@ -137,7 +137,7 @@ struct Prefs: Codable {
     var localeID: String = "en_US"
     /// Every language you speak (first = main). With more than one, Just Say It works out which one
     /// you're speaking phrase by phrase, so you can switch mid-sentence without saying so.
-    var languages: [String] = []
+    var languages: [String] = ["es_US"]
     /// Learn from my corrections, names and style (stays on this Mac).
     var learningEnabled = true
     /// Tone for Scribe (writes a full message from what you say).
@@ -148,6 +148,11 @@ struct Prefs: Codable {
         var out: [String] = []
         for l in [localeID] + languages where !l.isEmpty && !out.contains(l) { out.append(l) }
         return Array(out.prefix(4))
+    }
+
+    mutating func restoreEnglishSpanish() {
+        localeID = "en_US"
+        languages = ["es_US"]
     }
     var aiCleanup = true
     var playSounds = true
@@ -213,7 +218,8 @@ struct Prefs: Codable {
         appearance = (try? c.decode(AppAppearance.self, forKey: .appearance)) ?? .system
         hotkey = (try? c.decode(HotkeyChoice.self, forKey: .hotkey)) ?? def.hotkey
         localeID = (try? c.decode(String.self, forKey: .localeID)) ?? def.localeID
-        languages = (try? c.decode([String].self, forKey: .languages)) ?? []
+        // A missing setting is a fresh/legacy default; an explicit selection is never overwritten.
+        languages = (try? c.decode([String].self, forKey: .languages)) ?? (localeID.hasPrefix("en") ? def.languages : [])
         learningEnabled = (try? c.decode(Bool.self, forKey: .learningEnabled)) ?? def.learningEnabled
         scribeTone = (try? c.decode(Tone.self, forKey: .scribeTone)) ?? def.scribeTone
         aiCleanup = (try? c.decode(Bool.self, forKey: .aiCleanup)) ?? def.aiCleanup

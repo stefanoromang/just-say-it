@@ -34,6 +34,17 @@ struct AppearanceSettings: View {
     @ObservedObject var store: Store
     var body: some View {
         Section("Appearance") {
+            HStack(spacing: 10) {
+                ForEach(AppPalette.allCases) { p in
+                    Button { store.prefs.palette = p } label: {
+                        ZStack {
+                            Circle().fill(p.color).frame(width: 30, height: 30)
+                            if store.prefs.palette == p { Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white) }
+                        }.padding(4).overlay(Circle().strokeBorder(store.prefs.palette == p ? p.color : .clear, lineWidth: 2))
+                    }.buttonStyle(.plain).help(p.label).accessibilityLabel(p.label + " palette")
+                        .accessibilityAddTraits(store.prefs.palette == p ? .isSelected : [])
+                }
+            }.padding(.vertical, 4)
             Picker("Color palette", selection: $store.prefs.palette) {
                 ForEach(AppPalette.allCases) { p in Text(p.label).tag(p) }
             }

@@ -2,6 +2,16 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 2.11 – 2026-11-24
+
+### A cleaner bilingual workspace
+- Refreshed Mac sidebar with Workspace, Writing tools and Connections sections; calmer typography, responsive shortcut cards, readiness badge, language chips and collapsible keyboard tips. Existing color palettes and system/light/dark modes are preserved.
+- Home and Settings show the active language pair and offer **Restore English + Spanish**. English (`en_US`) and Spanish (`es_US`) are selected for fresh/missing Mac defaults; Windows defaults to `en` + `es`; Linux keeps the same pair.
+- Explicit saved user choices—including a deliberate single language or a custom pair—are preserved rather than reset on every launch. The user's installed Mac already had English/Spanish and keeps them.
+- Windows/Linux home/settings copy and language-default controls are aligned. Restore on Windows updates the displayed selectors immediately.
+- Real Mac recognisers plus the app's phrase-merging code passed an English → Spanish → English synthetic speech check. Phrase-length, microphone and accent limitations still apply; no guarantee that every short code-switch is recognised perfectly.
+- Versioned source/build configuration updated across Mac/Windows/Linux. Publication still requires platform CI; account-level GitHub Actions restrictions are reported rather than bypassed.
+
 ## 2.10 – 2026-11-24
 
 ### No invented name openings across AI writing

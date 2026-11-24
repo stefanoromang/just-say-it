@@ -215,6 +215,15 @@ var passed = 0
     }
     check("Fresh preferences use Right Command", Prefs().hotkey == .rightCommand)
     check("Missing key preferences use Right Command", (try! JSONDecoder().decode(Prefs.self, from: Data("{}".utf8))).hotkey == .rightCommand)
+    check("Fresh install defaults to English and Spanish", Prefs().spokenLanguages == ["en_US", "es_US"])
+    let freshLanguages = try! JSONDecoder().decode(Prefs.self, from: Data("{}".utf8))
+    check("Missing languages default to English and Spanish", freshLanguages.spokenLanguages == ["en_US", "es_US"])
+    let singleLanguage = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"localeID":"en_US","languages":[]}"#.utf8))
+    check("Explicit single-language choice is preserved", singleLanguage.spokenLanguages == ["en_US"])
+    var customLanguages = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"localeID":"it_IT","languages":["pt_BR"]}"#.utf8))
+    check("Explicit language pair is preserved", customLanguages.spokenLanguages == ["it_IT", "pt_BR"])
+    customLanguages.restoreEnglishSpanish()
+    check("Restore bilingual defaults", customLanguages.spokenLanguages == ["en_US", "es_US"])
     check("AI cleanup rejects changed amounts", !TextBrain.keepsMeaning("Please send the budget of 8000 euros by Friday.", "Please send the budget of 48000 euros by Friday."))
     check("Explicit Option preference is not silently reset", (try! JSONDecoder().decode(Prefs.self, from: Data(#"{"hotkey":"rightOption"}"#.utf8))).hotkey == .rightOption)
 

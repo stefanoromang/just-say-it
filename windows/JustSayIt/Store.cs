@@ -113,10 +113,10 @@ public class Prefs
     public string Palette { get; set; } = "violet";
     public string Appearance { get; set; } = "system";
     public HotkeyChoice Hotkey { get; set; } = HotkeyChoice.RightAlt;
-    public string Language { get; set; } = "auto";
+    public string Language { get; set; } = "en";
     /// Every language you speak (Whisper codes, e.g. "en", "es"). With two or more, each phrase is
     /// recognised in the language it was spoken in, so you can switch without saying so.
-    public List<string> Languages { get; set; } = new();
+    public List<string> Languages { get; set; } = new() { "es" };
     /// Learn from my corrections, names and style (stays on this PC).
     public bool LearningEnabled { get; set; } = true;
     /// Tone for Scribe (writes a full message from what you say).
@@ -130,6 +130,8 @@ public class Prefs
             if (!string.IsNullOrWhiteSpace(x) && x != "auto" && !l.Contains(x)) l.Add(x);
         return l.Take(4).ToList();
     }
+
+    public void RestoreEnglishSpanish() { Language = "en"; Languages = new() { "es" }; }
     public ModelSize Model { get; set; } = ModelSize.Small;
     public bool AiCleanup { get; set; } = true;
     public LocalModel LocalModel { get; set; } = LocalModel.Fast;

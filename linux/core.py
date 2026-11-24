@@ -3,8 +3,9 @@ import html
 import re
 from pathlib import Path
 
-VERSION = '2.10.0'
+VERSION = '2.11.0'
 REPO = 'stefanoromang/just-say-it'
+DEFAULT_LANGUAGES = ('en', 'es')
 
 
 def version_parts(value):

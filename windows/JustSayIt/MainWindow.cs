@@ -23,7 +23,7 @@ public sealed class MainWindow : Form
         Text = "Just Say It";
         Icon = Program.AppIcon;
         Font = new Font("Segoe UI", 9.5f);
-        ClientSize = new Size(880, 640);
+        ClientSize = new Size(960, 720);
         MinimumSize = new Size(760, 560);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.White;
@@ -83,9 +83,18 @@ public sealed class MainWindow : Form
     {
         var page = new TabPage("Home");
         var f = Flow();
-        f.Controls.Add(L("Just Say It", H1));
-        f.Controls.Add(L("Free, unlimited, private voice typing. Speech recognition runs on your PC.", null, Color.DimGray));
-        f.Controls.Add(L("Created by Stefano Roman Gunness", Small, Color.Gray));
+        f.Controls.Add(L("YOUR VOICE WORKSPACE", Small, AppTheme.Accent));
+        f.Controls.Add(L("Speak freely. Write clearly.", H1));
+        f.Controls.Add(L("Local speech, thoughtful writing and meeting notes in one workspace.", null, Color.DimGray));
+        var languagePanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
+        var selectedLanguages = L("", H2);
+        void RenderLanguages() => selectedLanguages.Text = string.Join("  +  ", store.Prefs.SpokenLanguages().Select(code => code == "en" ? "English" : code == "es" ? "Español" : code));
+        RenderLanguages();
+        void OnLanguages() => Ui.Run(() => { if (!IsDisposed) RenderLanguages(); });
+        store.Changed += OnLanguages; FormClosed += (_, _) => store.Changed -= OnLanguages;
+        languagePanel.Controls.Add(selectedLanguages);
+        languagePanel.Controls.Add(L("English + Spanish are selected for new installations. Speak either without switching; short mixed phrases can still be misrecognised.", Small, Color.DimGray));
+        f.Controls.Add(Group("Languages in sync", languagePanel));
 
         var setup = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         modelLabel = L("", null, null, 760);
@@ -109,13 +118,13 @@ public sealed class MainWindow : Form
         var how = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         foreach (var line in new[]
         {
-            $"🎙  Hold {hk}, speak, release. Text appears where your cursor is.",
-            $"✋  Double-tap {hk} for hands-free. Tap once more to finish. Esc cancels.",
-            $"✨  Hold Shift + {hk} for Scribe: say what you want, get a polished message.",
-            "↩  Say \"scratch that\" to drop the last sentence; \"new line\" / \"new paragraph\" for layout.",
-            "✂  Select text and hold the key to give an instruction (\"make this shorter\").",
-            "🪄  Select text and press Ctrl+Alt+R to make it concise (more styles in the tray menu).",
-            "📝  Press Right Shift three times to start the Note Taker; three times again to stop.",
+            $"Dictate · hold {hk}, speak, release.",
+            $"Hands-free · double-tap {hk}; tap again to finish. Esc cancels.",
+            $"Enhanced writing · Shift + {hk}. Natural wording, no invented name opening.",
+            "Layout · say ‘scratch that’, ‘new line’ or ‘new paragraph’.",
+            "Edit · select text and dictate ‘make this shorter’.",
+            "Rewrite · Ctrl+Alt+R (more styles in the tray menu).",
+            "Meeting notes · Right Shift three times to start or stop.",
         }) how.Controls.Add(L(line, null, null, 760));
         f.Controls.Add(Group("How to use", how));
 
@@ -551,9 +560,13 @@ public sealed class MainWindow : Form
         lang.SelectedIndex = Math.Max(0, Array.FindIndex(langs, l => l.code == p.Language));
         lang.SelectedIndexChanged += (_, _) => { p.Language = langs[lang.SelectedIndex].code; store.Save(); };
         Row("Language 1 (main)", lang);
+        var restoreLanguages = new Button { Text = "Restore English + Spanish", AutoSize = true };
+        Row("Bilingual default", restoreLanguages);
 
         // Extra languages: with two or more, each phrase is recognised in the language it's spoken in.
         p.Languages ??= new();
+        var extras = new List<ComboBox>();
+        bool refreshingLanguages = false;
         for (int i = 0; i < 3; i++)
         {
             var idx = i;
@@ -565,6 +578,7 @@ public sealed class MainWindow : Form
             extra.SelectedIndex = at > 0 ? at : 0;
             extra.SelectedIndexChanged += (_, _) =>
             {
+                if (refreshingLanguages) return;
                 var list = p.Languages.ToList();
                 var code = extra.SelectedIndex == 0 ? "" : langs[extra.SelectedIndex].code;
                 while (list.Count <= idx) list.Add("");
@@ -572,8 +586,21 @@ public sealed class MainWindow : Form
                 p.Languages = list.Where(x => x.Length > 0).Distinct().ToList();
                 store.Save();
             };
+            extras.Add(extra);
             Row($"Language {idx + 2}", extra);
         }
+        restoreLanguages.Click += (_, _) =>
+        {
+            refreshingLanguages = true;
+            try
+            {
+                p.RestoreEnglishSpanish();
+                lang.SelectedIndex = Array.FindIndex(langs, l => l.code == "en");
+                for (int i = 0; i < extras.Count; i++) extras[i].SelectedIndex = i == 0 ? Array.FindIndex(langs, l => l.code == "es") : 0;
+            }
+            finally { refreshingLanguages = false; }
+            store.Save();
+        };
         Row("", L("Pick every language you speak (for example English and Spanish). Just Say It works out which one you're using, phrase by phrase – switch in the middle of a sentence without saying so. With languages set, Language 1 should be a language, not Auto-detect.", Small, Color.DimGray, 540));
 
         var scribeTone = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };

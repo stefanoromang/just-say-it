@@ -1,12 +1,17 @@
 from pathlib import Path
 import tempfile
 import unittest
-from core import combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body
+from core import DEFAULT_LANGUAGES, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body
 from user_install import install
 from appearance import PALETTES, MODES, css
 
 
 class CoreTests(unittest.TestCase):
+    def test_bilingual_defaults(self):
+        self.assertEqual(DEFAULT_LANGUAGES, ('en', 'es'))
+        custom = dict(languages=['it', 'pt'])
+        prefs = dict(languages=list(DEFAULT_LANGUAGES)); prefs.update(custom)
+        self.assertEqual(prefs['languages'], ['it', 'pt'])
     def test_palette_contrast_and_fallback(self):
         def luminance(color):
             values = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]

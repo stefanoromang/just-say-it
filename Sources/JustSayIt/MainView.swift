@@ -5,6 +5,9 @@ import SwiftUI
 enum Pane: String, CaseIterable, Identifiable {
     case home = "Home", collectiviq = "CollectivIQ", meetings = "Meetings", notes = "Note Taker", style = "Tone & Style", dictionary = "Dictionary", snippets = "Snippets", rewrite = "AI Rewrite", history = "History", settings = "Settings"
     var id: String { rawValue }
+    static let workspace: [Pane] = [.home, .notes, .meetings, .history]
+    static let writing: [Pane] = [.style, .dictionary, .snippets, .rewrite]
+    static let account: [Pane] = [.collectiviq, .settings]
     var icon: String {
         switch self {
         case .home: "house"
@@ -28,13 +31,21 @@ struct MainView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(Pane.allCases, selection: $ui.pane) { p in
-                Label(p.rawValue, systemImage: p.icon).tag(p)
+            List(selection: $ui.pane) {
+                Section("Workspace") {
+                    ForEach(Pane.workspace) { p in Label(p.rawValue, systemImage: p.icon).padding(.vertical, 3).tag(p) }
+                }
+                Section("Writing tools") {
+                    ForEach(Pane.writing) { p in Label(p.rawValue, systemImage: p.icon).padding(.vertical, 3).tag(p) }
+                }
+                Section("Connections & settings") {
+                    ForEach(Pane.account) { p in Label(p.rawValue, systemImage: p.icon).padding(.vertical, 3).tag(p) }
+                }
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 205, max: 240)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("JUST SAY IT").font(.caption.weight(.semibold)).tracking(1.4)
+                    Label("JUST SAY IT", systemImage: "waveform").font(.caption.weight(.semibold)).tracking(1.1)
                     Text("Private by default").font(.caption).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
             }
@@ -54,8 +65,8 @@ struct MainView: View {
                     case .settings: SettingsPane(c: c, store: store)
                     }
                 }
-                .padding(28)
-                .frame(maxWidth: 1000, alignment: .leading)
+                .padding(30)
+                .frame(maxWidth: 1040, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .navigationTitle(ui.pane.rawValue)
@@ -74,6 +85,7 @@ struct MainView: View {
 struct HomePane: View {
     @ObservedObject var c: Controller
     @ObservedObject var store: Store
+    @ObservedObject var notes = NoteTaker.shared
 
     var wpm: Int {
         guard store.prefs.totalSeconds > 5 else { return 0 }
@@ -82,60 +94,60 @@ struct HomePane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            Text("Your voice. Clear notes.").font(.system(size: 32, weight: .semibold, design: .rounded))
-            Text("Local voice typing, thoughtful writing and meeting notes in one workspace.")
-                .foregroundStyle(.secondary)
-            HStack(spacing: 16) {
-                Label("On-device speech", systemImage: "lock.shield")
-                Label("Speaker-labelled captions", systemImage: "captions.bubble")
-            }.font(.caption.weight(.medium)).foregroundStyle(.secondary)
-
-            HStack(alignment: .top, spacing: 24) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label("Dictate", systemImage: "mic.fill").font(.headline)
-                    Text("Hold \(store.prefs.hotkey.label)").font(.callout.monospaced())
-                    Text("Speak, release, insert. Left Command stays available for shortcuts.").font(.caption).foregroundStyle(.secondary)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("YOUR VOICE WORKSPACE").font(.caption.weight(.semibold)).tracking(1.5).foregroundStyle(store.prefs.palette.color)
+                    Text("Speak freely.\nWrite clearly.").font(.system(size: 36, weight: .semibold, design: .rounded)).lineSpacing(1)
+                    Text("Dictation, thoughtful writing and meeting notes.\nLocal speech recognition. Your choice of languages.")
+                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
-                Divider()
-                VStack(alignment: .leading, spacing: 6) {
-                    Label("Enhanced writing", systemImage: "sparkles").font(.headline)
-                    Text("⇧ Shift + \(store.prefs.hotkey.label)").font(.callout.monospaced())
-                    Text("Natural wording. No added name, greeting or signature.").font(.caption).foregroundStyle(.secondary)
-                }
-            }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
-                .background(store.prefs.palette.color.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+                Spacer(minLength: 16)
+                Label(notes.isRecording ? "Taking notes" : c.isDictating ? "Listening" : c.modelReady ? "Speech ready" : "Setup needed",
+                      systemImage: notes.isRecording ? "record.circle" : c.modelReady ? "checkmark.shield" : "exclamationmark.circle")
+                    .font(.caption.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(.quaternary.opacity(0.45), in: Capsule())
+            }
 
-            GroupBox("Setup") {
+            ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 14) {
+                shortcut(title: "Dictate", icon: "mic", keys: store.prefs.hotkey.label, detail: "Hold, speak, release. Text where you need it.")
+                shortcut(title: "Enhanced writing", icon: "sparkles", keys: "⇧ Shift + " + store.prefs.hotkey.label, detail: "Clear, natural wording. No invented greeting.")
+            }
+            VStack(spacing: 14) {
+                shortcut(title: "Dictate", icon: "mic", keys: store.prefs.hotkey.label, detail: "Hold, speak, release. Text where you need it.")
+                shortcut(title: "Enhanced writing", icon: "sparkles", keys: "⇧ Shift + " + store.prefs.hotkey.label, detail: "Clear, natural wording. No invented greeting.")
+            }
+            }
+
+            LanguageOverview(store: store, c: c)
+
+            GroupBox("Device readiness") {
                 VStack(alignment: .leading, spacing: 10) {
                     PermRow(ok: c.micGranted, title: "Microphone", detail: "To hear you") { c.requestMic() }
                     PermRow(ok: c.axGranted, title: "Accessibility", detail: "To type into other apps and use the hotkey") {
                         Inserter.requestAccessibility()
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                     }
-                    PermRow(ok: c.screenGranted, title: "Screen Recording (optional, for context)",
-                            detail: "Reads the visible email/chat so names and replies are right. Stays on your Mac.") {
+                    PermRow(ok: c.screenGranted, title: "Screen context (optional)", detail: "Reads the visible email or chat. Stays on this Mac.") {
                         ContextReader.requestScreenAccess()
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
                     }
-                    PermRow(ok: c.modelReady, title: "Speech model", detail: c.modelStatus) { Task { await c.prepareModel() } }
-                    PermRow(ok: TextBrain.aiAvailable, title: "Apple Intelligence (smart cleanup, Scribe, Rewrite)",
-                            detail: TextBrain.aiAvailable ? "On-device model available" : "Turn on in System Settings › Apple Intelligence") {
+                    PermRow(ok: c.modelReady, title: "Speech models", detail: c.modelStatus) { Task { await c.prepareModel() } }
+                    PermRow(ok: TextBrain.aiAvailable, title: "Apple Intelligence", detail: TextBrain.aiAvailable ? "On-device writing available" : "Enable Apple Intelligence for enhanced writing") {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Siri-Settings.extension")!)
                     }
-                }
-                .padding(6)
+                }.padding(8)
             }
 
-            GroupBox("How to use") {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("Hold **\(store.prefs.hotkey.label)**, speak, release. Text appears where your cursor is.", systemImage: "mic")
-                    Label("**Double-tap** it for hands-free. Tap once more to finish. **Esc** cancels.", systemImage: "hand.raised.slash")
-                    Label("Hold **⇧ Shift + \(store.prefs.hotkey.label)** for **Scribe**: say what you want, get a polished message.", systemImage: "wand.and.stars")
-                    Label("Say **\"scratch that\"** to drop the last sentence, **\"new line\"** / **\"new paragraph\"** for layout.", systemImage: "arrow.uturn.backward")
-                    Label("Select text and press **⌃⌥R** to make it concise (more styles in the menu bar).", systemImage: "text.redaction")
-                    Label("Press **Right ⇧ Shift three times** to start the **Note Taker**; press it three times again to stop.", systemImage: "note.text")
+            DisclosureGroup("Keyboard shortcuts & tips") {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Double-tap the dictation key for hands-free. Tap again to finish.", systemImage: "hand.raised")
+                    Label("Esc cancels dictation or dismisses its result card.", systemImage: "escape")
+                    Label("Right Shift three times starts or ends the Note Taker.", systemImage: "note.text")
+                    Label("Control + Option + R rewrites selected text.", systemImage: "wand.and.stars")
+                    Label("Say ‘scratch that’, ‘new line’ or ‘new paragraph’.", systemImage: "text.alignleft")
                 }
-                .padding(6)
+                    .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
             }
 
             HStack(spacing: 16) {
@@ -159,6 +171,49 @@ struct HomePane: View {
                     .frame(maxWidth: .infinity, alignment: .leading).padding(6)
                 }
             }
+        }
+    }
+
+    private func shortcut(title: String, icon: String, keys: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Image(systemName: icon).font(.title2).foregroundStyle(store.prefs.palette.color)
+                .frame(width: 42, height: 42).background(store.prefs.palette.color.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+            Text(title).font(.title3.weight(.semibold))
+            Text(keys).font(.system(.callout, design: .monospaced).weight(.medium))
+            Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }.frame(minWidth: 210, maxWidth: .infinity, alignment: .leading).padding(20)
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.quaternary))
+    }
+}
+
+struct LanguageOverview: View {
+    @ObservedObject var store: Store
+    @ObservedObject var c: Controller
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Languages in sync", systemImage: "globe").font(.headline)
+                Spacer()
+                Text("\(store.prefs.spokenLanguages.count) selected · \(c.modelReady ? "models ready" : "preparing models")").font(.caption).foregroundStyle(.secondary)
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { languageLabels }
+                VStack(alignment: .leading, spacing: 8) { languageLabels }
+            }
+            Text("English + Spanish are selected by default. Speak either language without changing a switch; recognition accuracy still depends on audio and phrase length.")
+                .font(.caption).foregroundStyle(.secondary)
+            Button("Restore English + Spanish") {
+                store.prefs.restoreEnglishSpanish()
+                Task { await c.prepareModel() }
+            }.buttonStyle(.borderless)
+        }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .background(store.prefs.palette.color.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
+    }
+    @ViewBuilder private var languageLabels: some View {
+        ForEach(store.prefs.spokenLanguages, id: \.self) { id in
+            Text(Controller.languageName(id)).font(.callout.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
+                .background(Color(nsColor: .controlBackgroundColor), in: Capsule())
         }
     }
 }
@@ -467,6 +522,14 @@ struct SettingsPane: View {
             } footer: {
                 Text("Pick every language you speak (for example English and Spanish). Just Say It listens in all of them at once and works out which one you're using, phrase by phrase – switch in the middle of a sentence without saying so. Each extra language downloads once.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+            HStack {
+                Label("English + Spanish by default", systemImage: "globe")
+                Spacer()
+                Button("Restore English + Spanish") {
+                    store.prefs.restoreEnglishSpanish()
+                    Task { await c.prepareModel() }
+                }
             }
             Picker("Scribe tone (hold the key + ⇧ Shift)", selection: $store.prefs.scribeTone) {
                 ForEach([Tone.formal, .professional, .casual]) { Text($0.label).tag($0) }

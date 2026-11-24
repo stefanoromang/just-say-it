@@ -23,7 +23,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
 from gi.repository import Gtk, GLib, WebKit2, Gdk
-from core import VERSION, REPO, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, scribe_body
+from core import VERSION, REPO, DEFAULT_LANGUAGES, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, scribe_body
 from appearance import PALETTES, MODES, css
 
 ROOT = Path(__file__).resolve().parent
@@ -47,7 +47,7 @@ def request(url, data=None):
 class App(Gtk.Application):
     def __init__(self):
         super().__init__(application_id='com.stefano.justsayit')
-        self.prefs = {'captions': False, 'auto_update': True, 'ciq': False, 'languages': ['en', 'es'], 'model': 'small', 'ollama_model': 'qwen2.5:1.5b', 'system_audio': True, 'autostart': True, 'palette': 'violet', 'appearance': 'system'}
+        self.prefs = {'captions': False, 'auto_update': True, 'ciq': False, 'languages': list(DEFAULT_LANGUAGES), 'model': 'small', 'ollama_model': 'qwen2.5:1.5b', 'system_audio': True, 'autostart': True, 'palette': 'violet', 'appearance': 'system'}
         try:
             self.prefs.update(json.loads((DATA / 'prefs.json').read_text()))
         except (OSError, ValueError):
@@ -89,8 +89,8 @@ class App(Gtk.Application):
         self.apply_theme()
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=24)
         self.window.add(outer)
-        title = Gtk.Label(label='Just Say It', xalign=0); title.get_style_context().add_class('title'); outer.pack_start(title, False, False, 0)
-        subtitle = Gtk.Label(label='Voice typing and meeting notes · Debian preview', xalign=0); subtitle.get_style_context().add_class('subtitle'); outer.pack_start(subtitle, False, False, 0)
+        title = Gtk.Label(label='Speak freely. Write clearly.', xalign=0); title.get_style_context().add_class('title'); outer.pack_start(title, False, False, 0)
+        subtitle = Gtk.Label(label='Just Say It · Local speech and meeting notes · Debian preview', xalign=0); subtitle.get_style_context().add_class('subtitle'); outer.pack_start(subtitle, False, False, 0)
         self.status_label = Gtk.Label(label='Ready · captions need the optional browser connector', xalign=0, wrap=True); outer.pack_start(self.status_label, False, False, 0)
         tabs = Gtk.Notebook(); outer.pack_start(tabs, True, True, 0)
         notes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=16)
@@ -112,6 +112,7 @@ class App(Gtk.Application):
         notes.pack_start(note_search, False, False, 0)
         tabs.append_page(notes, Gtk.Label(label='Note Taker'))
         settings = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=20)
+        self.label(settings, 'YOUR WORKSPACE · APPEARANCE & LANGUAGES')
         for title, key, values in [('Color palette', 'palette', list(PALETTES)), ('Window appearance', 'appearance', list(MODES))]:
             self.label(settings, title)
             choice = Gtk.ComboBoxText()
@@ -138,7 +139,8 @@ class App(Gtk.Application):
         language = Gtk.Entry(text=','.join(self.prefs.get('languages', ['en', 'es'])))
         language.set_placeholder_text('en,es,pt,it (up to four)')
         language.connect('activate', lambda e: self.set_pref('languages', list(dict.fromkeys(x.strip() for x in e.get_text().split(',') if x.strip().isalpha()))[:4] or ['en']))
-        self.label(settings, 'Languages you speak (codes, comma-separated; press Enter to save)'); settings.pack_start(language, False, False, 0)
+        self.label(settings, 'Languages in sync · English + Spanish are selected by default. Codes, comma-separated; press Enter to save.'); settings.pack_start(language, False, False, 0)
+        self.button(settings, 'Restore English + Spanish', lambda *_: (self.set_pref('languages', list(DEFAULT_LANGUAGES)), language.set_text(','.join(DEFAULT_LANGUAGES))))
         self.label(settings, 'The per-user setup includes the speech engine; the chosen speech model downloads on first use. Debian system-package installs need setup-speech.sh once. Optional AI: local Ollama with qwen2.5:1.5b. No cloud speech service is used.')
         self.label(settings, 'Ctrl+Alt+Space toggles notes while this window is focused. For a global desktop shortcut, assign “just-say-it --toggle” in your desktop settings. X11 supports paste via xdotool; Wayland uses Copy.')
         self.button(settings, 'Copy setup diagnostics (no transcripts)', lambda *_: self.copy_diagnostics())

@@ -65,7 +65,19 @@ public class LanguageMixTests
     {
         var p = new Prefs { Language = "en", Languages = new() { "es", "en", "pt", "it", "fr" } };
         Assert.Equal(new[] { "en", "es", "pt", "it" }, p.SpokenLanguages());
-        Assert.Empty(new Prefs { Language = "auto" }.SpokenLanguages());
+        Assert.Empty(new Prefs { Language = "auto", Languages = new() }.SpokenLanguages());
+    }
+
+    [Fact]
+    public void EnglishSpanishIsTheFreshDefault()
+    {
+        Assert.Equal(new[] { "en", "es" }, new Prefs().SpokenLanguages());
+        var missing = System.Text.Json.JsonSerializer.Deserialize<Prefs>("{}")!;
+        Assert.Equal(new[] { "en", "es" }, missing.SpokenLanguages());
+        var explicitChoice = System.Text.Json.JsonSerializer.Deserialize<Prefs>("{\"Language\":\"it\",\"Languages\":[\"pt\"]}")!;
+        Assert.Equal(new[] { "it", "pt" }, explicitChoice.SpokenLanguages());
+        explicitChoice.RestoreEnglishSpanish();
+        Assert.Equal(new[] { "en", "es" }, explicitChoice.SpokenLanguages());
     }
 }
 

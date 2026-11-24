@@ -73,7 +73,7 @@ I wanted one tool that does two things well: lets me *write by talking* anywhere
 
 ## Install on Mac
 
-**Double-click setup:** download `JustSayIt-2.10-mac-setup.pkg` from Releases for `/Applications`. Quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper. The existing source/user-local route below needs no unnecessary admin prompt; it installs to `~/Applications`.
+**Double-click setup:** download `JustSayIt-2.11-mac-setup.pkg` from Releases for `/Applications`. Quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper. The existing source/user-local route below needs no unnecessary admin prompt; it installs to `~/Applications`.
 
 Open **Terminal** and paste:
 
@@ -113,7 +113,9 @@ You can change the hotkey, languages, tones, dictionary and snippets in the app 
 
 ### Speak in several languages
 
-In **Settings › Languages you speak**, pick your main language and up to three more (for example **English** and **Spanish**). Just Say It listens in all of them at the same time and keeps, for each phrase, the language that heard it best – so "Hi Maria, I wanted to confirm Thursday… necesito que me envíes el presupuesto… thanks, talk soon" comes out right without switching anything. The Note Taker uses the same languages.
+**English and Spanish are selected by default** on new installations. The Home language panel shows what is active. Speak English, Spanish or switch between them without manually choosing a language; the Note Taker uses the same selection. In **Settings › Languages you speak**, add up to four languages or use **Restore English + Spanish**. Existing explicit choices are preserved on upgrades, including a deliberate single language.
+
+Recognition chooses a language phrase by phrase. Short switches, accents and noisy microphones can still cause mistakes; this is not a guarantee of perfect transcription. Each selected Mac language may need its speech model downloaded once; Windows/Linux use multilingual speech models.
 
 ### Scribe: from what you say to a finished message
 
@@ -229,7 +231,7 @@ Then turn on **Join my calendar calls automatically**. The first time you join a
 
 **No administrator password requested by setup.** Installation is per-user. A managed work PC may still forbid unsigned/unapproved executable files; per-user installation does not override that policy.
 
-**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-2.10.0.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
+**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-2.11.0.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
 
 No PowerShell command is required. The old source launchers now only open the GUI download; they no longer execute an installation script or pause for Enter.
 
@@ -285,7 +287,7 @@ The app cannot check while closed or offline; it resumes when running again. Ins
 
 ## Debian / Linux preview
 
-**No-admin download:** `JustSayIt-2.10.0-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-2.10.0-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-2.10.0-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
+**No-admin download:** `JustSayIt-2.11.0-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-2.11.0-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-2.11.0-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
 
 This new preview is **not full Mac/Windows parity**: start/end recordings manually and use Copy. No automatic call detection, calendar joining, screen context, global hold key, automatic insertion or learned dictionary yet. Only Mac receives hands-on validation here; Debian source/package checks do not establish real desktop/audio compatibility.
 
