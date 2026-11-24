@@ -61,6 +61,6 @@ echo
 bold "Almost done!"
 echo "1. Click the waveform icon in your menu bar → Open Just Say It…"
 echo "2. Click 'Fix' next to Microphone, Accessibility and (optional) Screen Recording."
-echo "3. Click into any text box, hold Right Option (⌥), talk, and let go."
+echo "3. Click into any text box, hold Right Command (⌘), talk, and let go. Add Shift for enhanced writing."
 echo
 echo "Turn on Apple Intelligence (System Settings › Apple Intelligence & Siri) for smart cleanup, Scribe and Rewrite."

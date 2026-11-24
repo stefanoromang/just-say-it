@@ -32,6 +32,7 @@ final class Controller: ObservableObject {
     private var ctx = CaptureContext()
     private var screenTask: Task<String?, Never>?
     private var startTask: Task<Void, Never>?
+    private var endingDictation = false
     private var lastRaw = ""
     /// The text as Just Say It delivered it (to learn from what you change in the card).
     private var delivered = ""
@@ -45,6 +46,13 @@ final class Controller: ObservableObject {
         hotkeys.onCancel = { [weak self] in self?.cancel() }
         hotkeys.onRewrite = { [weak self] in self?.rewriteSelection(.concise) }
         hotkeys.onTripleShift = { [weak self] in self?.toggleNotes() }
+        hotkeys.onScribe = { [weak self] in
+            guard let self else { return }
+            self.scribe = true
+            if case .listening(_, let handsFree) = self.overlay.model.state {
+                self.overlay.model.state = .listening(scribe: true, handsFree: handsFree)
+            }
+        }
         hotkeys.install()
 
         result.onInsert = { [weak self] in self?.insertFromPanel() }
@@ -116,7 +124,7 @@ final class Controller: ObservableObject {
         if NoteTaker.shared.isRecording { NoteTaker.shared.endByUser(); return }
         guard store.prefs.noteTakerEnabled, !NoteTaker.shared.isStarting else { return }
         guard micGranted else { requestMic(); overlay.show(.error("Allow microphone access")); return }
-        if transcriber.isRunning { return }
+        if isDictating || endingDictation { return }
         NoteTaker.shared.toggle()
     }
 
@@ -132,9 +140,10 @@ final class Controller: ObservableObject {
     }
 
     private func begin(scribe: Bool, handsFree: Bool) {
+        guard !endingDictation, startTask == nil, !transcriber.isRunning else { hotkeys.reset(); return }
         guard !Updater.shared.installing else { hotkeys.reset(); return }
         guard micGranted else { requestMic(); overlay.show(.error("Allow microphone access")); hotkeys.reset(); return }
-        if NoteTaker.shared.isRecording { overlay.show(.error("Note Taker is recording – press Right ⇧ ×3 to stop")); hotkeys.reset(); return }
+        if NoteTaker.shared.isRecording || NoteTaker.shared.isStarting { overlay.show(.error("Note Taker is using the microphone – finish it with End Note Taker")); hotkeys.reset(); return }
         if result.isVisible { result.hide() }
         self.scribe = scribe
         startedAt = Date()
@@ -144,7 +153,11 @@ final class Controller: ObservableObject {
         lastContext = describe(ctx)
         // 2. Read the screen in the background while the user talks.
         let pid = ctx.pid
-        screenTask = store.prefs.useScreenContext ? Task { await ContextReader.readScreen(pid: pid) } : nil
+        screenTask = store.prefs.useScreenContext ? Task {
+            let text = await ContextReader.readScreen(pid: pid)
+            if !Task.isCancelled { ctx.screenText = text }
+            return text
+        } : nil
 
         overlay.show(.listening(scribe: scribe, handsFree: handsFree))
         overlay.model.contextLabel = "\(ctx.appName) · \(store.tone(for: ctx.category).label)"
@@ -166,8 +179,12 @@ final class Controller: ObservableObject {
     }
 
     private func cancel() {
+        guard !endingDictation else { return }
+        endingDictation = true
+        let pendingStart = startTask
         Task {
-            await startTask?.value
+            defer { endingDictation = false }
+            await pendingStart?.value
             await transcriber.cancel()
             screenTask?.cancel()
             overlay.show(.hidden)
@@ -175,8 +192,12 @@ final class Controller: ObservableObject {
     }
 
     private func finish() {
+        guard !endingDictation else { return }
+        endingDictation = true
+        let pendingStart = startTask
         Task {
-            await startTask?.value
+            defer { endingDictation = false }
+            await pendingStart?.value
             let duration = Date().timeIntervalSince(startedAt)
             let raw = await transcriber.stop()
             if store.prefs.playSounds { NSSound(named: "Pop")?.play() }
@@ -186,7 +207,8 @@ final class Controller: ObservableObject {
             }
             lastRaw = raw
             overlay.show(.thinking)
-            if let screen = await screenTask?.value { ctx.screenText = screen }
+            // Use context already captured while talking; never wait on slow OCR after release.
+            screenTask?.cancel()
             screenTask = nil
             let text = await process(raw)
             guard !text.isEmpty else { overlay.show(.hidden); return }
@@ -245,7 +267,6 @@ final class Controller: ObservableObject {
         // Words you corrected twice or more are fixed before the AI sees them.
         let ruled = TextBrain.applyReplacements(TextBrain.ruleClean(expanded), learner.fixes, vocabulary: [])
         let vocabulary = p.vocabulary + learner.terms.filter { !p.vocabulary.contains($0) }
-        let style = learner.style(for: ctx.category)
         var out = ruled
 
         if let sel = ctx.selectedText, !scribe, TextBrain.looksLikeEditCommand(ruled) {
@@ -253,14 +274,15 @@ final class Controller: ObservableObject {
             if let s = await TextBrain.editSelection(sel, instruction: ruled, ctx: ctx, tone: tone) { out = s }
         } else if scribe {
             if let s = await TextBrain.scribe(ruled, ctx: ctx, tone: p.scribeTone, custom: custom,
-                                              vocabulary: vocabulary, style: style) { out = s }
+                                              vocabulary: vocabulary) { out = s }
         } else if p.aiCleanup, ruled.split(separator: " ").count >= 3 || ruled.contains("\n") {
-            if let s = await TextBrain.polish(ruled, ctx: ctx, tone: tone, custom: custom, vocabulary: vocabulary, style: style),
+            if let s = await TextBrain.polish(ruled, ctx: ctx, tone: tone, custom: custom, vocabulary: vocabulary),
                plausible(s, against: ruled) {
                 out = s
             }
         }
         out = TextBrain.applyReplacements(out, p.replacements + learner.fixes, vocabulary: vocabulary)
+        out = ScribeRules.bodyOnly(out, dictated: ctx.selectedText ?? raw, context: ctx.promptBlock())
         if tone == .veryCasual, !scribe {
             out = out.trimmingCharacters(in: .whitespaces)
             if out.hasSuffix("."), !out.dropLast().contains(".") { out.removeLast() }
@@ -319,7 +341,10 @@ final class Controller: ObservableObject {
         let src = result.model.text
         result.model.busy = true
         Task {
-            if let out = await TextBrain.rewrite(src, style: style) { result.model.text = out; lastResult = out }
+            if let out = await TextBrain.rewrite(src, style: style) {
+                result.model.text = out; lastResult = out
+                delivered = out // AI rewrites are not manual correction examples.
+            }
             result.model.busy = false
             result.model.autoInserted = false
             result.model.note = "Rewritten (\(style.label)). Press Insert to replace, or Copy."
@@ -335,6 +360,7 @@ final class Controller: ObservableObject {
     // MARK: Rewrite selection hotkey
 
     func rewriteSelection(_ style: RewriteStyle) {
+        guard !isDictating, !endingDictation, !result.model.busy else { return }
         Task {
             ctx = ContextReader.captureFast()
             var text = ctx.selectedText

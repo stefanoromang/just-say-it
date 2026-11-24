@@ -2,6 +2,23 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 2.10 – 2026-11-24
+
+### No invented name openings across AI writing
+- The body-only guard now covers ordinary dictation cleanup, enhanced writing, selection editing/translation and rewrites—not just Scribe. No name, greeting, author label or signature is added merely because it is on screen or in old examples. Names deliberately supplied in message content and existing transcript speaker labels are preserved.
+- Generated drafts are no longer fed back as writing-style examples. Existing history/notes are not deleted. Manual word corrections and language-use learning remain available.
+- Source numbers must survive cleanup; enhanced writing falls back to the original when its number-repair attempt still fails. Prompts explicitly preserve negation/uncertainty and reject invented promises. This is tested risk reduction, not a guarantee of flawless recognition or model output.
+
+### Right Command defaults and stable key handling (Mac)
+- New/missing-key preferences default to **Right Command**; **Shift + Right Command** selects enhanced writing in either press order. Existing explicit key choices remain selectable, and the key picker is accessible from the menu.
+- Physical right-modifier bits prevent Left Command from keeping a released Right Command stuck. Repeated flag events no longer reset the hold timer. Quick-tap/double-tap/triple-Shift behaviour has regression coverage.
+- Dictation start/stop/cancel is serialized; notes cannot start while dictation is setting up. Failed audio startup cleans up its input tap/analyzer, and late cancelled recognition results are isolated by session.
+
+### Responsive writing workspace
+- Home and Settings show the selected dictation/enhanced shortcuts and body-only policy. The existing palettes, appearance and transcript UI are retained without unrelated features.
+- Finishing a dictation uses screen context already captured while speaking; it no longer waits for unfinished OCR. No claim of a measured 50× speed-up.
+- Local Mac/Windows/Linux checks and real Apple AI checks are recorded in `docs/REVIEW-2.10.md`. Public release still requires the existing GitHub checks; Actions remains account-disabled at the time of local verification.
+
 ## 2.9 – 2026-11-19
 
 ### Terminal-free Windows download path

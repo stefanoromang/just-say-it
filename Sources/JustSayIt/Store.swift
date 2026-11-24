@@ -61,6 +61,16 @@ enum HotkeyChoice: String, CaseIterable, Codable, Identifiable {
         case .rightControl: .control
         }
     }
+    /// Aggregate flags describe both sides of a modifier. Use the physical right-key bit
+    /// so releasing Right Command while Left Command is held still ends dictation.
+    var deviceMask: UInt {
+        switch self {
+        case .rightOption: 0x40
+        case .rightCommand: 0x10
+        case .rightControl: 0x2000
+        case .fn: NSEvent.ModifierFlags.function.rawValue
+        }
+    }
     var label: String {
         switch self {
         case .fn: "fn / 🌐 Globe"
@@ -123,7 +133,7 @@ struct HistoryItem: Codable, Identifiable, Hashable {
 struct Prefs: Codable {
     var palette: AppPalette = .violet
     var appearance: AppAppearance = .system
-    var hotkey: HotkeyChoice = .rightOption
+    var hotkey: HotkeyChoice = .rightCommand
     var localeID: String = "en_US"
     /// Every language you speak (first = main). With more than one, Just Say It works out which one
     /// you're speaking phrase by phrase, so you can switch mid-sentence without saying so.

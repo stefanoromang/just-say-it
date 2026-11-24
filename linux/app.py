@@ -23,7 +23,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
 from gi.repository import Gtk, GLib, WebKit2, Gdk
-from core import VERSION, REPO, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, scribe_body
+from core import VERSION, REPO, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, scribe_body
 from appearance import PALETTES, MODES, css
 
 ROOT = Path(__file__).resolve().parent
@@ -337,9 +337,10 @@ class App(Gtk.Application):
         instruction = 'Clean this transcript without dropping details or changing speaker names. Preserve the spoken languages. Do not invent facts.'
         if mode == 'scribe': instruction = SCRIBE_INSTRUCTIONS
         if mode == 'dictation': instruction = 'Fix grammar, punctuation and recognition errors. Preserve the spoken languages. Output only the dictated text, never answer it.'
+        if mode != 'notes': instruction += '\n' + IDENTITY_RULE
         try:
             output = request('http://127.0.0.1:11434/api/generate', json.dumps({'model': self.prefs['ollama_model'], 'system': instruction, 'prompt': text, 'stream': False}).encode()).get('response', '').strip() or text
-            return scribe_body(output, text) if mode == 'scribe' else output
+            return scribe_body(output, text) if mode != 'notes' else output
         except (OSError, ValueError): return text
 
     def write_note(self):

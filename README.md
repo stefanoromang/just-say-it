@@ -73,7 +73,7 @@ I wanted one tool that does two things well: lets me *write by talking* anywhere
 
 ## Install on Mac
 
-**Double-click setup:** download `JustSayIt-2.9-mac-setup.pkg` from Releases for `/Applications`. Quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper. The existing source/user-local route below needs no unnecessary admin prompt; it installs to `~/Applications`.
+**Double-click setup:** download `JustSayIt-2.10-mac-setup.pkg` from Releases for `/Applications`. Quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper. The existing source/user-local route below needs no unnecessary admin prompt; it installs to `~/Applications`.
 
 Open **Terminal** and paste:
 
@@ -92,16 +92,16 @@ The installer builds the app on your Mac and puts it in `~/Applications`. If App
    - **Microphone:** to hear you
    - **Accessibility:** to type into other apps and use the hotkey
    - **Screen Recording** *(optional):* to read the email or chat you're replying to
-3. Click into any text box, **hold Right ⌥ Option**, talk, and let go.
+3. Click into any text box, **hold Right ⌘ Command**, talk, and let go. Add **⇧ Shift** for enhanced writing; Left Command stays available for shortcuts.
 
 ## How to use (Mac)
 
 | Action | How |
 |---|---|
-| Dictate | Hold **Right ⌥**, talk, let go |
-| Hands-free | Double-tap **Right ⌥**; tap again to finish |
-| Scribe (notes → polished message) | Hold **⇧ Shift + Right ⌥** |
-| Edit selected text by voice | Select text, hold **Right ⌥**, say "make this shorter" |
+| Dictate | Hold **Right ⌘ Command**, talk, let go |
+| Hands-free | Double-tap **Right ⌘ Command**; tap again to finish |
+| Enhanced writing / Scribe | Hold **⇧ Shift + Right ⌘ Command** (either press order) |
+| Edit selected text by voice | Select text, hold **Right ⌘ Command**, say "make this shorter" |
 | Rewrite selected text | **⌃⌥R**, or menu bar → Rewrite |
 | Drop the last sentence | Say **"scratch that"** |
 | Line breaks | Say **"new line"** / **"new paragraph"** |
@@ -118,6 +118,8 @@ In **Settings › Languages you speak**, pick your main language and up to three
 ### Scribe: from what you say to a finished message
 
 Hold **⇧ Shift + your dictation key** and say what you want, like "tell Laura yes, we can move it to Tuesday at 10, the Madrid numbers are 48 thousand euros". Scribe preserves the details and writes the message body—not "Hi Laura", your name or a signature. Screen context explains the topic, not who to invent as sender/recipient. Explicitly dictated openings and names inside the message remain. It aims for natural professional wording, not padded AI boilerplate. Choose the tone in **Settings › Scribe tone**.
+
+The same no-invented-opening rule is enforced for ordinary AI cleanup, editing/translation and rewrites. Generated drafts are no longer reused as writing examples. Names inside the source text and speaker labels from meeting transcripts are not blanket-deleted. Review important amounts, dates and decisions before sending; speech/AI output is not infallible.
 
 ## Note Taker
 
@@ -227,7 +229,7 @@ Then turn on **Join my calendar calls automatically**. The first time you join a
 
 **No administrator password requested by setup.** Installation is per-user. A managed work PC may still forbid unsigned/unapproved executable files; per-user installation does not override that policy.
 
-**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-2.9.0.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
+**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-2.10.0.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
 
 No PowerShell command is required. The old source launchers now only open the GUI download; they no longer execute an installation script or pause for Enter.
 
@@ -283,7 +285,7 @@ The app cannot check while closed or offline; it resumes when running again. Ins
 
 ## Debian / Linux preview
 
-**No-admin download:** `JustSayIt-2.9.0-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-2.9.0-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-2.9.0-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
+**No-admin download:** `JustSayIt-2.10.0-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-2.10.0-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-2.10.0-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
 
 This new preview is **not full Mac/Windows parity**: start/end recordings manually and use Copy. No automatic call detection, calendar joining, screen context, global hold key, automatic insertion or learned dictionary yet. Only Mac receives hands-on validation here; Debian source/package checks do not establish real desktop/audio compatibility.
 

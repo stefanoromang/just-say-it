@@ -62,6 +62,11 @@ struct MenuContent: View {
         Text("Icon colors: cyan ready · pink dictating · purple Scribe · green Note Taker · orange working")
         Divider()
         Button("Start / Stop Dictation") { c.toggleFromMenu() }
+        Menu("Dictation key") {
+            Picker("Hold to talk", selection: Binding(get: { store.prefs.hotkey }, set: { c.setHotkey($0) })) {
+                ForEach(HotkeyChoice.allCases) { Text($0.label).tag($0) }
+            }
+        }
         if NoteTaker.shared.isRecording {
             Button("⏹ End Note Taker and send") { NoteTaker.shared.endByUser() }
         } else {

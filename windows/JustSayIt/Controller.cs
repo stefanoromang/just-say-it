@@ -252,19 +252,19 @@ public sealed class Controller : IDisposable
         // Words you corrected twice or more are fixed before the AI sees them.
         var ruled = TextBrain.ApplyReplacements(TextBrain.RuleClean(expanded), fixes, Array.Empty<string>());
         var vocab = p.Vocabulary.Concat(learner.Terms.Where(t => !p.Vocabulary.Contains(t))).ToList();
-        var style = learner.Style(ctx.Category);
         var output = ruled;
 
         if (ctx.SelectedText != null && !scribe && TextBrain.LooksLikeEditCommand(ruled))
             output = await TextBrain.EditSelection(ctx.SelectedText, ruled, ctx, tone) ?? ruled;
         else if (scribe)
-            output = await TextBrain.Scribe(ruled, ctx, p.ScribeTone, custom, vocab, style) ?? ruled;
+            output = await TextBrain.Scribe(ruled, ctx, p.ScribeTone, custom, vocab) ?? ruled;
         else if (p.AiCleanup && (ruled.Split(' ').Length >= 3 || ruled.Contains('\n')))
         {
-            var s = await TextBrain.Polish(ruled, ctx, tone, custom, vocab, style);
+            var s = await TextBrain.Polish(ruled, ctx, tone, custom, vocab);
             if (s != null && Plausible(s, ruled)) output = s;
         }
         output = TextBrain.ApplyReplacements(output, p.Replacements.Concat(fixes), vocab);
+        output = ScribeRules.BodyOnly(output, ctx.SelectedText ?? raw, ctx.PromptBlock());
         if (tone == Tone.VeryCasual && !scribe)
         {
             output = output.Trim();
@@ -324,6 +324,7 @@ public sealed class Controller : IDisposable
         if (output == null) { Card.SetNote("Rewrite needs the local AI (Ollama). See Settings.", false); return; }
         Card.Text2 = output;
         LastResult = output;
+        delivered = output; // Do not learn an AI rewrite as if it were a manual correction.
         Card.SetNote($"Rewritten ({Labels.Of(s)}). Press Insert to replace, or Copy.", true);
     }
 

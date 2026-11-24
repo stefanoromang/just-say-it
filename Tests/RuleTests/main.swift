@@ -5,6 +5,7 @@
 // Run with:  swift run RuleTests
 
 import Foundation
+import AppKit
 
 var failures = 0
 var passed = 0
@@ -197,11 +198,25 @@ var passed = 0
         ("Laura will send the report to Stefano.", "Laura will send the report to Stefano", "Laura will send the report to Stefano."),
         ("We need 48,000 euros by Friday.\n\nKind regards,\nStefano", "we need 48,000 euros by Friday", "We need 48,000 euros by Friday."),
         ("Hi Laura\nThe report is ready.", "tell Laura the report is ready", "The report is ready."),
-        ("Hello means hola.", "Hello means hola", "Hello means hola.")
+        ("Hello means hola.", "Hello means hola", "Hello means hola."),
+        ("Stefano, please send the report.", "please send the report", "please send the report."),
+        ("María: El informe está listo.", "el informe está listo", "El informe está listo."),
+        ("Paolo — Il rapporto è pronto.", "il rapporto è pronto", "Il rapporto è pronto."),
+        ("Hello Stefano,\nStefano: The report is ready.", "the report is ready", "The report is ready."),
+        ("Summary: The report is ready.", "summarize the report status", "Summary: The report is ready."),
+        ("Laura: The report is ready.", "Laura: The report is ready", "Laura: The report is ready."),
+        ("Stefano will send the report.", "Stefano will send the report", "Stefano will send the report."),
+        ("I cannot approve the 48,000 euro budget before Friday.", "I cannot approve the 48,000 euro budget before Friday", "I cannot approve the 48,000 euro budget before Friday."),
+        ("Stefano The report is ready.", "the report is ready", "The report is ready."),
+        ("Stefano I cannot approve the budget.", "I cannot approve the budget", "I cannot approve the budget.")
     ]
     for (output, said, expected) in scribeCases {
         check("Scribe body: \(said)", ScribeRules.bodyOnly(output, dictated: said, context: "Mail: Laura Bianchi to Stefano Roman Gunness"), expected)
     }
+    check("Fresh preferences use Right Command", Prefs().hotkey == .rightCommand)
+    check("Missing key preferences use Right Command", (try! JSONDecoder().decode(Prefs.self, from: Data("{}".utf8))).hotkey == .rightCommand)
+    check("AI cleanup rejects changed amounts", !TextBrain.keepsMeaning("Please send the budget of 8000 euros by Friday.", "Please send the budget of 48000 euros by Friday."))
+    check("Explicit Option preference is not silently reset", (try! JSONDecoder().decode(Prefs.self, from: Data(#"{"hotkey":"rightOption"}"#.utf8))).hotkey == .rightOption)
 
     for palette in AppPalette.allCases {
         var p = Prefs(); p.palette = palette; p.appearance = .dark
@@ -210,6 +225,70 @@ var passed = 0
     }
     let badTheme = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"palette":"invalid","appearance":"invalid"}"#.utf8))
     check("unknown theme falls back safely", badTheme.palette == .violet && badTheme.appearance == .system)
+
+    // Exercise the actual AppKit hotkey handler with physical modifier bits and controlled time.
+    func flags(_ code: UInt16, _ bits: UInt) -> NSEvent {
+        NSEvent.keyEvent(with: .flagsChanged, location: .zero, modifierFlags: NSEvent.ModifierFlags(rawValue: bits),
+                         timestamp: 0, windowNumber: 0, context: nil, characters: "", charactersIgnoringModifiers: "",
+                         isARepeat: false, keyCode: code)!
+    }
+    let command: UInt = NSEvent.ModifierFlags.command.rawValue, shift: UInt = NSEvent.ModifierFlags.shift.rawValue
+    let key = Hotkeys(); key.hotkey = .rightCommand
+    var starts: [(Bool, Bool)] = [], stops = 0, cancels = 0, promotions = 0
+    key.onStart = { starts.append(($0, $1)) }; key.onStop = { stops += 1 }
+    key.onCancel = { cancels += 1 }; key.onScribe = { promotions += 1 }
+    let t = Date(timeIntervalSince1970: 1000)
+    _ = key.handle(flags(54, command | 0x10), now: t)
+    _ = key.handle(flags(54, 0), now: t.addingTimeInterval(1))
+    check("Right Command starts/stops ordinary dictation", starts.count == 1 && !starts[0].0 && stops == 1)
+    _ = key.handle(flags(56, shift | 0x02), now: t.addingTimeInterval(2))
+    _ = key.handle(flags(54, command | 0x10 | shift | 0x02), now: t.addingTimeInterval(2.1))
+    _ = key.handle(flags(54, shift | 0x02), now: t.addingTimeInterval(3))
+    check("Shift then Command starts Scribe", starts.count == 2 && starts[1].0 && stops == 2)
+    _ = key.handle(flags(54, command | 0x10), now: t.addingTimeInterval(4))
+    _ = key.handle(flags(56, command | 0x10 | shift | 0x02), now: t.addingTimeInterval(4.1))
+    _ = key.handle(flags(54, shift | 0x02), now: t.addingTimeInterval(5))
+    check("Command then Shift promotes to Scribe", promotions == 1 && stops == 3)
+    _ = key.handle(flags(54, command | 0x10), now: t.addingTimeInterval(6))
+    _ = key.handle(flags(54, command | 0x10), now: t.addingTimeInterval(6.9))
+    _ = key.handle(flags(54, 0), now: t.addingTimeInterval(7))
+    check("Repeated modifier event does not reset hold duration", stops == 4 && cancels == 0)
+    _ = key.handle(flags(54, command | 0x10), now: t.addingTimeInterval(8))
+    _ = key.handle(flags(54, command | 0x08), now: t.addingTimeInterval(9))
+    check("Releasing right Command while left Command is held ends recording", stops == 5 && !key.recording)
+    let beforeLeft = starts.count
+    _ = key.handle(flags(55, command | 0x08), now: t.addingTimeInterval(10))
+    check("Left Command remains an ordinary shortcut key", starts.count == beforeLeft)
+    _ = key.handle(flags(54, command | 0x10), now: t.addingTimeInterval(11))
+    _ = key.handle(flags(54, 0), now: t.addingTimeInterval(11.1))
+    check("Quick tap is cancelled", cancels == 1 && !key.recording)
+    _ = key.handle(flags(54, command | 0x10), now: t.addingTimeInterval(11.2))
+    check("Double tap starts hands free", starts.last?.1 == true)
+    _ = key.handle(flags(54, 0), now: t.addingTimeInterval(11.3))
+    check("Hands free survives release", key.recording)
+    _ = key.handle(flags(54, command | 0x10), now: t.addingTimeInterval(12))
+    _ = key.handle(flags(54, 0), now: t.addingTimeInterval(12.1))
+    check("Next tap stops hands free", stops == 6 && !key.recording)
+    _ = key.handle(flags(54, command | 0x10), now: t.addingTimeInterval(13))
+    key.hotkey = .rightOption
+    check("Changing hotkey cancels old key state", cancels == 2 && !key.recording)
+    _ = key.handle(flags(61, NSEvent.ModifierFlags.option.rawValue | 0x40), now: t.addingTimeInterval(14))
+    _ = key.handle(flags(61, 0), now: t.addingTimeInterval(15))
+    check("Option selection still works", stops == 7)
+    key.hotkey = .rightCommand
+    var noteToggles = 0
+    key.onTripleShift = { noteToggles += 1 }
+    for i in 0..<3 {
+        let time = t.addingTimeInterval(20 + Double(i) * 0.2)
+        _ = key.handle(flags(60, shift | 0x04), now: time)
+        _ = key.handle(flags(60, 0), now: time.addingTimeInterval(0.08))
+    }
+    check("Right Shift triple tap still starts notes", noteToggles == 1)
+    _ = key.handle(flags(54, command | 0x10), now: t.addingTimeInterval(22))
+    _ = key.handle(flags(60, command | 0x10 | shift | 0x04), now: t.addingTimeInterval(22.1))
+    _ = key.handle(flags(54, shift | 0x04), now: t.addingTimeInterval(23))
+    _ = key.handle(flags(60, 0), now: t.addingTimeInterval(23.1))
+    check("Right Shift plus Command enhances without toggling notes", promotions == 2 && noteToggles == 1)
 
     print(failures == 0 ? "✓ All \(passed) Mac rule tests passed" : "\(failures) failed, \(passed) passed")
     exit(failures == 0 ? 0 : 1)

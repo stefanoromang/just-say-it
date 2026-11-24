@@ -15,13 +15,13 @@ final class Hotkeys {
     var onCancel: (() -> Void)?
     var onRewrite: (() -> Void)?
     var onTripleShift: (() -> Void)?
+    var onScribe: (() -> Void)?
 
     private var rightShiftTaps: [Date] = []
     private var rightShiftDownAt: Date?
 
     /// Right Shift pressed three times within ~0.9 s (each a quick tap) → Note Taker.
-    private func handleRightShift(_ e: NSEvent) {
-        let now = Date()
+    private func handleRightShift(_ e: NSEvent, now: Date) {
         // Right Shift sets the device-dependent bit 0x04 while held.
         let down = (e.modifierFlags.rawValue & 0x04) != 0
         if down {
@@ -45,11 +45,20 @@ final class Hotkeys {
         }
     }
 
-    var hotkey: HotkeyChoice = .rightOption
+    var hotkey: HotkeyChoice = .rightCommand {
+        didSet {
+            guard hotkey != oldValue else { return }
+            if recording { reset(); onCancel?() }
+            keyIsDown = false
+            lastTapUp = nil
+        }
+    }
     private(set) var recording = false
     private var handsFree = false
     private var keyDownAt: Date?
     private var lastTapUp: Date?
+    private var keyIsDown = false
+    private var scribe = false
     private var monitors: [Any] = []
 
     func install() {
@@ -59,26 +68,30 @@ final class Hotkeys {
             MainActor.assumeIsolated { _ = self?.handle(e) }
         }) { monitors.append(g) }
         if let l = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self] e in
-            MainActor.assumeIsolated {
-                if self?.handle(e) == true { return nil }
-                return e
-            }
+            let consumed = MainActor.assumeIsolated { self?.handle(e) == true }
+            return consumed ? nil : e
         }) { monitors.append(l) }
     }
 
     func uninstall() {
         for m in monitors { NSEvent.removeMonitor(m) }
         monitors.removeAll()
+        if recording { reset(); onCancel?() }
+        keyIsDown = false
+        lastTapUp = nil
+        rightShiftTaps.removeAll()
+        rightShiftDownAt = nil
     }
 
     func reset() {
         recording = false
         handsFree = false
         keyDownAt = nil
+        scribe = false
     }
 
     /// Returns true when the event was consumed (local monitor only).
-    private func handle(_ e: NSEvent) -> Bool {
+    func handle(_ e: NSEvent, now: Date = Date()) -> Bool {
         if e.type == .keyDown {
             if recording && e.keyCode == 53 { // Esc
                 reset()
@@ -95,13 +108,22 @@ final class Hotkeys {
             rightShiftTaps.removeAll()
             return false
         }
+        if e.type == .flagsChanged, (e.keyCode == 56 || e.keyCode == 60),
+           recording, !scribe, e.modifierFlags.contains(.shift) {
+            // Command then Shift must select Scribe just as Shift then Command does.
+            scribe = true
+            rightShiftTaps.removeAll()
+            rightShiftDownAt = nil
+            onScribe?()
+        }
         if e.type == .flagsChanged, e.keyCode == 60 { // Right Shift
-            handleRightShift(e)
+            if !recording { handleRightShift(e, now: now) }
             return false
         }
         guard e.type == .flagsChanged, e.keyCode == hotkey.keyCode else { return false }
-        let down = e.modifierFlags.contains(hotkey.flag)
-        let now = Date()
+        let down = (e.modifierFlags.rawValue & hotkey.deviceMask) != 0
+        guard down != keyIsDown else { return false }
+        keyIsDown = down
 
         if down {
             keyDownAt = now
@@ -112,8 +134,9 @@ final class Hotkeys {
                 return false
             }
             if !recording {
-                let scribe = e.modifierFlags.contains(.shift)
+                scribe = e.modifierFlags.contains(.shift)
                 let isDoubleTap = lastTapUp.map { now.timeIntervalSince($0) < 0.35 } ?? false
+                lastTapUp = nil
                 recording = true
                 handsFree = isDoubleTap
                 onStart?(scribe, isDoubleTap)

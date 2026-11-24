@@ -28,6 +28,8 @@ final class Transcriber {
     /// The language chosen for each phrase of the last recording (used to learn which languages you use).
     private(set) var lastPieces: [LanguageMix.Piece] = []
     private var prepared: Set<String> = []
+    private var tapInstalled = false
+    private var generation = UUID()
 
     /// Downloads the speech model for a language the first time it is used.
     func ensureModel(localeID: String) async throws {
@@ -40,6 +42,8 @@ final class Transcriber {
 
     func start(localeIDs: [String], vocabulary: [String]) async throws {
         guard !isRunning else { return }
+        generation = UUID()
+        let sessionID = generation
         let ids = localeIDs.isEmpty ? ["en_US"] : localeIDs
         languages = ids
         finalWords = [:]
@@ -66,11 +70,17 @@ final class Transcriber {
 
         let input = engine.inputNode
         let micFormat = input.outputFormat(forBus: 0)
+        guard micFormat.sampleRate > 0, micFormat.channelCount > 0 else {
+            throw NSError(domain: "JustSayIt", code: 3, userInfo: [NSLocalizedDescriptionKey: "No usable microphone is available. Check the sound input device and try again."])
+        }
         guard let fmt = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: modules.map(\.1), considering: micFormat) else {
             throw NSError(domain: "JustSayIt", code: 1, userInfo: [NSLocalizedDescriptionKey: "No compatible audio format"])
         }
         analyzerFormat = fmt
-        converter = AVAudioConverter(from: micFormat, to: fmt)
+        guard let conversion = AVAudioConverter(from: micFormat, to: fmt) else {
+            throw NSError(domain: "JustSayIt", code: 4, userInfo: [NSLocalizedDescriptionKey: "The microphone audio format could not be converted."])
+        }
+        converter = conversion
         try await a.prepareToAnalyze(in: fmt)
 
         let (stream, cont) = AsyncStream<AnalyzerInput>.makeStream(bufferingPolicy: .unbounded)
@@ -84,7 +94,7 @@ final class Transcriber {
                         let words = Self.words(r.text)
                         let isFinal = r.isFinal
                         await MainActor.run {
-                            guard let self else { return }
+                            guard let self, self.generation == sessionID else { return }
                             if isFinal {
                                 self.finalWords[id, default: []].append(contentsOf: words)
                                 self.volatileWords[id] = []
@@ -98,6 +108,7 @@ final class Transcriber {
             }
         }
 
+        do {
         try await a.start(inputSequence: stream)
 
         let conv = converter
@@ -125,9 +136,20 @@ final class Transcriber {
             }
             if err == nil, out.frameLength > 0 { cont.yield(AnalyzerInput(buffer: out)) }
         }
+        tapInstalled = true
         engine.prepare()
         try engine.start()
         isRunning = true
+        } catch {
+            // A failed start must not leave a tap/analyzer behind and break every later attempt.
+            if tapInstalled { input.removeTap(onBus: 0); tapInstalled = false }
+            engine.stop()
+            continuation?.finish(); continuation = nil
+            await a.cancelAndFinishNow()
+            for task in resultsTasks { task.cancel() }
+            resultsTasks = []; analyzer = nil
+            throw error
+        }
     }
 
     /// Words with timing and confidence from a recognised attributed string.
@@ -151,7 +173,7 @@ final class Transcriber {
     func stop() async -> String {
         guard isRunning else { return "" }
         isRunning = false
-        engine.inputNode.removeTap(onBus: 0)
+        if tapInstalled { engine.inputNode.removeTap(onBus: 0); tapInstalled = false }
         engine.stop()
         continuation?.finish()
         continuation = nil
@@ -171,7 +193,8 @@ final class Transcriber {
     func cancel() async {
         guard isRunning else { return }
         isRunning = false
-        engine.inputNode.removeTap(onBus: 0)
+        generation = UUID()
+        if tapInstalled { engine.inputNode.removeTap(onBus: 0); tapInstalled = false }
         engine.stop()
         continuation?.finish()
         continuation = nil

@@ -2,7 +2,7 @@
 # Standard double-click system package. macOS Installer handles authentication.
 set -eu
 cd "$(dirname "$0")/.."
-VERSION=2.9
+VERSION=2.10
 APP="$HOME/Applications/Just Say It.app"
 test -d "$APP" || { echo 'Run ./build-app.sh first.' >&2; exit 1; }
 ACTUAL=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")

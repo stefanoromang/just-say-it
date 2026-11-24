@@ -29,7 +29,7 @@ final class Learner: ObservableObject {
         guard enabled else { return }
         data.dictations += 1
         for l in languages { data.languageCounts[l, default: 0] += 1 }
-        LearnCore.remember(&data, example: text, category: category.rawValue)
+        // Generated drafts are not user-approved style examples; avoid learning model mistakes.
         save()
     }
 

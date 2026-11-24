@@ -15,6 +15,7 @@ enum Support {
         Speech ready: \(c.modelReady)
         Local AI available: \(TextBrain.aiAvailable)
         Languages: \(p.spokenLanguages.joined(separator: ", "))
+        Dictation key: \(p.hotkey.label) (right-hand key)
         Updates enabled: \(p.checkForUpdates)
         Appearance: \(p.appearance.rawValue) / \(p.palette.rawValue)
         No transcript, account details, screen contents or file paths included.
@@ -34,6 +35,7 @@ struct SupportSettings: View {
     @ObservedObject var store: Store
     var body: some View {
         Section("Setup & support") {
+            Label("Dictation: hold \(store.prefs.hotkey.label) · add Shift for Scribe", systemImage: "keyboard")
             Label(c.modelReady ? "Speech ready for offline use" : "Speech model needs attention", systemImage: c.modelReady ? "checkmark.circle" : "exclamationmark.circle")
             Label(TextBrain.aiAvailable ? "Local AI ready" : "Apple Intelligence is unavailable; raw dictation still works", systemImage: "sparkles")
             HStack {

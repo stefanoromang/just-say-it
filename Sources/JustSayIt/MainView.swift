@@ -90,6 +90,21 @@ struct HomePane: View {
                 Label("Speaker-labelled captions", systemImage: "captions.bubble")
             }.font(.caption.weight(.medium)).foregroundStyle(.secondary)
 
+            HStack(alignment: .top, spacing: 24) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Dictate", systemImage: "mic.fill").font(.headline)
+                    Text("Hold \(store.prefs.hotkey.label)").font(.callout.monospaced())
+                    Text("Speak, release, insert. Left Command stays available for shortcuts.").font(.caption).foregroundStyle(.secondary)
+                }
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Enhanced writing", systemImage: "sparkles").font(.headline)
+                    Text("⇧ Shift + \(store.prefs.hotkey.label)").font(.callout.monospaced())
+                    Text("Natural wording. No added name, greeting or signature.").font(.caption).foregroundStyle(.secondary)
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
+                .background(store.prefs.palette.color.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+
             GroupBox("Setup") {
                 VStack(alignment: .leading, spacing: 10) {
                     PermRow(ok: c.micGranted, title: "Microphone", detail: "To hear you") { c.requestMic() }
@@ -420,6 +435,8 @@ struct SettingsPane: View {
             Picker("Dictation hotkey", selection: Binding(get: { store.prefs.hotkey }, set: { c.setHotkey($0) })) {
                 ForEach(HotkeyChoice.allCases) { Text($0.label).tag($0) }
             }
+            Text("Default: hold Right ⌘ Command to dictate. Add ⇧ Shift for enhanced writing, in either press order. Left Command is not captured.")
+                .font(.caption).foregroundStyle(.secondary)
             Section {
                 Picker("Language 1 (main)", selection: Binding(get: { store.prefs.localeID }, set: { v in
                     store.prefs.localeID = v
@@ -508,7 +525,7 @@ struct LearningSection: View {
         } header: {
             Text("Gets smarter as you use it")
         } footer: {
-            Text("When you fix a word in the result card before inserting, Just Say It remembers it: after the same fix twice it's corrected automatically, and names you fix are recognised next time. It also learns which languages you use most and how you write in each kind of app. Everything stays on this Mac.")
+            Text("When you fix a word in the result card before inserting, Just Say It remembers it: after the same fix twice it's corrected automatically, and names you fix are recognised next time. It learns language usage; generated drafts are not reused as AI writing examples. Everything stays on this Mac.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

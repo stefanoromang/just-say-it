@@ -98,7 +98,7 @@ final class CallWatcher: ObservableObject {
             if now.timeIntervalSince(dismissedLastSeen ?? now) >= endDelay { dismissed = nil }
         }
         guard p.autoRecordCalls, p.noteTakerEnabled, !NoteTaker.shared.isRecording, !NoteTaker.shared.isStarting,
-              !Controller.shared.transcriber.isRunning else {
+              !Controller.shared.isDictating else {
             candidate = nil; candidateSince = nil
             return
         }

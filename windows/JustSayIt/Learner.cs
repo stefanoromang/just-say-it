@@ -35,7 +35,7 @@ public sealed class Learner
         {
             Data.Dictations++;
             foreach (var l in languages) Data.LanguageCounts[l] = Data.LanguageCounts.GetValueOrDefault(l) + 1;
-            LearnCore.Remember(Data, text, c.ToString());
+            // A generated draft is not evidence of the user's preferred writing style.
             Save();
         }
     }

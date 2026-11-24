@@ -59,6 +59,10 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(scribe_body('Hi Stefano,\nThe report is ready.\n\nBest regards,\nLaura', 'the report is ready'), 'The report is ready.')
         self.assertEqual(scribe_body('Hi Laura,\nThe report is ready.', 'Hi Laura, the report is ready'), 'Hi Laura,\nThe report is ready.')
         self.assertEqual(scribe_body('Laura will send the report.', 'Laura will send the report'), 'Laura will send the report.')
+        self.assertEqual(scribe_body('Someone: The report is ready.', 'the report is ready'), 'The report is ready.')
+        self.assertEqual(scribe_body('Paolo — Il rapporto è pronto.', 'il rapporto è pronto'), 'Il rapporto è pronto.')
+        self.assertEqual(scribe_body('Summary: The report is ready.', 'summarize the report'), 'Summary: The report is ready.')
+        self.assertEqual(scribe_body('Laura, the report is ready.', 'tell Laura the report is ready'), 'the report is ready.')
 
     def test_user_install_only_touches_home_and_keeps_data(self):
         with tempfile.TemporaryDirectory() as temp:
