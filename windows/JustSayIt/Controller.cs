@@ -264,7 +264,8 @@ public sealed class Controller : IDisposable
             if (s != null && Plausible(s, ruled)) output = s;
         }
         output = TextBrain.ApplyReplacements(output, p.Replacements.Concat(fixes), vocab);
-        output = ScribeRules.BodyOnly(output, ctx.SelectedText ?? raw, ctx.PromptBlock());
+        var source = !scribe && TextBrain.LooksLikeEditCommand(ruled) ? ctx.SelectedText ?? raw : raw;
+        output = ScribeRules.BodyOnly(output, source, ctx.PromptBlock());
         if (tone == Tone.VeryCasual && !scribe)
         {
             output = output.Trim();

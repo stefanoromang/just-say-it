@@ -27,3 +27,7 @@ The actual installed Mac preference was already `rightCommand` on 2026-11-24. So
 ## Limitations / release
 
 GitHub source access works but a workflow dispatch still returns **HTTP 422: Actions has been disabled for this user**. Do not publish or mark a release fully checked until Actions is restored and required platform checks pass. Local installation/signature/version and any audio-lifecycle checks are recorded after they actually occur, not inferred from source tests. No claim of a 50× improvement or a perfect model. All existing live-meeting connector and Linux-preview limits remain.
+
+## Local installation
+
+The running app was idle (menu showed Start Note Taker), clean quit/build/install succeeded, local code-signature verification passed, and bundle version **2.10** was confirmed running. The menu reports **Right Command**, the new key picker is present, and English/Spanish (`en_US`, `es_US`) and other user preferences were preserved. Only fresh/missing-key preferences change to Right Command; existing explicitly chosen alternatives are not forcibly reset. No private notes or history were removed. Public latest remains v2.8 until account-level Actions is restored and release checks can run.

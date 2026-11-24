@@ -282,7 +282,8 @@ final class Controller: ObservableObject {
             }
         }
         out = TextBrain.applyReplacements(out, p.replacements + learner.fixes, vocabulary: vocabulary)
-        out = ScribeRules.bodyOnly(out, dictated: ctx.selectedText ?? raw, context: ctx.promptBlock())
+        let source = !scribe && TextBrain.looksLikeEditCommand(ruled) ? ctx.selectedText ?? raw : raw
+        out = ScribeRules.bodyOnly(out, dictated: source, context: ctx.promptBlock())
         if tone == .veryCasual, !scribe {
             out = out.trimmingCharacters(in: .whitespaces)
             if out.hasSuffix("."), !out.dropLast().contains(".") { out.removeLast() }
