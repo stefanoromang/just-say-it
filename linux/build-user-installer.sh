@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-VERSION=2.11.0
+VERSION=2.12.0
 mkdir -p linux/dist
 python3 -m PyInstaller --noconfirm --clean --onedir --name justsayit \
   --distpath linux/dist/bundle --workpath linux/build/freeze --specpath linux/build \

@@ -18,7 +18,9 @@ final class Controller: ObservableObject {
     @Published var micGranted = false
     @Published var axGranted = false
     @Published var screenGranted = false
-    @Published var modelReady = false
+    @Published private(set) var speechSetup = SpeechSetupState()
+    var modelReady: Bool { speechSetup.isReady(for: store.prefs.spokenLanguages) }
+    var modelPreparing: Bool { speechSetup.isPreparing }
     @Published var modelStatus = "Checking speech model…"
     @Published var lastResult = ""
     @Published var lastContext = ""
@@ -91,20 +93,25 @@ final class Controller: ObservableObject {
     }
 
     func prepareModel() async {
-        modelStatus = "Downloading speech model (first run only)…"
-        do {
+        // One preparation at a time. A language change during an await is handled by the next loop.
+        guard !modelPreparing else { return }
+        while true {
             let langs = store.prefs.spokenLanguages
-            for (i, id) in langs.enumerated() {
-                if langs.count > 1 { modelStatus = "Downloading speech model \(i + 1) of \(langs.count) (first run only)…" }
-                try await transcriber.ensureModel(localeID: id)
+            speechSetup.begin(langs)
+            var failure: String?
+            do {
+                for (i, id) in langs.enumerated() {
+                    modelStatus = "Preparing \(Self.languageName(id)) (\(i + 1) of \(langs.count))…"
+                    try await transcriber.ensureModel(localeID: id)
+                }
+            } catch {
+                failure = error.localizedDescription
             }
-            modelReady = true
-            modelStatus = langs.count > 1
+            guard speechSetup.complete(langs, current: store.prefs.spokenLanguages, succeeded: failure == nil) else { continue }
+            modelStatus = failure.map { "Speech model setup failed: " + $0 } ?? (langs.count > 1
                 ? "Speech models ready (on-device): \(langs.map(Self.languageName).joined(separator: ", ")) – switch any time"
-                : "Speech model ready (on-device)"
-        } catch {
-            modelReady = false
-            modelStatus = "Speech model error: \(error.localizedDescription)"
+                : "Speech model ready (on-device)")
+            return
         }
     }
 

@@ -11,11 +11,15 @@ struct NoteView: View {
     @ObservedObject var captions = CaptionConnector.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 Circle().fill(n.isRecording ? .red : .gray).frame(width: 10, height: 10)
                     .opacity(n.isRecording && tick.blink ? 0.3 : 1)
-                Text("Note Taker").font(.headline)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Meeting workspace").font(.headline)
+                    Text(n.isRecording ? "Recording · saved locally as you speak" : n.isStarting ? "Preparing your recording…" : "Note Taker")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 if let s = n.startedAt, n.isRecording {
                     Text(n.stamp(tick.now.timeIntervalSince(s))).font(.system(.body, design: .monospaced)).foregroundStyle(.secondary)
                 }
@@ -27,15 +31,17 @@ struct NoteView: View {
                 } else {
                     Button { Task { await n.start() } } label: { Label("New note", systemImage: "record.circle") }
                         .buttonStyle(.borderedProminent).tint(store.prefs.palette.color)
+                        .disabled(n.isStarting)
                 }
             }
             Text(n.status + (n.isRecording ? (n.origin == .call ? " · stops by itself when the call ends" : " · press Right ⇧ three times or End Note Taker to finish") : ""))
                 .font(.caption).foregroundStyle(.secondary)
-            HStack {
+            HStack(alignment: .top) {
                 Label(captions.status, systemImage: "captions.bubble").font(.caption).foregroundStyle(.secondary)
-                Spacer()
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
                 Button("Import transcript…") { captions.importTranscript() }.disabled(!n.isRecording)
-            }
+            }.padding(10).background(.quaternary.opacity(0.25), in: RoundedRectangle(cornerRadius: 10))
 
             ScrollViewReader { proxy in
                 ScrollView {
@@ -75,6 +81,7 @@ struct NoteView: View {
                 .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
                 .onChange(of: n.lines.count) { proxy.scrollTo("end") }
                 .onChange(of: n.live) { proxy.scrollTo("end") }
+                .onChange(of: captions.lines) { proxy.scrollTo("end") }
             }
 
             HStack {
@@ -83,9 +90,10 @@ struct NoteView: View {
                     Button("Open note") { NSWorkspace.shared.open(u) }
                 }
                 Button("Notes folder") { NSWorkspace.shared.open(NoteTaker.notesDir) }
-                Spacer()
-                Text(Store.shared.prefs.ciqEnabled ? "Saved locally · CollectivIQ delivery enabled" : "Saved on this Mac").font(.caption2).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
             }
+            Label(store.prefs.ciqEnabled ? "Saved locally · CollectivIQ delivery enabled" : "Saved on this Mac", systemImage: "lock.shield")
+                .font(.caption2).foregroundStyle(.secondary)
         }
         .padding(16)
         .frame(minWidth: 520, minHeight: 380)
@@ -100,12 +108,13 @@ final class Ticker: ObservableObject {
     @Published var now = Date()
     @Published var blink = false
     private init() {
-        Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in
+        let timer = Timer(timeInterval: 0.5, repeats: true) { _ in
             MainActor.assumeIsolated {
                 Ticker.shared.now = Date()
                 Ticker.shared.blink.toggle()
             }
         }
+        RunLoop.main.add(timer, forMode: .common)
     }
 }
 

@@ -39,7 +39,7 @@ struct SupportSettings: View {
             Label(c.modelReady ? "Speech ready for offline use" : "Speech model needs attention", systemImage: c.modelReady ? "checkmark.circle" : "exclamationmark.circle")
             Label(TextBrain.aiAvailable ? "Local AI ready" : "Apple Intelligence is unavailable; raw dictation still works", systemImage: "sparkles")
             HStack {
-                Button("Retry speech setup") { Task { await c.prepareModel() } }
+                Button("Retry speech setup") { Task { await c.prepareModel() } }.disabled(c.modelPreparing)
                 Button("Copy diagnostics") { Support.copyReport() }
                 Button("Open support folder") { NSWorkspace.shared.open(Support.folder) }
             }

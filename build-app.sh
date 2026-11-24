@@ -1,7 +1,11 @@
 #!/bin/zsh
-# Builds "Just Say It.app" and installs it to ~/Applications.
+# Builds and installs the app; --build-only stages it without touching a running recording.
 # Created by Stefano Roman Gunness · MIT License
 set -e
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--build-only" ]; }; then
+  echo "Usage: ./build-app.sh [--build-only]" >&2
+  exit 2
+fi
 cd "$(dirname "$0")"
 
 swift build -c release
@@ -23,8 +27,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleExecutable</key><string>JustSayIt</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.11</string>
-  <key>CFBundleVersion</key><string>22</string>
+  <key>CFBundleShortVersionString</key><string>2.12</string>
+  <key>CFBundleVersion</key><string>23</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 Stefano Roman Gunness. MIT License.</string>
   <key>LSMinimumSystemVersion</key><string>26.0</string>
   <key>LSUIElement</key><true/>
@@ -58,6 +62,12 @@ ENT
 codesign --force --options runtime --entitlements build/entitlements.plist \
   --sign "Just Say It Local Signing" --keychain "$HOME/Library/Keychains/justsayit-signing.keychain-db" \
   --identifier com.stefano.justsayit "$APP"
+
+if [ "${1:-}" = "--build-only" ]; then
+  codesign --verify --deep --strict "$APP"
+  echo "Built only: $APP. The installed/running app was not changed."
+  exit 0
+fi
 
 if [ -z "$JUSTSAYIT_UPDATER" ] && pgrep -x JustSayIt >/dev/null; then
   osascript -e 'tell application "Just Say It" to quit' || exit 1

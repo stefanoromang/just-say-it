@@ -32,6 +32,7 @@ Build output (`.build/`, `build/`, `bin/`, `obj/`) is not kept; it's recreated b
 **Mac app (on a Mac with Apple silicon, macOS 26+):**
 - Apple Command Line Tools: `xcode-select --install`
 - Build and install: `./build-app.sh`
+- Build without replacing/quitting a recording app: `./build-app.sh --build-only` (leaves the signed candidate in `build/Just Say It.app`).
 - Tests: `swift run -c release RuleTests`
 
 **Windows app (can be built on Mac or Windows):**

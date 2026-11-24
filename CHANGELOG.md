@@ -2,6 +2,16 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 2.12 – 2026-11-24
+
+### Clearer readiness and a calmer live-note workspace
+- Speech preparation is serialized. A changed language selection cannot be marked ready by an old request; failed preparations remain retryable. Home and language panels distinguish Preparing, Ready and Setup needed instead of showing a permanent preparing message after errors.
+- Repeat setup/restore actions are disabled while preparing. English + Spanish defaults and the user's selected palette, appearance and hotkey are preserved.
+- Sidebar shows the installed version; workspace sections reset their scroll location on navigation. Statistics use quieter system surfaces and stable digits.
+- Live-note window has a clearer recording header, source strip and separate privacy footer; new-note start is disabled during setup and incoming captions update scroll position. Recording ticker continues while menus are open.
+- Build script supports `--build-only`, allowing a candidate to be prepared without terminating or replacing a live recording. It does not mean the candidate is installed.
+- Local checks and installation/publication limits are documented in `docs/REVIEW-2.12.md`. No assertion that software or recognition is perfect; required public CI still applies.
+
 ## 2.11 – 2026-11-24
 
 ### A cleaner bilingual workspace

@@ -46,7 +46,7 @@ struct MainView: View {
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 4) {
                     Label("JUST SAY IT", systemImage: "waveform").font(.caption.weight(.semibold)).tracking(1.1)
-                    Text("Private by default").font(.caption).foregroundStyle(.secondary)
+                    Text("Version \(Updater.shared.current) · Private by default").font(.caption).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
             }
         } detail: {
@@ -69,6 +69,7 @@ struct MainView: View {
                 .frame(maxWidth: 1040, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .id(ui.pane) // Open a different workspace section at its top, not the previous scroll offset.
             .navigationTitle(ui.pane.rawValue)
         }
         .modifier(AppTheme())
@@ -102,8 +103,8 @@ struct HomePane: View {
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 16)
-                Label(notes.isRecording ? "Taking notes" : c.isDictating ? "Listening" : c.modelReady ? "Speech ready" : "Setup needed",
-                      systemImage: notes.isRecording ? "record.circle" : c.modelReady ? "checkmark.shield" : "exclamationmark.circle")
+                Label(notes.isRecording ? "Taking notes" : c.isDictating ? "Listening" : c.modelReady ? "Speech ready" : c.modelPreparing ? "Preparing speech" : "Setup needed",
+                      systemImage: notes.isRecording ? "record.circle" : c.modelReady ? "checkmark.shield" : c.modelPreparing ? "arrow.triangle.2.circlepath" : "exclamationmark.circle")
                     .font(.caption.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
                     .background(.quaternary.opacity(0.45), in: Capsule())
             }
@@ -132,7 +133,11 @@ struct HomePane: View {
                         ContextReader.requestScreenAccess()
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
                     }
-                    PermRow(ok: c.modelReady, title: "Speech models", detail: c.modelStatus) { Task { await c.prepareModel() } }
+                    HStack {
+                        PermRow(ok: c.modelReady, title: "Speech models", detail: c.modelStatus) { Task { await c.prepareModel() } }
+                            .disabled(c.modelPreparing)
+                        if c.modelPreparing { ProgressView().controlSize(.small).accessibilityLabel("Preparing speech models") }
+                    }
                     PermRow(ok: TextBrain.aiAvailable, title: "Apple Intelligence", detail: TextBrain.aiAvailable ? "On-device writing available" : "Enable Apple Intelligence for enhanced writing") {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Siri-Settings.extension")!)
                     }
@@ -150,7 +155,7 @@ struct HomePane: View {
                     .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
             }
 
-            HStack(spacing: 16) {
+            HStack(spacing: 12) {
                 Stat(value: "\(store.prefs.totalWords)", label: "words dictated")
                 Stat(value: wpm > 0 ? "\(wpm)" : "–", label: "words per minute")
                 Stat(value: "\(Int(Double(store.prefs.totalWords) / 40.0)) min", label: "saved vs. typing")
@@ -195,7 +200,8 @@ struct LanguageOverview: View {
             HStack {
                 Label("Languages in sync", systemImage: "globe").font(.headline)
                 Spacer()
-                Text("\(store.prefs.spokenLanguages.count) selected · \(c.modelReady ? "models ready" : "preparing models")").font(.caption).foregroundStyle(.secondary)
+                Text("\(store.prefs.spokenLanguages.count) selected · \(c.modelReady ? "ready" : c.modelPreparing ? "preparing" : "setup needed")")
+                    .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
             }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { languageLabels }
@@ -206,7 +212,13 @@ struct LanguageOverview: View {
             Button("Restore English + Spanish") {
                 store.prefs.restoreEnglishSpanish()
                 Task { await c.prepareModel() }
-            }.buttonStyle(.borderless)
+            }.buttonStyle(.borderless).disabled(c.modelPreparing)
+            if !c.modelReady {
+                Text(c.modelStatus).font(.caption).foregroundStyle(.secondary)
+                if !c.modelPreparing {
+                    Button("Retry speech setup") { Task { await c.prepareModel() } }.buttonStyle(.bordered)
+                }
+            }
         }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
             .background(store.prefs.palette.color.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
     }
@@ -242,12 +254,13 @@ struct Stat: View {
     let label: String
     var body: some View {
         VStack(alignment: .leading) {
-            Text(value).font(.title.bold())
+            Text(value).font(.title.bold()).monospacedDigit()
             Text(label).font(.caption).foregroundStyle(.secondary)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(.quaternary))
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.quaternary))
     }
 }
 
@@ -529,7 +542,7 @@ struct SettingsPane: View {
                 Button("Restore English + Spanish") {
                     store.prefs.restoreEnglishSpanish()
                     Task { await c.prepareModel() }
-                }
+                }.disabled(c.modelPreparing)
             }
             Picker("Scribe tone (hold the key + ⇧ Shift)", selection: $store.prefs.scribeTone) {
                 ForEach([Tone.formal, .professional, .casual]) { Text($0.label).tag($0) }

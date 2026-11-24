@@ -299,6 +299,17 @@ var passed = 0
     _ = key.handle(flags(60, 0), now: t.addingTimeInterval(23.1))
     check("Right Shift plus Command enhances without toggling notes", promotions == 2 && noteToggles == 1)
 
+    var setup = SpeechSetupState()
+    let englishSpanish = ["en_US", "es_US"], italian = ["it_IT"]
+    check("Speech setup begins once", setup.begin(englishSpanish) && setup.isPreparing)
+    check("Repeated preparation cannot overlap", !setup.begin(italian))
+    check("Old preparation cannot mark changed languages ready", !setup.complete(englishSpanish, current: italian, succeeded: true) && !setup.isReady(for: italian) && !setup.isPreparing)
+    check("New selection can prepare after old result", setup.begin(italian))
+    check("Failed setup is retryable, never ready", setup.complete(italian, current: italian, succeeded: false) && !setup.isReady(for: italian) && setup.phase == .failed)
+    check("Setup retry begins", setup.begin(italian))
+    check("Successful setup is ready for exact languages", setup.complete(italian, current: italian, succeeded: true) && setup.isReady(for: italian) && !setup.isReady(for: englishSpanish))
+    check("Unrelated late setup result is ignored", !setup.complete(englishSpanish, current: englishSpanish, succeeded: true) && setup.isReady(for: italian))
+
     print(failures == 0 ? "✓ All \(passed) Mac rule tests passed" : "\(failures) failed, \(passed) passed")
     exit(failures == 0 ? 0 : 1)
 }
