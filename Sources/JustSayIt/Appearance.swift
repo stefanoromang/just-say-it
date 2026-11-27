@@ -2,6 +2,53 @@
 import SwiftUI
 import AppKit
 
+/// Midnight enamel, brushed silver and the microphone's pink/cyan light.
+enum BrandStyle {
+    static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+            return NSColor(srgbRed: Double((hex >> 16) & 255) / 255,
+                           green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255, alpha: 1)
+        })
+    }
+    static let canvas = adaptive(0xEEF2F9, 0x101626)
+    static let surface = adaptive(0xFFFFFF, 0x1B263B)
+    static let editor = adaptive(0xF8FAFE, 0x121D30)
+    static let border = adaptive(0x79869C, 0x65748F)
+    static let ink = adaptive(0x202D44, 0xEDF2FA)
+    static let muted = adaptive(0x526078, 0xB9C5D8)
+    static let cyan = adaptive(0x12667C, 0x74D9F1)
+    static let pink = adaptive(0x9A315F, 0xF3A2CC)
+    static var spectrum: LinearGradient {
+        LinearGradient(colors: [pink, adaptive(0x6E52D4, 0xB7A7FF), cyan], startPoint: .leading, endPoint: .trailing)
+    }
+}
+
+struct BrandCanvas: View {
+    var body: some View {
+        LinearGradient(colors: [BrandStyle.surface, BrandStyle.canvas, BrandStyle.canvas], startPoint: .topLeading, endPoint: .bottomTrailing)
+            .ignoresSafeArea().accessibilityHidden(true)
+    }
+}
+
+struct BrandPanel: ViewModifier {
+    @Environment(\.colorSchemeContrast) private var contrast
+    var radius: CGFloat = 16
+    func body(content: Content) -> some View {
+        content.background(BrandStyle.surface, in: RoundedRectangle(cornerRadius: radius))
+            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(BrandStyle.border.opacity(contrast == .increased ? 1 : 0.6), lineWidth: contrast == .increased ? 2 : 1))
+    }
+}
+
+struct BrandGroupBoxStyle: GroupBoxStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            configuration.label.font(.headline).foregroundStyle(BrandStyle.ink)
+            configuration.content.frame(maxWidth: .infinity, alignment: .leading)
+        }.padding(18).modifier(BrandPanel())
+    }
+}
+
 struct BrandMark: View {
     var size: CGFloat = 48
     var body: some View {
@@ -26,6 +73,15 @@ enum AppPalette: String, Codable, CaseIterable, Identifiable {
         case .amber: Color(red: 0.59, green: 0.35, blue: 0.06)
         }
     }
+    var ink: Color {
+        switch self {
+        case .violet: BrandStyle.adaptive(0x6E52D4, 0xB7A7FF)
+        case .ocean: BrandStyle.adaptive(0x146EC2, 0x86C8FF)
+        case .forest: BrandStyle.adaptive(0x147A57, 0x79DFBC)
+        case .rose: BrandStyle.adaptive(0xB83664, 0xF2A4C4)
+        case .amber: BrandStyle.adaptive(0x965A0F, 0xF2CD8A)
+        }
+    }
 }
 
 enum AppAppearance: String, Codable, CaseIterable, Identifiable {
@@ -38,7 +94,13 @@ enum AppAppearance: String, Codable, CaseIterable, Identifiable {
 struct AppTheme: ViewModifier {
     @ObservedObject var store = Store.shared
     func body(content: Content) -> some View {
-        content.tint(store.prefs.palette.color).preferredColorScheme(store.prefs.appearance.scheme)
+        content
+            .foregroundStyle(BrandStyle.ink)
+            .tint(store.prefs.palette.ink)
+            .buttonStyle(.bordered)
+            .groupBoxStyle(BrandGroupBoxStyle())
+            .background { BrandCanvas() }
+            .preferredColorScheme(store.prefs.appearance.scheme)
     }
 }
 
@@ -46,6 +108,14 @@ struct AppearanceSettings: View {
     @ObservedObject var store: Store
     var body: some View {
         Section("Appearance") {
+            HStack(spacing: 14) {
+                BrandMark(size: 52)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Midnight notebook").font(.headline)
+                    Text("Silver edges. Pink and cyan light. Inspired by your app icon.")
+                        .font(.caption).foregroundStyle(BrandStyle.muted)
+                }
+            }.padding(.vertical, 6)
             HStack(spacing: 10) {
                 ForEach(AppPalette.allCases) { p in
                     Button { store.prefs.palette = p } label: {
@@ -67,7 +137,7 @@ struct AppearanceSettings: View {
                 RoundedRectangle(cornerRadius: 7).fill(store.prefs.palette.color).frame(width: 34, height: 34)
                 VStack(alignment: .leading) {
                     Text("\(store.prefs.palette.label) workspace").font(.headline)
-                    Text("Applied immediately. Recording-status colors stay unchanged.").font(.caption).foregroundStyle(.secondary)
+                    Text("Your accent, on the logo-inspired workspace. Status colors stay unchanged.").font(.caption).foregroundStyle(BrandStyle.muted)
                 }
             }.padding(.vertical, 6)
         }

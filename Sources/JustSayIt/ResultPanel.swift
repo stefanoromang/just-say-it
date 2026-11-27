@@ -27,7 +27,7 @@ struct ResultView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                BrandMark(size: 28)
+                BrandMark(size: 40)
                 Text("Just Say It").font(.headline)
                 Text(m.mode).font(.caption.bold()).padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Capsule().fill(store.prefs.palette.color.opacity(0.2)))
@@ -37,6 +37,7 @@ struct ResultView: View {
                     .buttonStyle(.borderless).keyboardShortcut(.cancelAction)
                     .accessibilityLabel("Close result card")
             }
+            Rectangle().fill(BrandStyle.spectrum).frame(height: 2).accessibilityHidden(true)
             if !m.contextLine.isEmpty {
                 Label(m.contextLine, systemImage: "scope").font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
@@ -45,8 +46,8 @@ struct ResultView: View {
                 .scrollContentBackground(.hidden)
                 .padding(8)
                 .frame(minHeight: 90, maxHeight: 260)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
+                .background(RoundedRectangle(cornerRadius: 12).fill(BrandStyle.editor))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(BrandStyle.border))
             if !m.note.isEmpty {
                 Text(m.note).font(.caption).foregroundStyle(m.autoInserted ? .green : .orange)
             }
@@ -69,12 +70,12 @@ struct ResultView: View {
                 Text("↩ Insert · ⇧⌘C Copy · Esc Close")
                 Spacer()
                 Text("\(m.text.split(whereSeparator: \.isWhitespace).count) words · \(m.text.count) characters").monospacedDigit()
-            }.font(.caption2).foregroundStyle(.secondary)
+            }.font(.caption2).foregroundStyle(BrandStyle.muted)
         }
         .padding(16)
         .frame(width: 480)
-        .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .modifier(BrandPanel(radius: 18))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
         .modifier(AppTheme())
     }
 }

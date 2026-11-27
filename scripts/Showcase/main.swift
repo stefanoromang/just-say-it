@@ -35,20 +35,24 @@ MainActor.assumeIsolated {
         precondition(desk.text == original && desk.previous == nil, "The actual desk undo must restore the original")
         desk.status = "Sample text only · production Writing Desk view · no private data"
         try capture(VStack(alignment: .leading, spacing: 12) {
-            HStack { BrandMark(size: 52); VStack(alignment: .leading) { Text("Just Say It").font(.title2.bold()); Text("Your voice. Your words. Your little writing desk.").foregroundStyle(.secondary) }; Spacer() }
+            HStack { BrandMark(size: 52); VStack(alignment: .leading) { Text("Just Say It").font(.title2.bold()); Text("Your voice. Your words. Your little writing desk.").foregroundStyle(BrandStyle.muted) }; Spacer() }
             Divider()
             WritingDesk(store: Store.shared, model: desk)
-        }.padding(24).background(Color(nsColor: .windowBackgroundColor)), name: "writing-desk", size: NSSize(width: 1100, height: 900), appearance: .darkAqua)
+        }.padding(24).modifier(AppTheme()), name: "writing-desk", size: NSSize(width: 1100, height: 940), appearance: .darkAqua)
+        try capture(WritingDesk(store: Store.shared, model: desk).padding(24)
+            .foregroundStyle(BrandStyle.ink).tint(Store.shared.prefs.palette.ink)
+            .buttonStyle(.bordered).groupBoxStyle(BrandGroupBoxStyle()).background { BrandCanvas() }
+            .preferredColorScheme(.light), name: "writing-desk-light", size: NSSize(width: 1100, height: 840), appearance: .aqua)
         try capture(VStack(alignment: .leading, spacing: 20) {
             HStack { BrandMark(size: 64); Text("Make yourself at home.").font(.largeTitle.weight(.semibold)); Spacer() }
-            Form { AppearanceSettings(store: Store.shared) }.formStyle(.grouped)
-            Text("Production appearance controls · sample showcase · choices remain unchanged").font(.caption).foregroundStyle(.secondary)
-        }.padding(24).background(Color(nsColor: .windowBackgroundColor)).modifier(AppTheme()), name: "appearance", size: NSSize(width: 900, height: 600), appearance: Store.shared.prefs.appearance == .light ? .aqua : .darkAqua)
+            Form { AppearanceSettings(store: Store.shared) }.formStyle(.grouped).scrollContentBackground(.hidden)
+            Text("Production appearance controls · sample showcase · choices remain unchanged").font(.caption).foregroundStyle(BrandStyle.muted)
+        }.padding(24).modifier(AppTheme()), name: "appearance", size: NSSize(width: 900, height: 650), appearance: Store.shared.prefs.appearance == .light ? .aqua : .darkAqua)
         let result = ResultModel()
         result.text = "The launch review is on Thursday. I’ll send the updated budget on Friday so we can agree on the next steps.\n\nLa revisión del lanzamiento es el jueves. Enviaré el presupuesto actualizado el viernes."
         result.mode = "Enhanced writing"; result.note = "Sample result · no email or microphone data used"
         try capture(ResultView(m: result, onInsert: {}, onCopy: {}, onRewrite: { _ in }, onRetry: {}, onClose: {}), name: "result-card", size: NSSize(width: 512, height: 480), appearance: .darkAqua)
-        print("Captured three production-view screenshots with synthetic text only.")
+        print("Captured four production-view screenshots with synthetic text only, including light and dark desk surfaces.")
         exit(0)
     } catch { print("Screenshot failed: \(error)"); exit(1) }
 }

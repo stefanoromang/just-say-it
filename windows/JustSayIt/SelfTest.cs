@@ -253,7 +253,9 @@ public static class SelfTest
                 using var sample = new Form();
                 var text = new TextBox { Text = "Theme test", Dock = DockStyle.Top };
                 var button = new Button { Text = "Copy", Dock = DockStyle.Bottom };
+                var stop = new Button { Text = "End Note Taker", Tag = "danger", Dock = DockStyle.Left };
                 sample.Controls.Add(text); sample.Controls.Add(button);
+                sample.Controls.Add(stop);
                 foreach (var mode in new[] { "light", "dark" })
                 foreach (var palette in AppearanceOptions.Palettes)
                 {
@@ -261,6 +263,7 @@ public static class SelfTest
                     AppTheme.Apply(sample);
                     ok &= text.ForeColor.ToArgb() != text.BackColor.ToArgb();
                     ok &= button.ForeColor.ToArgb() != button.BackColor.ToArgb();
+                    if (!SystemInformation.HighContrast) ok &= stop.BackColor == Color.Firebrick && button.BackColor == AppTheme.Surface;
                 }
                 await Pump(50);
                 return (ok, "5 palettes × 2 modes; system high-contrast preference respected");

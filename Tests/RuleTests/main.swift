@@ -6,6 +6,7 @@
 
 import Foundation
 import AppKit
+import SwiftUI
 
 var failures = 0
 var passed = 0
@@ -231,6 +232,23 @@ var passed = 0
         var p = Prefs(); p.palette = palette; p.appearance = .dark
         let decoded = try! JSONDecoder().decode(Prefs.self, from: JSONEncoder().encode(p))
         check("theme round trip \(palette.rawValue)", decoded.palette == palette && decoded.appearance == .dark)
+    }
+    func luminance(_ color: Color, appearance: NSAppearance) -> Double {
+        var components: [Double] = []
+        appearance.performAsCurrentDrawingAppearance {
+            let rgb = NSColor(color).usingColorSpace(.sRGB)!
+            components = [rgb.redComponent, rgb.greenComponent, rgb.blueComponent].map {
+                let v = Double($0); return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+        }
+        return zip(components, [0.2126, 0.7152, 0.0722]).map(*).reduce(0, +)
+    }
+    for mode in [NSAppearance.Name.aqua, .darkAqua] {
+        let appearance = NSAppearance(named: mode)!
+        for foreground in [BrandStyle.ink, BrandStyle.muted, BrandStyle.pink, BrandStyle.cyan] + AppPalette.allCases.map(\.ink) {
+            let a = luminance(foreground, appearance: appearance), b = luminance(BrandStyle.surface, appearance: appearance)
+            check("Logo theme readable text \(mode.rawValue)", (max(a, b) + 0.05) / (min(a, b) + 0.05) >= 4.5)
+        }
     }
     let badTheme = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"palette":"invalid","appearance":"invalid"}"#.utf8))
     check("unknown theme falls back safely", badTheme.palette == .violet && badTheme.appearance == .system)

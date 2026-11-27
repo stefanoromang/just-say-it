@@ -5,6 +5,7 @@ All notable changes to **Just Say It**, an original app designed and built by **
 ## 3.0 – 2026-11-27
 
 ### A new face, from your supplied artwork
+- Full logo-inspired skin: midnight-blue workspace, silver-edged raised panels, blue-black editors, paper-white text and pink/cyan details. Includes Home, sidebar, Writing Desk, Note Taker and result card on Mac, matching native Windows/Linux theme roles and a pale-blue light mode. Existing accent choices retained; recording colors unchanged.
 - Notebook, pen and glowing microphone logo used as PNG/ICO/ICNS across brand surfaces and packaging. Original JPEG retained; opaque checkerboard cropped away, outer corners masked correctly. Mac workspace/sidebar/result card and Windows/Linux app icons aligned. Tiny activity/status icons stay legible and keep their existing color meanings.
 - README refreshed with a three-step creator story, actual Mac production-view screenshots using synthetic bilingual text, honest platform limits and the precise 20-feature checklist.
 

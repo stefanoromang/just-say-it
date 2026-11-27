@@ -49,11 +49,14 @@ struct WritingDesk: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
                 VStack(alignment: .leading, spacing: 6) {
+                    Label("THE WRITING DESK", systemImage: "square.and.pencil")
+                        .font(.caption.weight(.semibold)).tracking(1.4).foregroundStyle(BrandStyle.cyan)
                     Text("A little space for your next big thought.").font(.title2.weight(.semibold))
-                    Text("Tidy, format and export text. Local tools, no AI required.").foregroundStyle(.secondary)
+                    Text("Tidy, format and export text. Local tools, no AI required.").foregroundStyle(BrandStyle.muted)
                 }
                 Spacer()
             }
+            Rectangle().fill(BrandStyle.spectrum).frame(height: 2).accessibilityHidden(true)
             HStack {
                 Button("Import text…") { model.importText() }
                 Button("Export .txt…") { model.exportText() }.disabled(model.text.isEmpty)
@@ -63,14 +66,14 @@ struct WritingDesk: View {
             }
             TextEditor(text: $model.text).font(.system(size: CGFloat(store.prefs.readingSize)))
                 .frame(minHeight: 260).padding(14).scrollContentBackground(.hidden)
-                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.quaternary))
+                .background(BrandStyle.editor, in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(BrandStyle.border))
                 .accessibilityLabel("Writing desk text")
             HStack {
                 Text("\(model.text.split(whereSeparator: \.isWhitespace).count) words · \(model.text.count) characters").monospacedDigit()
                 Spacer()
                 Picker("Reading size", selection: $store.prefs.readingSize) { Text("Small").tag(14); Text("Comfortable").tag(17); Text("Large").tag(20) }.frame(maxWidth: 230)
-            }.font(.caption).foregroundStyle(.secondary)
+            }.font(.caption).foregroundStyle(BrandStyle.muted)
             GroupBox("Find & replace · explicit changes only") {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
@@ -79,7 +82,7 @@ struct WritingDesk: View {
                     }.textFieldStyle(.roundedBorder)
                     HStack {
                         Toggle("Match case", isOn: $model.caseSensitive)
-                        Text("\(WritingTools.occurrences(model.find, in: model.text, caseSensitive: model.caseSensitive)) matches").foregroundStyle(.secondary)
+                        Text("Matches: \(WritingTools.occurrences(model.find, in: model.text, caseSensitive: model.caseSensitive))").foregroundStyle(BrandStyle.muted)
                         Spacer()
                         Button("Replace all") { model.change(WritingTools.replacing(model.find, with: model.replacement, in: model.text, caseSensitive: model.caseSensitive)) }.disabled(model.find.isEmpty)
                     }
@@ -90,9 +93,9 @@ struct WritingDesk: View {
                     Button(action.label) { model.change(WritingTools.apply(action, to: model.text)) }.frame(maxWidth: .infinity).disabled(model.text.isEmpty)
                 }
             }
-            Text(model.status).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+            Text(model.status).font(.caption).foregroundStyle(BrandStyle.muted).textSelection(.enabled)
             Text("Formatting tools can intentionally change layout or punctuation. Undo the last tool action if needed. Your scratchpad stays while you switch sections; export it before quitting the app.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(BrandStyle.muted)
         }
     }
 }

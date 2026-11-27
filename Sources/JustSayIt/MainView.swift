@@ -44,13 +44,17 @@ struct MainView: View {
                     ForEach(Pane.account) { p in Label(p.rawValue, systemImage: p.icon).padding(.vertical, 3).tag(p) }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(BrandStyle.canvas)
             .navigationSplitViewColumnWidth(min: 190, ideal: 205, max: 240)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 4) {
+                    Rectangle().fill(BrandStyle.spectrum).frame(height: 2).padding(.bottom, 10).accessibilityHidden(true)
                     BrandMark(size: 46)
                     Label("JUST SAY IT", systemImage: "waveform").font(.caption.weight(.semibold)).tracking(1.1)
                     Text("Version \(Updater.shared.current) · Private by default").font(.caption).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
+                    .background(BrandStyle.surface)
             }
         } detail: {
             ScrollView {
@@ -74,6 +78,7 @@ struct MainView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .id(ui.pane) // Open a different workspace section at its top, not the previous scroll offset.
+            .background { BrandCanvas() }
             .navigationTitle(ui.pane.rawValue)
             .toolbar {
                 Menu {
@@ -106,20 +111,22 @@ struct HomePane: View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("YOUR VOICE WORKSPACE").font(.caption.weight(.semibold)).tracking(1.5).foregroundStyle(store.prefs.palette.color)
+                    Text("YOUR VOICE WORKSPACE").font(.caption.weight(.semibold)).tracking(1.5).foregroundStyle(BrandStyle.cyan)
                     Text("Speak freely.\nWrite clearly.").font(.system(size: 36, weight: .semibold, design: .rounded)).lineSpacing(1)
                     Text("Dictation, thoughtful writing and meeting notes.\nLocal speech recognition. Your choice of languages.")
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 16)
                 VStack(alignment: .trailing, spacing: 12) {
-                    BrandMark(size: 96)
+                    BrandMark(size: 136)
                     Label(notes.isRecording ? "Taking notes" : c.isDictating ? "Listening" : c.modelReady ? "Speech ready" : c.modelPreparing ? "Preparing speech" : "Setup needed",
                           systemImage: notes.isRecording ? "record.circle" : c.modelReady ? "checkmark.shield" : c.modelPreparing ? "arrow.triangle.2.circlepath" : "exclamationmark.circle")
                         .font(.caption.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
                         .background(.quaternary.opacity(0.45), in: Capsule())
                 }
-            }
+            }.padding(24).modifier(BrandPanel(radius: 22))
+
+            Rectangle().fill(BrandStyle.spectrum).frame(height: 2).accessibilityHidden(true)
 
             ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: 14) {
@@ -193,14 +200,13 @@ struct HomePane: View {
 
     private func shortcut(title: String, icon: String, keys: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Image(systemName: icon).font(.title2).foregroundStyle(store.prefs.palette.color)
-                .frame(width: 42, height: 42).background(store.prefs.palette.color.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+            Image(systemName: icon).font(.title2).foregroundStyle(icon == "mic" ? BrandStyle.cyan : BrandStyle.pink)
+                .frame(width: 42, height: 42).background(BrandStyle.editor, in: RoundedRectangle(cornerRadius: 12))
             Text(title).font(.title3.weight(.semibold))
             Text(keys).font(.system(.callout, design: .monospaced).weight(.medium))
             Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }.frame(minWidth: 210, maxWidth: .infinity, alignment: .leading).padding(20)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.quaternary))
+             .modifier(BrandPanel())
     }
 }
 
@@ -232,12 +238,13 @@ struct LanguageOverview: View {
                 }
             }
         }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
-            .background(store.prefs.palette.color.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
+            .modifier(BrandPanel())
     }
     @ViewBuilder private var languageLabels: some View {
         ForEach(store.prefs.spokenLanguages, id: \.self) { id in
             Text(Controller.languageName(id)).font(.callout.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
-                .background(Color(nsColor: .controlBackgroundColor), in: Capsule())
+                .background(BrandStyle.editor, in: Capsule())
+                .overlay(Capsule().strokeBorder(BrandStyle.border.opacity(0.6)))
         }
     }
 }
@@ -271,8 +278,7 @@ struct Stat: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.quaternary))
+        .modifier(BrandPanel(radius: 14))
     }
 }
 
@@ -698,7 +704,7 @@ struct NotesPane: View {
                         } catch { ui.output = "Could not copy note: \(error.localizedDescription)" }
                     }
                 }
-                .padding(12).background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+                .padding(12).modifier(BrandPanel(radius: 12))
             }
             if !ui.output.isEmpty { Text(ui.output).font(.caption).foregroundStyle(.secondary) }
         }

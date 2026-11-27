@@ -42,6 +42,8 @@ That is the practical idea behind this independent app, created by **Stefano Rom
 
 ## Take a peek
 
+The workspace now follows the icon: **midnight blue, silver-edged panels, paper-white text and pink-to-cyan microphone accents**. Prefer daylight? Light mode keeps the same identity in pale blue and white. Your selected accent and recording-status colours remain yours.
+
 <img src="docs/screenshots/writing-desk.png" width="100%" alt="Production Mac Writing Desk with bilingual sample text, find and replace, formatting tools and export controls">
 
 | A result worth a second look | Make yourself at home |

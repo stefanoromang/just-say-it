@@ -10,15 +10,17 @@ Existing English/Spanish defaults, Right Command modifier rules, identity-output
 
 ## Local evidence
 
-- 184 Mac rule checks passed; signed release app build and strict/deep signature verification passed.
-- 129 Windows rule checks passed; Windows app cross-build passed. Existing compiler deprecation/DPI warnings remain.
+- 202 Mac rule checks passed, including actual adaptive-theme text contrast in light/dark appearance; signed release app build and strict/deep signature verification passed.
+- 130 Windows rule checks passed, including dark accent text contrast; Windows app cross-build passed. Existing compiler deprecation/DPI warnings remain.
 - 16 Linux test methods, 9 caption-host tests, 4 distribution assertions and synthetic JS caption fixtures passed. These alone are not desktop/audio tests.
 - 6/6 real Apple AI writing checks passed with synthetic sender/recipient context, including English/Spanish and no invented name opening. No real microphone, email or insertion was used.
-- Showcase rebuilt and images inspected: production Writing Desk, result card and appearance controls. Actual desk model undo is asserted by the harness. Selected Dark appearance matches the rendered appearance screenshot.
+- Showcase rebuilt and images inspected: production Writing Desk in light/dark mode, result card and appearance controls. Actual desk model undo is asserted by the harness. Selected Dark appearance matches the rendered appearance screenshot. The latest observed user palette is Ocean/Dark and remains unchanged.
 
 ## Release / install gates
 
 GitHub Actions accepted a new request and all five jobs passed on the prior 2.12 commit, confirming the old account-level block is no longer present. That run is not 3.0 evidence. The 3.0 commit must separately pass Tests, Windows packaging and Linux packaging/non-root GTK startup before publishing a complete latest release. Artifact and installed-app verification will be recorded after they actually succeed; building alone is not installation.
+
+The initial 3.0 commit `36efb1e` subsequently passed all five Tests jobs and both Linux package jobs, including non-root setup and GTK startup. The follow-up logo-inspired skin needs its own CI pass; results from the earlier code are not substituted for it. Speech/recording/routing code is unchanged by the skin.
 
 ## Remaining limitations
 

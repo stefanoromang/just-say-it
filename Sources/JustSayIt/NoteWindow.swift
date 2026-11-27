@@ -13,6 +13,7 @@ struct NoteView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
+                BrandMark(size: 38)
                 Circle().fill(n.isRecording ? .red : .gray).frame(width: 10, height: 10)
                     .opacity(n.isRecording && tick.blink ? 0.3 : 1)
                 VStack(alignment: .leading, spacing: 3) {
@@ -34,6 +35,7 @@ struct NoteView: View {
                         .disabled(n.isStarting)
                 }
             }
+            Rectangle().fill(BrandStyle.spectrum).frame(height: 2).accessibilityHidden(true)
             Text(n.status + (n.isRecording ? (n.origin == .call ? " · stops by itself when the call ends" : " · press Right ⇧ three times or End Note Taker to finish") : ""))
                 .font(.caption).foregroundStyle(.secondary)
             HStack(alignment: .top) {
@@ -41,7 +43,7 @@ struct NoteView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Button("Import transcript…") { captions.importTranscript() }.disabled(!n.isRecording)
-            }.padding(10).background(.quaternary.opacity(0.25), in: RoundedRectangle(cornerRadius: 10))
+            }.padding(10).modifier(BrandPanel(radius: 10))
 
             ScrollViewReader { proxy in
                 ScrollView {
@@ -53,7 +55,7 @@ struct NoteView: View {
                                     Text(l.speaker).font(.subheadline.weight(.semibold)).foregroundStyle(.tint)
                                     Text(l.text).textSelection(.enabled)
                                 }.frame(maxWidth: .infinity, alignment: .leading).padding(10)
-                                    .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 10))
+                                    .background(BrandStyle.surface, in: RoundedRectangle(cornerRadius: 10))
                             }
                             Divider()
                             Text("LOCAL AUDIO BACKUP").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
@@ -78,7 +80,8 @@ struct NoteView: View {
                     }
                     .padding(10)
                 }
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
+                .background(RoundedRectangle(cornerRadius: 12).fill(BrandStyle.editor))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(BrandStyle.border))
                 .onChange(of: n.lines.count) { proxy.scrollTo("end") }
                 .onChange(of: n.live) { proxy.scrollTo("end") }
                 .onChange(of: captions.lines) { proxy.scrollTo("end") }

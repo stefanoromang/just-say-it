@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from core import DEFAULT_LANGUAGES, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body
 from user_install import install
-from appearance import PALETTES, MODES, css
+from appearance import PALETTES, MODES, DARK_ACCENTS, colors, css
 
 
 class CoreTests(unittest.TestCase):
@@ -22,6 +22,15 @@ class CoreTests(unittest.TestCase):
             self.assertGreaterEqual(1.05 / (luminance(color) + 0.05), 4.5, name)
             for dark in (True, False): self.assertIn(color, css(name, dark))
         self.assertIn(PALETTES['violet'], css('invalid', False))
+        for dark in (True, False):
+            theme = colors(dark)
+            for foreground in ('text', 'muted', 'pink', 'cyan'):
+                for background in ('background', 'surface', 'editor'):
+                    a, b = luminance(theme[foreground]), luminance(theme[background])
+                    self.assertGreaterEqual((max(a, b) + 0.05) / (min(a, b) + 0.05), 4.5, (dark, foreground, background))
+            for accent in (DARK_ACCENTS if dark else PALETTES).values():
+                a, b = luminance(accent), luminance(theme['surface'])
+                self.assertGreaterEqual((max(a, b) + 0.05) / (min(a, b) + 0.05), 4.5)
 
     def test_vtt_names(self):
         rows = parse_transcript('WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n<v María Rossi>Hello &amp; welcome.</v>\n\n00:00:04.000 --> 00:00:05.000\n<v Stefano>Thank you.</v>')

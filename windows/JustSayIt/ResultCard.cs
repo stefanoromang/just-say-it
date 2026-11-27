@@ -58,6 +58,7 @@ public sealed class ResultCard : Form
         note.Font = new Font("Segoe UI", 8.5f);
 
         insert.Text = "Insert  (Enter)";
+        insert.Tag = "primary";
         insert.SetBounds(14, 240, 120, 32);
         insert.BackColor = Color.FromArgb(110, 70, 220);
         insert.ForeColor = Color.White;

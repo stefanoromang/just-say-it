@@ -91,8 +91,15 @@ class App(Gtk.Application):
         self.apply_theme()
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=24)
         self.window.add(outer)
-        title = Gtk.Label(label='Speak freely. Write clearly.', xalign=0); title.get_style_context().add_class('title'); outer.pack_start(title, False, False, 0)
-        subtitle = Gtk.Label(label='Just Say It · Local speech and meeting notes · Debian preview', xalign=0); subtitle.get_style_context().add_class('subtitle'); outer.pack_start(subtitle, False, False, 0)
+        header = Gtk.Box(spacing=18); header.get_style_context().add_class('brand-header')
+        logo = ROOT / 'brand-icon.png'
+        if logo.exists():
+            from gi.repository import GdkPixbuf
+            header.pack_start(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(logo), 72, 72, True)), False, False, 0)
+        words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        title = Gtk.Label(label='Speak freely. Write clearly.', xalign=0); title.get_style_context().add_class('title'); words.pack_start(title, False, False, 0)
+        subtitle = Gtk.Label(label='Just Say It · Your midnight notebook · Debian preview', xalign=0); subtitle.get_style_context().add_class('subtitle'); words.pack_start(subtitle, False, False, 0)
+        header.pack_start(words, True, True, 0); outer.pack_start(header, False, False, 0)
         self.status_label = Gtk.Label(label='Ready · captions need the optional browser connector', xalign=0, wrap=True); outer.pack_start(self.status_label, False, False, 0)
         tabs = Gtk.Notebook(); outer.pack_start(tabs, True, True, 0)
         notes = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=16)

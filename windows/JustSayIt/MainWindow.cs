@@ -39,6 +39,7 @@ public sealed class MainWindow : Form
         tabs.TabPages.Add(HistoryTab());
         tabs.TabPages.Add(SettingsTab());
         Controls.Add(tabs);
+        AppTheme.AddBrandHeader(this, "Your voice. Your words. Your midnight notebook.");
         AppTheme.Apply(this);
         appliedTheme = store.Prefs.Palette + store.Prefs.Appearance;
         void OnPreferences() => Ui.Run(() => {
@@ -86,8 +87,6 @@ public sealed class MainWindow : Form
         var f = Flow();
         f.Controls.Add(L("YOUR VOICE WORKSPACE", Small, AppTheme.Accent));
         f.Controls.Add(L("Speak freely. Write clearly.", H1));
-        var logo = new PictureBox { Width = 104, Height = 104, SizeMode = PictureBoxSizeMode.Zoom, Image = Program.AppIcon.ToBitmap(), Margin = new Padding(0, 8, 0, 12) };
-        logo.Disposed += (_, _) => logo.Image?.Dispose(); f.Controls.Add(logo);
         f.Controls.Add(L("Local speech, thoughtful writing and meeting notes in one workspace.", null, Color.DimGray));
         var languagePanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         var selectedLanguages = L("", H2);
@@ -219,7 +218,7 @@ public sealed class MainWindow : Form
         rec.Controls.Add(L("Desktop apps and web calls in Chrome, Edge, Brave, Firefox, Opera or Vivaldi. Recording starts a few seconds after a call uses your microphone and keeps going until that call ends – muting, other meetings starting or calendar end times never stop it. Press End Note Taker to finish it yourself; the notes are saved and sent to CollectivIQ straight away.", Small, Color.DimGray, 760));
         var recRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         var recStatus = L("", Small, Color.Firebrick);
-        var endBtn = new Button { Text = "■ End Note Taker", AutoSize = true, BackColor = Color.Firebrick, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        var endBtn = new Button { Text = "■ End Note Taker", AutoSize = true, BackColor = Color.Firebrick, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Tag = "danger" };
         endBtn.Click += (_, _) => NoteTaker.Shared.EndByUser();
         recRow.Controls.Add(recStatus);
         recRow.Controls.Add(endBtn);
