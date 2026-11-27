@@ -12,7 +12,7 @@ Existing English/Spanish defaults, Right Command modifier rules, identity-output
 
 - 202 Mac rule checks passed, including actual adaptive-theme text contrast in light/dark appearance; signed release app build and strict/deep signature verification passed.
 - 130 Windows rule checks passed, including dark accent text contrast; Windows app cross-build passed. Existing compiler deprecation/DPI warnings remain.
-- 16 Linux test methods, 9 caption-host tests, 4 distribution assertions and synthetic JS caption fixtures passed. These alone are not desktop/audio tests.
+- 16 Linux test methods, 9 caption-host tests, 5 distribution assertions and synthetic JS caption fixtures passed. These alone are not desktop/audio tests.
 - 6/6 real Apple AI writing checks passed with synthetic sender/recipient context, including English/Spanish and no invented name opening. No real microphone, email or insertion was used.
 - Showcase rebuilt and images inspected: production Writing Desk in light/dark mode, result card and appearance controls. Actual desk model undo is asserted by the harness. Selected Dark appearance matches the rendered appearance screenshot. The latest observed user palette is Ocean/Dark and remains unchanged.
 
@@ -20,13 +20,13 @@ Existing English/Spanish defaults, Right Command modifier rules, identity-output
 
 GitHub Actions accepted a new request and all five jobs passed on the prior 2.12 commit, confirming the old account-level block is no longer present. That run is not 3.0 evidence. The 3.0 commit must separately pass Tests, Windows packaging and Linux packaging/non-root GTK startup before publishing a complete latest release. Artifact and installed-app verification will be recorded after they actually succeed; building alone is not installation.
 
-The initial 3.0 commit `36efb1e` subsequently passed all five Tests jobs and both Linux package jobs, including non-root setup and GTK startup. The follow-up logo-inspired skin needs its own CI pass; results from the earlier code are not substituted for it. Speech/recording/routing code is unchanged by the skin.
+The initial 3.0 commit `36efb1e` subsequently passed all five Tests jobs and both Linux package jobs, including non-root setup and GTK startup. The follow-up logo-inspired skin was checked separately, as recorded below. Speech/recording/routing code is unchanged by the skin.
 
 ## Mac installed, not just built
 
 The logo-inspired build from `fb84f4a` was installed to `~/Applications/Just Say It.app` after checking the existing app was Ready, no recording was active and the Note Taker was not preparing/writing a transcript. The normal build/install quit path was used, never a force kill. The installed bundle reports 3.0, passes strict/deep signature verification and has a running process from that exact bundle path. Right Command, English `en_US` + Spanish `es_US`, and the user's current Ocean/Dark preferences were preserved. No new live microphone recording was made to test this visual change.
 
-Mac ZIP and system package have been built; the ZIP version/resources and CRC were checked. Windows build `46084614293` passed on `fb84f4a`; downloaded Setup and stable alias have identical SHA-256 and GUI subsystem headers; portable ZIP CRC/instructions checked. Publication remains gated on the final Tests and Linux runs.
+Mac ZIP and system package have been built; the ZIP version/resources and CRC were checked. Windows build `46084614293` passed on `fb84f4a`; downloaded Setup and stable alias have identical SHA-256 and GUI subsystem headers; portable ZIP CRC/instructions checked. Publication was gated on the final Tests and Linux runs, which subsequently passed.
 
 ## Final CI evidence on `fb84f4a`
 
@@ -35,6 +35,10 @@ Mac ZIP and system package have been built; the ZIP version/resources and CRC we
 - [Windows build 46084614293](https://github.com/stefanoromang/just-say-it/actions/runs/46084614293): passed; versioned Setup, identical stable alias and portable ZIP downloaded.
 - [Linux build 46084614241](https://github.com/stefanoromang/just-say-it/actions/runs/46084614241): both jobs passed; user setup installed as UID 1000, bundled dependencies checked, GTK/WebKit startup and all ten theme CSS combinations parsed. Actual Writing Desk construction/change/undo asserted. Not a microphone/meeting/audio test.
 - Nine finished release assets assembled and SHA-256 manifest generated. Mac ZIP and Windows portable CRC checked; Linux download archive contains exactly the standalone setup bytes. Final documentation/workflow-only commit does not change application binaries. Release attachment steps now retain already-verified assets rather than replacing them during the publication-triggered build and invalidating checksums.
+
+## Published
+
+[v3.0 is public and latest](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0), with all nine artifacts plus the checksum manifest uploaded before publication. GitHub reports uploaded state and SHA-256 digests for every asset. The stable Windows GUI download follows the latest-release redirect to v3.0 and returns HTTP 200. Local finished artifacts remain in `final/`; older finished deliverables were retained. Release tag targets `832261a` (application code identical to the verified `fb84f4a`, with verification documentation and release-byte protection added).
 
 ## Remaining limitations
 
