@@ -1,13 +1,16 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-VERSION=2.12.0
+VERSION=3.0.0
 OUT="${1:-linux/dist}"
 mkdir -p "$OUT"
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/DEBIAN" "$STAGE/usr/share/just-say-it" "$STAGE/usr/share/applications" "$STAGE/usr/bin"
-cp linux/app.py linux/core.py linux/appearance.py linux/transcribe.py linux/setup-speech.sh linux/just-say-it.desktop "$STAGE/usr/share/just-say-it/"
+cp linux/app.py linux/core.py linux/appearance.py linux/writing_tools.py linux/writing_desk.py linux/transcribe.py linux/setup-speech.sh linux/just-say-it.desktop "$STAGE/usr/share/just-say-it/"
+cp assets/brand/app-icon.png "$STAGE/usr/share/just-say-it/brand-icon.png"
+mkdir -p "$STAGE/usr/share/icons/hicolor/256x256/apps"
+cp docs/icon.png "$STAGE/usr/share/icons/hicolor/256x256/apps/just-say-it.png"
 cp -R integrations/captions "$STAGE/usr/share/just-say-it/captions"
 cp -R integrations/ciq "$STAGE/usr/share/just-say-it/ciq"
 cp linux/just-say-it.desktop "$STAGE/usr/share/applications/"

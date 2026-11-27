@@ -25,6 +25,7 @@ gi.require_version('WebKit2', '4.1')
 from gi.repository import Gtk, GLib, WebKit2, Gdk
 from core import VERSION, REPO, DEFAULT_LANGUAGES, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, scribe_body
 from appearance import PALETTES, MODES, css
+from writing_desk import WritingDesk
 
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get('XDG_DATA_HOME', str(Path.home() / '.local/share'))) / 'JustSayIt'
@@ -81,6 +82,7 @@ class App(Gtk.Application):
         if hasattr(self, 'window'):
             self.window.present(); return
         self.window = Gtk.ApplicationWindow(application=self, title='Just Say It')
+        if (ROOT / 'brand-icon.png').exists(): self.window.set_icon_from_file(str(ROOT / 'brand-icon.png'))
         self.window.set_default_size(960, 680)
         self.window.connect('delete-event', self.close_requested)
         self.window.connect('key-press-event', self.key)
@@ -152,6 +154,7 @@ class App(Gtk.Application):
         self.web.connect('load-changed', self.loaded)
         self.web.load_uri('https://collectiviq.ai/chat')
         tabs.append_page(self.web, Gtk.Label(label='CollectivIQ'))
+        tabs.append_page(WritingDesk(self.window), Gtk.Label(label='Writing Desk'))
         self.tabs = tabs
         self.window.show_all(); self.autostart(); self.hold()
         self.tray = Gtk.StatusIcon.new_from_icon_name('audio-input-microphone')

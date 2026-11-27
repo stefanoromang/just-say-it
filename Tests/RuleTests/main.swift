@@ -310,6 +310,25 @@ var passed = 0
     check("Successful setup is ready for exact languages", setup.complete(italian, current: italian, succeeded: true) && setup.isReady(for: italian) && !setup.isReady(for: englishSpanish))
     check("Unrelated late setup result is ignored", !setup.complete(englishSpanish, current: englishSpanish, succeeded: true) && setup.isReady(for: italian))
 
+    let toolCases: [(WritingAction, String, String)] = [
+        (.whitespace, "  Hola   María  \n\tbudget  48,000  ", "Hola María\nbudget 48,000"),
+        (.quotes, "“Olá” and ‘ciao’", "\"Olá\" and 'ciao'"),
+        (.joinLines, " First \n\nSecond  ", "First Second"),
+        (.bullets, "1. First\n- Second", "- First\n- Second"),
+        (.numbered, "• Uno\n\n- [x] Dos", "1. Uno\n2. Dos"),
+        (.checklist, "- First\n2. Second", "- [ ] First\n- [ ] Second"),
+        (.deduplicate, "Yes\nYes\nNo\nYes", "Yes\nNo\nYes"),
+        (.timestamps, "[01:23] María: Hola\n00:02:04.500 Stefano: Hello", "María: Hola\nStefano: Hello"),
+        (.timestamps, "The time is 01:23 and the amount is 48,000", "The time is 01:23 and the amount is 48,000")
+    ]
+    for (action, input, expected) in toolCases { check("Writing tool \(action.label)", WritingTools.apply(action, to: input), expected) }
+    check("Literal find with punctuation", WritingTools.occurrences("$1", in: "$1 and $1", caseSensitive: false) == 2)
+    check("Find case sensitivity", WritingTools.occurrences("hola", in: "Hola hola", caseSensitive: true) == 1)
+    check("Replace is literal, not regex template", WritingTools.replacing("$1", with: "$2", in: "$1 budget", caseSensitive: false), "$2 budget")
+    check("Empty find changes nothing", WritingTools.replacing("", with: "x", in: "Hola", caseSensitive: false), "Hola")
+    check("Reading defaults", Prefs().readingSize == 17 && Prefs().noteSort == .newest)
+    check("Invalid reading size falls back", (try! JSONDecoder().decode(Prefs.self, from: Data(#"{"readingSize":999}"#.utf8))).readingSize == 17)
+
     print(failures == 0 ? "✓ All \(passed) Mac rule tests passed" : "\(failures) failed, \(passed) passed")
     exit(failures == 0 ? 0 : 1)
 }

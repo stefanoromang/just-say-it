@@ -15,6 +15,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/JustSayIt "$APP/Contents/MacOS/JustSayIt"
 cp -R integrations/captions "$APP/Contents/Resources/captions"
+cp assets/brand/app-icon.png "$APP/Contents/Resources/BrandIcon.png"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -27,8 +28,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleExecutable</key><string>JustSayIt</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.12</string>
-  <key>CFBundleVersion</key><string>23</string>
+  <key>CFBundleShortVersionString</key><string>3.0</string>
+  <key>CFBundleVersion</key><string>24</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 Stefano Roman Gunness. MIT License.</string>
   <key>LSMinimumSystemVersion</key><string>26.0</string>
   <key>LSUIElement</key><true/>
@@ -41,12 +42,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-# App icon (generated once from the SF Symbol renderer script).
-if [ ! -f build/AppIcon.icns ]; then
-  swift scripts/make-icon.swift build/AppIcon.iconset
-  iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
-fi
-cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# All platforms use icon assets converted from the supplied brand artwork.
+cp assets/brand/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 # Sign with a stable local identity so macOS keeps the permissions across rebuilds.
 ./scripts/make-signing-identity.sh >/dev/null

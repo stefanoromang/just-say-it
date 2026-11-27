@@ -34,6 +34,8 @@ Build output (`.build/`, `build/`, `bin/`, `obj/`) is not kept; it's recreated b
 - Build and install: `./build-app.sh`
 - Build without replacing/quitting a recording app: `./build-app.sh --build-only` (leaves the signed candidate in `build/Just Say It.app`).
 - Tests: `swift run -c release RuleTests`
+- Brand conversion (developer only): `python3 scripts/build-brand-assets.py` uses committed original art and Pillow; generated PNG/ICO/ICNS are committed, so users need no converter dependency.
+- Privacy-safe production-view screenshots: `zsh scripts/capture-showcase.sh`. Uses synthetic text only and does not boot recording/hotkeys/CollectivIQ. Check appearance selection matches rendered surface.
 
 **Windows app (can be built on Mac or Windows):**
 - .NET 10 SDK: https://dotnet.microsoft.com/download
@@ -46,11 +48,13 @@ Build output (`.build/`, `build/`, `bin/`, `obj/`) is not kept; it's recreated b
 ## Make a change and release it
 
 1. Edit the code (Mac in `Sources/JustSayIt/`, Windows in `windows/JustSayIt/`).
-2. Bump the version in **four places**:
+2. Keep the versions aligned:
    - `build-app.sh` → `CFBundleShortVersionString` and `CFBundleVersion`
    - `windows/JustSayIt/JustSayIt.csproj` → `<Version>`
    - `windows/installer/JustSayIt.iss` → `#define AppVersion`
    - `.github/workflows/windows.yml` (portable zip name) and the setup file name in `README.md`
+   - `scripts/build-mac-package.sh`, `linux/core.py`, both Linux build scripts and `.github/workflows/linux.yml`
+   - `integrations/captions/manifest.json`, `linux/INSTALL.txt` and platform download instructions
 3. Add an entry to `CHANGELOG.md`.
 4. Test locally: `swift run -c release RuleTests` and `dotnet test windows/JustSayIt.Tests/JustSayIt.Tests.csproj`, then `./build-app.sh` to try it on your Mac.
 5. Upload: `git add -A && git commit -m "…" && git push`. GitHub runs all checks, including the Windows self-test on a real Windows machine and a no-admin install test.

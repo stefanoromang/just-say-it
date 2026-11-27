@@ -2,7 +2,7 @@
 Name=Just Say It
 Comment=Private voice typing and speaker-labelled meeting notes
 Exec=just-say-it
-Icon=audio-input-microphone
+Icon=just-say-it
 Type=Application
 Categories=AudioVideo;Office;Utility;
 Terminal=false

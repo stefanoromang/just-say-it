@@ -1,12 +1,13 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="Just Say It icon">
+  <img src="docs/icon.png" width="150" alt="Just Say It: notebook, pen and glowing microphone">
 </p>
 
 <h1 align="center">Just Say It</h1>
 
 <p align="center">
-  <b>Free, unlimited, private voice typing and meeting notes for Mac and Windows.</b><br>
-  Talk instead of type. Record any conversation. Get clean, ready-to-use text.<br><br>
+  <b>Your voice. Your words. Less keyboard gymnastics.</b><br>
+  Local voice typing, meeting notes and a little desk for your next big thought.<br>
+  Mac · Windows · Debian/Linux preview<br><br>
   An original app designed and built by <b>Stefano Roman Gunness</b>
 </p>
 
@@ -24,13 +25,38 @@ Just Say It turns your voice into polished text wherever your cursor is: Gmail, 
 
 Press **Right Shift three times** and the **Note Taker** records and transcribes a whole conversation or call, then turns it into structured meeting notes.
 
-Everything runs **on your computer**. There's no account, no subscription, no word limit, and your voice never leaves your machine.
+Speech recognition runs **on your computer** after model setup. No Just Say It account or word allowance is required. Optional CollectivIQ text delivery uses your signed-in account; platform meeting captions follow the meeting service's own processing and permissions. You stay in control of those choices.
 
-### Why I built it
+## Why Stefano Roman Gunness built this—in three small steps
 
-I wanted one tool that does two things well: lets me *write by talking* anywhere on my computer, and *never take meeting notes by hand again*. I wanted it free, unlimited, private and on both Mac and Windows. Just Say It is my own design, from the hotkeys and the per-app tone system to the Note Taker, the calendar auto-join and the CollectivIQ hand-off. It's built entirely on the speech and AI engines that run on your own machine.
+### 1. “My thoughts move faster than my fingers.” 🎙️
+Typing every idea, reply and rough draft was getting in the way of the idea itself. Stefano wanted to hold one key, say it naturally and get back to the conversation. **Less tapping. More thinking.**
 
-— Stefano Roman Gunness
+### 2. “I’d like to attend the meeting—not become its court reporter.” 📓
+Listening, contributing and typing notes at once is an ambitious three-handed hobby. The Note Taker was built to keep a record, preserve useful details and leave the human free to participate. **Bring your attention; let the app carry the notebook.**
+
+### 3. “Useful tools should feel like mine.” ✨
+The goal was an original, free local-first app: familiar shortcuts, English and Spanish ready together, no invented name opening, and room to tidy the result. **Your computer. Your words. Your little writing desk.**
+
+That is the practical idea behind this independent app, created by **Stefano Roman Gunness**. Speech and AI can still make mistakes—especially in noise or short language switches—so important text deserves a human glance.
+
+## Take a peek
+
+<img src="docs/screenshots/writing-desk.png" width="100%" alt="Production Mac Writing Desk with bilingual sample text, find and replace, formatting tools and export controls">
+
+| A result worth a second look | Make yourself at home |
+|---|---|
+| <img src="docs/screenshots/result-card.png" width="420" alt="Branded Mac result card with synthetic English and Spanish text"> | <img src="docs/screenshots/appearance.png" width="560" alt="Mac appearance controls with five palette choices"> |
+
+*Actual production SwiftUI views rendered on Mac with clearly labelled sample text. Not live meeting data or Windows/Linux screenshots. No private notes, chats or accounts are shown. [How these were captured](docs/BRAND.md#screenshots).*
+
+## Twenty useful new additions—not twenty ways to say “AI”
+
+The new **Writing Desk** is the no-drama bit between “I said it” and “I’m ready to send it”. Import a draft, find and replace literal text, clean spacing, turn lines into bullets or tasks, undo a tool action, and export plain text. It does not silently rewrite your notes or send them anywhere.
+
+**Import · Export · Plain-text Copy · Find · Match count · Match case · Replace all · Undo · Spacing · Quotes · Join lines · Bullets · Numbering · Checklist · Repeated lines · Timestamps · Reading size · Quick jump · Saved-note sorting/copy · A private Writing Desk.**
+
+[See the exact 20-feature checklist, platform scope and verification →](docs/FEATURES-3.0.md)
 
 **Contents:** [Features](#features) · [Requirements](#requirements) · [Install on Mac](#install-on-mac) · [Note Taker](#note-taker) · [Meetings](#meetings-auto-join-and-take-notes) · [Install on Windows](#install-on-windows) · [Updates](#updates) · [Privacy](#privacy) · [Build from source](#build-from-source) · [Author](#author)
 
@@ -41,7 +67,7 @@ I wanted one tool that does two things well: lets me *write by talking* anywhere
 - **Find your notes:** title search; result cards show live word/character counts.
 
 - **Works in every app.** Text goes straight into the text box you're using. A result card also lets you edit, copy, or rewrite it.
-- **Zero-edit dictation.** Removes "um", "uh", "like", repeated words and false starts, and adds punctuation and capitalization.
+- **Cleaner dictation.** Removes common fillers/repetitions and adds punctuation; review important output instead of assuming zero edits.
 - **Self-corrections.** "Meet Tuesday, no wait, Wednesday" becomes "Meet Wednesday". Say **"scratch that"** to drop the last sentence.
 - **Context aware.** Reads the app, the website (Gmail, ChatGPT, Slack…), the text you selected, the text already in the box and, optionally, what's on screen, so names are spelled right and the tone fits.
 - **Tone per app.** Formal for email, relaxed for chat, exact words for AI prompts and code. Fully customizable.
@@ -49,13 +75,13 @@ I wanted one tool that does two things well: lets me *write by talking* anywhere
 - **Edit by voice.** Select text and say "make this shorter", "translate to Spanish" or "reply saying yes".
 - **AI Rewrite.** One click to make text more formal, more casual, shorter, enthusiastic, longer, summarized, or grammar-fixed.
 - **Lists.** Spoken lists become bullets or numbered lists.
-- **Custom dictionary and auto-replace.** Names, brands, acronyms and jargon are always spelled the way you want.
+- **Custom dictionary and auto-replace.** Give names, brands, acronyms and jargon a better chance of being spelled correctly.
 - **Snippets.** Say a short phrase to insert an address, a link, or a signature.
 - **Hotkeys.** Hold to talk, double-tap for hands-free, Shift for Scribe, Esc to cancel.
 - **Many languages**, all processed on-device (40+ on Mac, ~100 with auto-detect on Windows).
 - **Speak several languages without switching.** Pick up to four languages you speak (for example English and Spanish) and switch between them mid-sentence. Just Say It works out the language phrase by phrase, so you never have to say or change it.
 - **Gets smarter as you use it.** Fix a word in the result card and it learns: after the same fix twice it's corrected automatically, names you fix are recognised next time, and it learns which languages you use most and how you write in each app. All on your computer.
-- **Note Taker.** Press **Right Shift three times** to record and transcribe a conversation or call (you and the other side), with live transcript, speaker labels, automatic meeting notes and Markdown files. [More below](#note-taker).
+- **Note Taker.** Press **Right Shift three times** to record/transcribe, with a live transcript, local audio-source labels, optional platform speaker names, notes and plain-text files. [More below](#note-taker).
 - **Send to CollectivIQ.** After each recording, sends your own prompt + the full transcript to a new CollectivIQ chat inside the app (sign in once in the app's CollectivIQ window).
 - **Records every live call automatically.** Join or answer a call in Microsoft Teams, Google Meet, Zoom, FaceTime, Cisco Webex, Slack Huddles, Discord, Skype, Whereby, Jitsi Meet, RingCentral (and RingCentral Video), GoTo Meeting, Zoho Meeting, Signal, WhatsApp and Telegram, in the app or in your browser, and the Note Taker records it until that call ends, then saves it and sends it to CollectivIQ straight away.
 - **Auto-join meetings.** Connects to your **Google and Microsoft calendars**, joins your **Zoom, Google Meet and Teams** calls on time, and takes notes for each one automatically.
@@ -73,7 +99,7 @@ I wanted one tool that does two things well: lets me *write by talking* anywhere
 
 ## Install on Mac
 
-**Double-click setup:** download `JustSayIt-2.12-mac-setup.pkg` from Releases for `/Applications`. Quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper. The existing source/user-local route below needs no unnecessary admin prompt; it installs to `~/Applications`.
+**Double-click setup:** download `JustSayIt-3.0-mac-setup.pkg` from Releases for `/Applications`. Quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper. The existing source/user-local route below needs no unnecessary admin prompt; it installs to `~/Applications`.
 
 Open **Terminal** and paste:
 
@@ -231,7 +257,7 @@ Then turn on **Join my calendar calls automatically**. The first time you join a
 
 **No administrator password requested by setup.** Installation is per-user. A managed work PC may still forbid unsigned/unapproved executable files; per-user installation does not override that policy.
 
-**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-2.12.0.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
+**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-3.0.0.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
 
 No PowerShell command is required. The old source launchers now only open the GUI download; they no longer execute an installation script or pause for Enter.
 
@@ -287,7 +313,7 @@ The app cannot check while closed or offline; it resumes when running again. Ins
 
 ## Debian / Linux preview
 
-**No-admin download:** `JustSayIt-2.12.0-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-2.12.0-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-2.12.0-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
+**No-admin download:** `JustSayIt-3.0.0-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-3.0.0-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-3.0.0-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
 
 This new preview is **not full Mac/Windows parity**: start/end recordings manually and use Copy. No automatic call detection, calendar joining, screen context, global hold key, automatic insertion or learned dictionary yet. Only Mac receives hands-on validation here; Debian source/package checks do not establish real desktop/audio compatibility.
 

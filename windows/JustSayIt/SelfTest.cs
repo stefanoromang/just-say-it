@@ -273,7 +273,9 @@ public static class SelfTest
             using var window = new MainWindow();
             _ = window.Handle;
             var report = Support.Report();
-            return Task.FromResult((window.Controls.Count > 0 && report.Contains("No transcripts"), "GUI creates without a console; diagnostics omit transcript content"));
+            using var desk = new WritingDesk();
+            _ = desk.Handle;
+            return Task.FromResult((window.Controls.Count > 0 && desk.Controls.Count > 0 && report.Contains("No transcripts"), "Main window and Writing Desk create without a console; diagnostics omit transcript content"));
         });
 
         target?.Close();

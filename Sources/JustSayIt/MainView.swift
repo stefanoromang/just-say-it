@@ -3,14 +3,15 @@ import Speech
 import SwiftUI
 
 enum Pane: String, CaseIterable, Identifiable {
-    case home = "Home", collectiviq = "CollectivIQ", meetings = "Meetings", notes = "Note Taker", style = "Tone & Style", dictionary = "Dictionary", snippets = "Snippets", rewrite = "AI Rewrite", history = "History", settings = "Settings"
+    case home = "Home", desk = "Writing Desk", collectiviq = "CollectivIQ", meetings = "Meetings", notes = "Note Taker", style = "Tone & Style", dictionary = "Dictionary", snippets = "Snippets", rewrite = "AI Rewrite", history = "History", settings = "Settings"
     var id: String { rawValue }
-    static let workspace: [Pane] = [.home, .notes, .meetings, .history]
+    static let workspace: [Pane] = [.home, .desk, .notes, .meetings, .history]
     static let writing: [Pane] = [.style, .dictionary, .snippets, .rewrite]
     static let account: [Pane] = [.collectiviq, .settings]
     var icon: String {
         switch self {
         case .home: "house"
+        case .desk: "square.and.pencil"
         case .notes: "note.text"
         case .meetings: "video"
         case .collectiviq: "bubble.left.and.text.bubble.right"
@@ -28,6 +29,7 @@ struct MainView: View {
     @ObservedObject var c: Controller
     @ObservedObject var store: Store
     @StateObject private var ui = UIState()
+    @StateObject private var desk = WritingDeskModel()
 
     var body: some View {
         NavigationSplitView {
@@ -45,6 +47,7 @@ struct MainView: View {
             .navigationSplitViewColumnWidth(min: 190, ideal: 205, max: 240)
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 4) {
+                    BrandMark(size: 46)
                     Label("JUST SAY IT", systemImage: "waveform").font(.caption.weight(.semibold)).tracking(1.1)
                     Text("Version \(Updater.shared.current) · Private by default").font(.caption).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
@@ -54,6 +57,7 @@ struct MainView: View {
                 Group {
                     switch ui.pane {
                     case .home: HomePane(c: c, store: store)
+                    case .desk: WritingDesk(store: store, model: desk)
                     case .notes: NotesPane(store: store)
                     case .meetings: MeetingsPane(store: store)
                     case .collectiviq: CollectivIQPane(store: store)
@@ -71,6 +75,11 @@ struct MainView: View {
             }
             .id(ui.pane) // Open a different workspace section at its top, not the previous scroll offset.
             .navigationTitle(ui.pane.rawValue)
+            .toolbar {
+                Menu {
+                    ForEach(Pane.allCases) { pane in Button(pane.rawValue) { ui.pane = pane } }
+                } label: { Label("Jump to", systemImage: "square.grid.2x2") }
+            }
         }
         .modifier(AppTheme())
         .onAppear { c.refreshPermissions() }
@@ -103,10 +112,13 @@ struct HomePane: View {
                         .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 16)
-                Label(notes.isRecording ? "Taking notes" : c.isDictating ? "Listening" : c.modelReady ? "Speech ready" : c.modelPreparing ? "Preparing speech" : "Setup needed",
-                      systemImage: notes.isRecording ? "record.circle" : c.modelReady ? "checkmark.shield" : c.modelPreparing ? "arrow.triangle.2.circlepath" : "exclamationmark.circle")
-                    .font(.caption.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(.quaternary.opacity(0.45), in: Capsule())
+                VStack(alignment: .trailing, spacing: 12) {
+                    BrandMark(size: 96)
+                    Label(notes.isRecording ? "Taking notes" : c.isDictating ? "Listening" : c.modelReady ? "Speech ready" : c.modelPreparing ? "Preparing speech" : "Setup needed",
+                          systemImage: notes.isRecording ? "record.circle" : c.modelReady ? "checkmark.shield" : c.modelPreparing ? "arrow.triangle.2.circlepath" : "exclamationmark.circle")
+                        .font(.caption.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
+                        .background(.quaternary.opacity(0.45), in: Capsule())
+                }
             }
 
             ViewThatFits(in: .horizontal) {
@@ -660,10 +672,16 @@ struct NotesPane: View {
                 .font(.caption).foregroundStyle(.secondary)
             Text("Saved notes").font(.headline)
             TextField("Search saved note titles", text: $ui.search).textFieldStyle(.roundedBorder)
+            HStack {
+                Picker("Sort notes", selection: $store.prefs.noteSort) { ForEach(NoteSort.allCases) { Text($0.label).tag($0) } }.frame(maxWidth: 230)
+                Spacer()
+                Text("\(matchingNotes.count) notes").font(.caption).foregroundStyle(.secondary)
+            }
             if n.saved.isEmpty {
                 Text("No notes yet.").foregroundStyle(.secondary)
             }
-            ForEach(n.saved.filter { ui.search.isEmpty || $0.title.localizedCaseInsensitiveContains(ui.search) }) { note in
+            if !ui.search.isEmpty && matchingNotes.isEmpty { Text("No matching titles. Try a shorter search.").foregroundStyle(.secondary) }
+            ForEach(matchingNotes) { note in
                 HStack {
                     Image(systemName: "doc.text")
                     Text(note.title)
@@ -671,10 +689,29 @@ struct NotesPane: View {
                     Text(note.date, style: .relative).font(.caption).foregroundStyle(.secondary)
                     Button("Open") { NSWorkspace.shared.open(note.url) }
                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([note.url]) }
+                    Button("Copy") {
+                        do {
+                            guard (try note.url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 5_000_000 else { throw CocoaError(.fileReadTooLarge) }
+                            let text = try String(contentsOf: note.url, encoding: .utf8)
+                            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
+                            ui.output = "Copied note as text."
+                        } catch { ui.output = "Could not copy note: \(error.localizedDescription)" }
+                    }
                 }
+                .padding(12).background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
             }
+            if !ui.output.isEmpty { Text(ui.output).font(.caption).foregroundStyle(.secondary) }
         }
         .onAppear { n.refreshSaved() }
+    }
+    private var matchingNotes: [SavedNote] {
+        n.saved.filter { ui.search.isEmpty || $0.title.localizedCaseInsensitiveContains(ui.search) }.sorted { a, b in
+            switch store.prefs.noteSort {
+            case .newest: a.date > b.date
+            case .oldest: a.date < b.date
+            case .title: a.title.localizedStandardCompare(b.title) == .orderedAscending
+            }
+        }
     }
 }
 

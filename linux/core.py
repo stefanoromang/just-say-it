@@ -3,7 +3,7 @@ import html
 import re
 from pathlib import Path
 
-VERSION = '2.12.0'
+VERSION = '3.0.0'
 REPO = 'stefanoromang/just-say-it'
 DEFAULT_LANGUAGES = ('en', 'es')
 

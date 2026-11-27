@@ -31,7 +31,9 @@ def install(source, home, version):
         binary.chmod(0o755)
         desktop = home / '.local/share/applications/just-say-it.desktop'
         desktop.parent.mkdir(parents=True, exist_ok=True)
-        desktop.write_text('[Desktop Entry]\nName=Just Say It\nComment=Private voice typing and meeting notes\nExec="' + str(binary).replace('\\', '\\\\').replace('"', '\\"').replace('%', '%%') + '"\nIcon=audio-input-microphone\nType=Application\nCategories=AudioVideo;Office;\nTerminal=false\n')
+        icon = target / '_internal/brand-icon.png'
+        icon_line = str(icon) if icon.exists() else 'audio-input-microphone'
+        desktop.write_text('[Desktop Entry]\nName=Just Say It\nComment=Private voice typing and meeting notes\nExec="' + str(binary).replace('\\', '\\\\').replace('"', '\\"').replace('%', '%%') + '"\nIcon=' + icon_line + '\nType=Application\nCategories=AudioVideo;Office;\nTerminal=false\n')
         return binary
     finally:
         shutil.rmtree(stage, ignore_errors=True)

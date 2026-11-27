@@ -27,7 +27,7 @@ struct ResultView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: "waveform.circle.fill").foregroundStyle(store.prefs.palette.color).font(.title3)
+                BrandMark(size: 28)
                 Text("Just Say It").font(.headline)
                 Text(m.mode).font(.caption.bold()).padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Capsule().fill(store.prefs.palette.color.opacity(0.2)))
@@ -35,6 +35,7 @@ struct ResultView: View {
                 if m.busy { ProgressView().controlSize(.small) }
                 Button(action: onClose) { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                     .buttonStyle(.borderless).keyboardShortcut(.cancelAction)
+                    .accessibilityLabel("Close result card")
             }
             if !m.contextLine.isEmpty {
                 Label(m.contextLine, systemImage: "scope").font(.caption).foregroundStyle(.secondary).lineLimit(2)

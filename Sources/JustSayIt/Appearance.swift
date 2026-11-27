@@ -1,5 +1,17 @@
 // Just Say It – Stefano Roman Gunness · MIT License
 import SwiftUI
+import AppKit
+
+struct BrandMark: View {
+    var size: CGFloat = 48
+    var body: some View {
+        if let url = Bundle.main.resourceURL?.appendingPathComponent("BrandIcon.png"), let image = NSImage(contentsOf: url) {
+            Image(nsImage: image).resizable().interpolation(.high).scaledToFit().frame(width: size, height: size).accessibilityLabel("Just Say It notebook and microphone logo")
+        } else {
+            Image(systemName: "waveform").font(.system(size: size * 0.5)).frame(width: size, height: size).accessibilityLabel("Just Say It")
+        }
+    }
+}
 
 enum AppPalette: String, Codable, CaseIterable, Identifiable {
     case violet, ocean, forest, rose, amber

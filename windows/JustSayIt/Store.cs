@@ -110,6 +110,8 @@ public class HistoryItem
 
 public class Prefs
 {
+    public int ReadingSize { get; set; } = 17;
+    public int NoteSort { get; set; } = 0;
     public string Palette { get; set; } = "violet";
     public string Appearance { get; set; } = "system";
     public HotkeyChoice Hotkey { get; set; } = HotkeyChoice.RightAlt;
@@ -240,6 +242,8 @@ public class Store
     /// A hand-edited or old prefs.json can contain "null" for lists: replace them so nothing crashes.
     public static void Repair(Prefs p)
     {
+        if (!new[] { 14, 17, 20 }.Contains(p.ReadingSize)) p.ReadingSize = 17;
+        p.NoteSort = Math.Clamp(p.NoteSort, 0, 2);
         p.Palette = AppearanceOptions.Palette(p.Palette);
         p.Appearance = AppearanceOptions.Mode(p.Appearance);
         p.CalendarFeeds ??= new();

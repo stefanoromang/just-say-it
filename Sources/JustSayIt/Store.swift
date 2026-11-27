@@ -131,6 +131,8 @@ struct HistoryItem: Codable, Identifiable, Hashable {
 }
 
 struct Prefs: Codable {
+    var readingSize = 17
+    var noteSort: NoteSort = .newest
     var palette: AppPalette = .violet
     var appearance: AppAppearance = .system
     var hotkey: HotkeyChoice = .rightCommand
@@ -214,6 +216,9 @@ struct Prefs: Codable {
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self)
         let def = Prefs()
+        let size = (try? c.decode(Int.self, forKey: .readingSize)) ?? 17
+        readingSize = [14, 17, 20].contains(size) ? size : 17
+        noteSort = (try? c.decode(NoteSort.self, forKey: .noteSort)) ?? .newest
         palette = (try? c.decode(AppPalette.self, forKey: .palette)) ?? .violet
         appearance = (try? c.decode(AppAppearance.self, forKey: .appearance)) ?? .system
         hotkey = (try? c.decode(HotkeyChoice.self, forKey: .hotkey)) ?? def.hotkey

@@ -2,6 +2,22 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 3.0 – 2026-11-27
+
+### A new face, from your supplied artwork
+- Notebook, pen and glowing microphone logo used as PNG/ICO/ICNS across brand surfaces and packaging. Original JPEG retained; opaque checkerboard cropped away, outer corners masked correctly. Mac workspace/sidebar/result card and Windows/Linux app icons aligned. Tiny activity/status icons stay legible and keep their existing color meanings.
+- README refreshed with a three-step creator story, actual Mac production-view screenshots using synthetic bilingual text, honest platform limits and the precise 20-feature checklist.
+
+### Twenty useful additions
+- New local Writing Desk on Mac/Windows/Linux: UTF-8 import, text export, plain-text Copy, literal Find, match count, match-case option, Replace all and one-step tool undo.
+- Explicit tools: clean spacing, straighten quotes, join lines, bullet list, numbered list, task checklist, consecutive repeated-line cleanup and leading-timestamp removal. They never automatically edit a recording or saved note.
+- Reading-size selector on Mac/Windows, Mac quick workspace jump menu, saved-note sort/direct copy on Mac/Windows. [Full numbered scope](docs/FEATURES-3.0.md).
+- Word/character counts remain local. Scratchpad stays while switching Mac sections, but must be exported before quitting. No new cloud processing or dependency at runtime on Mac/Windows. Linux remains preview.
+
+### Verification
+- Pure text-tool fixtures cover literal replacement symbols, accented names, preservation of amounts and speaker names, and list conversion. Actual Mac production-view screenshot harness also exercises tool undo with synthetic data.
+- Current platform CI results are reported separately; build/rule success is not a guarantee of every desktop/meeting/install policy. No perfection or “20 new AI engines” claim.
+
 ## 2.12 – 2026-11-24
 
 ### Clearer readiness and a calmer live-note workspace

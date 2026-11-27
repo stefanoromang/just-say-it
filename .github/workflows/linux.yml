@@ -61,7 +61,7 @@ jobs:
           mkdir -p linux/dist/download
           cp linux/dist/*setup.run linux/dist/download/
           cp linux/INSTALL.txt linux/dist/download/README.txt
-          tar -C linux/dist/download -czf linux/dist/JustSayIt-2.12.0-linux-x64-download.tar.gz .
+          tar -C linux/dist/download -czf linux/dist/JustSayIt-3.0.0-linux-x64-download.tar.gz .
       - uses: actions/upload-artifact@v5
         with:
           name: JustSayIt-Linux-user-setup

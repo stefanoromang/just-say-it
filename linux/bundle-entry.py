@@ -42,6 +42,11 @@ elif '--gtk-smoke' in sys.argv:
     from gi.repository import Gtk, WebKit2, GLib
     import app
     window = Gtk.Window(title='Just Say It package smoke test')
+    from writing_desk import WritingDesk
+    desk = WritingDesk(window)
+    desk.change('First\nSecond')
+    desk.undo()
+    assert desk.text() == ''
     from appearance import PALETTES, css
     provider = Gtk.CssProvider()
     for palette in PALETTES:

@@ -1,10 +1,10 @@
-# Debian / Linux preview — 2.12
+# Debian / Linux preview — 3.0
 
 This is a new Linux app, not the Windows executable repackaged. The first release is **preview**: source and package checks only; desktop/audio behaviour has not been tested on Linux hardware. Mac is the hands-on reference platform.
 
 ## Install
 
-Recommended **no-admin** download: `JustSayIt-2.12.0-linux-x64-download.tar.gz`. Extract, open `JustSayIt-2.12.0-linux-x64-setup.run`, choose Run. Some desktops need **Allow executing** first; otherwise run `sh JustSayIt-2.12.0-linux-x64-setup.run`. Debian 12+ / compatible Ubuntu, x86_64 required, with a working PulseAudio/PipeWire sound service. Installation writes only your home directory, adds a menu entry and retains previous versions for rollback. No sudo, root or package-manager access.
+Recommended **no-admin** download: `JustSayIt-3.0.0-linux-x64-download.tar.gz`. Extract, open `JustSayIt-3.0.0-linux-x64-setup.run`, choose Run. Some desktops need **Allow executing** first; otherwise run `sh JustSayIt-3.0.0-linux-x64-setup.run`. Debian 12+ / compatible Ubuntu, x86_64 required, with a working PulseAudio/PipeWire sound service. Installation writes only your home directory, adds a menu entry and retains previous versions for rollback. No sudo, root or package-manager access.
 
 Settings now includes five palettes and System/Light/Dark modes, transcript-free diagnostic copy and support-folder access. The Note Taker provides saved-title search and a live word/character count. Desktop policy restrictions and missing audio services are not bypassed.
 

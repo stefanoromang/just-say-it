@@ -43,7 +43,7 @@ jobs:
           $pe = [BitConverter]::ToInt32($bytes, 60)
           $subsystem = [BitConverter]::ToUInt16($bytes, $pe + 24 + 68)
           if ($subsystem -ne 2) { throw 'Installer must use the Windows GUI subsystem, never console' }
-          Compress-Archive -Path windows/dist/JustSayIt/* -DestinationPath windows/dist/JustSayIt-2.12.0-win-x64-portable.zip -Force
+          Compress-Archive -Path windows/dist/JustSayIt/* -DestinationPath windows/dist/JustSayIt-3.0.0-win-x64-portable.zip -Force
 
       - uses: actions/upload-artifact@v5
         with:

@@ -29,6 +29,7 @@ public sealed class MainWindow : Form
         BackColor = Color.White;
 
         tabs.TabPages.Add(HomeTab());
+        tabs.TabPages.Add(new WritingDesk());
         tabs.TabPages.Add(MeetingsTab());
         tabs.TabPages.Add(NotesTab());
         tabs.TabPages.Add(StyleTab());
@@ -85,6 +86,8 @@ public sealed class MainWindow : Form
         var f = Flow();
         f.Controls.Add(L("YOUR VOICE WORKSPACE", Small, AppTheme.Accent));
         f.Controls.Add(L("Speak freely. Write clearly.", H1));
+        var logo = new PictureBox { Width = 104, Height = 104, SizeMode = PictureBoxSizeMode.Zoom, Image = Program.AppIcon.ToBitmap(), Margin = new Padding(0, 8, 0, 12) };
+        logo.Disposed += (_, _) => logo.Image?.Dispose(); f.Controls.Add(logo);
         f.Controls.Add(L("Local speech, thoughtful writing and meeting notes in one workspace.", null, Color.DimGray));
         var languagePanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         var selectedLanguages = L("", H2);
@@ -287,15 +290,27 @@ public sealed class MainWindow : Form
         var list = new ListBox { Width = 800, Height = 300 };
         var search = new TextBox { Width = 800, PlaceholderText = "Search saved note titles" };
         f.Controls.Add(search);
+        var sort = new ComboBox { Width = 200, DropDownStyle = ComboBoxStyle.DropDownList };
+        sort.Items.AddRange(new object[] { "Newest first", "Oldest first", "Title A–Z" }); sort.SelectedIndex = Math.Clamp(store.Prefs.NoteSort, 0, 2); f.Controls.Add(sort);
         void Reload()
         {
             list.Items.Clear();
-            foreach (var file in NoteTaker.SavedNotes().Where(p => Path.GetFileName(p).Contains(search.Text, StringComparison.OrdinalIgnoreCase)))
+            var files = NoteTaker.SavedNotes().Where(p => Path.GetFileName(p).Contains(search.Text, StringComparison.OrdinalIgnoreCase));
+            files = sort.SelectedIndex == 1 ? files.OrderBy(File.GetLastWriteTime) : sort.SelectedIndex == 2 ? files.OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase) : files;
+            foreach (var file in files)
                 list.Items.Add(Path.GetFileName(file));
         }
+        sort.SelectedIndexChanged += (_, _) => { store.Prefs.NoteSort = sort.SelectedIndex; store.Save(); Reload(); };
         search.TextChanged += (_, _) => Reload();
         page.Enter += (_, _) => Reload();
         list.DoubleClick += (_, _) => { if (list.SelectedItem is string n) Open(Path.Combine(NoteTaker.NotesDir, n)); };
+        var copyNote = new Button { Text = "Copy selected note", AutoSize = true };
+        copyNote.Click += (_, _) => {
+            if (list.SelectedItem is not string name) return;
+            try { var path = Path.Combine(NoteTaker.NotesDir, name); if (new FileInfo(path).Length > 5_000_000) throw new IOException("Note is too large to copy."); Inserter.SetClipboard(File.ReadAllText(path)); }
+            catch (Exception error) { MessageBox.Show(error.Message, "Copy note"); }
+        };
+        f.Controls.Add(copyNote);
         var ciq = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         var ciqOn = new CheckBox { Text = "After each recording, send my prompt + the transcript to CollectivIQ", Checked = store.Prefs.CiqEnabled, AutoSize = true };
         ciqOn.CheckedChanged += (_, _) => { store.Prefs.CiqEnabled = ciqOn.Checked; store.Save(); };
