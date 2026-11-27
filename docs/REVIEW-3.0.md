@@ -22,6 +22,20 @@ GitHub Actions accepted a new request and all five jobs passed on the prior 2.12
 
 The initial 3.0 commit `36efb1e` subsequently passed all five Tests jobs and both Linux package jobs, including non-root setup and GTK startup. The follow-up logo-inspired skin needs its own CI pass; results from the earlier code are not substituted for it. Speech/recording/routing code is unchanged by the skin.
 
+## Mac installed, not just built
+
+The logo-inspired build from `fb84f4a` was installed to `~/Applications/Just Say It.app` after checking the existing app was Ready, no recording was active and the Note Taker was not preparing/writing a transcript. The normal build/install quit path was used, never a force kill. The installed bundle reports 3.0, passes strict/deep signature verification and has a running process from that exact bundle path. Right Command, English `en_US` + Spanish `es_US`, and the user's current Ocean/Dark preferences were preserved. No new live microphone recording was made to test this visual change.
+
+Mac ZIP and system package have been built; the ZIP version/resources and CRC were checked. Windows build `46084614293` passed on `fb84f4a`; downloaded Setup and stable alias have identical SHA-256 and GUI subsystem headers; portable ZIP CRC/instructions checked. Publication remains gated on the final Tests and Linux runs.
+
+## Final CI evidence on `fb84f4a`
+
+- [Tests 46084614199](https://github.com/stefanoromang/just-say-it/actions/runs/46084614199): all five jobs passed. Mac cross-build/rules, Windows rules/build, real Windows self-test and separate standard-user install/run/uninstall/portable checks.
+- Windows self-test: **20/20** passed, including synthesized speech, paste/clipboard restoration, hotkey, notes, local AI, overlay/result card and ten theme combinations. Mixed-language speech did **not** have a Spanish system voice on that runner; its entry used phrase-splitting/language unit tests, not a real Spanish recording.
+- [Windows build 46084614293](https://github.com/stefanoromang/just-say-it/actions/runs/46084614293): passed; versioned Setup, identical stable alias and portable ZIP downloaded.
+- [Linux build 46084614241](https://github.com/stefanoromang/just-say-it/actions/runs/46084614241): both jobs passed; user setup installed as UID 1000, bundled dependencies checked, GTK/WebKit startup and all ten theme CSS combinations parsed. Actual Writing Desk construction/change/undo asserted. Not a microphone/meeting/audio test.
+- Nine finished release assets assembled and SHA-256 manifest generated. Mac ZIP and Windows portable CRC checked; Linux download archive contains exactly the standalone setup bytes. Final documentation/workflow-only commit does not change application binaries. Release attachment steps now retain already-verified assets rather than replacing them during the publication-triggered build and invalidating checksums.
+
 ## Remaining limitations
 
 Linux remains preview. No claim of perfect transcription, every long/overlapping meeting, all customer device policies, live Teams/Meet selectors or future automatic-update behaviour. Mac public package is locally signed, not Developer ID signed/notarized; Windows/enterprise security policy can still require approval. Native file dialogs, every DPI/accessibility setup and every palette need broader manual testing.

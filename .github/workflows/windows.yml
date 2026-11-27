@@ -60,4 +60,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "${{ github.event.release.tag_name }}"
-          gh release upload $tag (Get-Item windows/dist/JustSayIt-Setup-*.exe).FullName (Get-Item windows/dist/JustSayIt-Windows-Setup.exe).FullName (Get-Item windows/dist/JustSayIt-*-portable.zip).FullName --clobber
+          # A complete prebuilt release already has verified assets and checksums. Never replace them.
+          $existing = @(gh release view $tag --json assets --jq '.assets[].name')
+          foreach ($file in (Get-Item windows/dist/JustSayIt-Setup-*.exe, windows/dist/JustSayIt-Windows-Setup.exe, windows/dist/JustSayIt-*-portable.zip)) {
+            if ($existing -notcontains $file.Name) { gh release upload $tag $file.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          }

@@ -33,7 +33,12 @@ jobs:
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload '${{ github.event.release.tag_name }}' linux/dist/*.deb --clobber
+        run: |
+          for file in linux/dist/*.deb; do
+            if ! gh release view '${{ github.event.release.tag_name }}' --json assets --jq '.assets[].name' | grep -Fxq "$(basename "$file")"; then
+              gh release upload '${{ github.event.release.tag_name }}' "$file"
+            fi
+          done
   user-installer:
     runs-on: ubuntu-latest
     container: debian:12
@@ -72,4 +77,9 @@ jobs:
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload '${{ github.event.release.tag_name }}' linux/dist/*setup.run linux/dist/*download.tar.gz --clobber
+        run: |
+          for file in linux/dist/*setup.run linux/dist/*download.tar.gz; do
+            if ! gh release view '${{ github.event.release.tag_name }}' --json assets --jq '.assets[].name' | grep -Fxq "$(basename "$file")"; then
+              gh release upload '${{ github.event.release.tag_name }}' "$file"
+            fi
+          done

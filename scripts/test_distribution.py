@@ -36,5 +36,12 @@ class DistributionTests(unittest.TestCase):
         for name, expected in [('windows/installer/JustSayIt.iss', 'AppVersion "' + version + '"'), ('linux/core.py', "VERSION = '" + version + "'"), ('linux/build-user-installer.sh', 'VERSION=' + version)]:
             self.assertIn(expected, (ROOT / name).read_text(), name)
 
+    def test_publishing_keeps_verified_release_bytes(self):
+        for name in ('windows', 'linux'):
+            flow = (ROOT / '.github/workflows' / (name + '.yml')).read_text()
+            self.assertNotIn('--clobber', flow)
+            self.assertIn('gh release view', flow)
+            self.assertIn('.assets[].name', flow)
+
 
 if __name__ == '__main__': unittest.main()
