@@ -2,6 +2,10 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 3.0.2 – 2026-11-27
+
+- New founder story, "The story behind Just Say It": why Stefano Roman Gunness built it, in three steps. Shown on the Mac Home screen, the Windows Home tab and Linux Settings, and in the README. One shared file (`assets/story.txt`) feeds every copy; tests fail if the app and README text drift apart.
+
 ## 3.0.1 – 2026-11-27
 
 - Windows: the optional Ollama address must be on this PC (`localhost` / loopback). Remote addresses are refused in Settings, never contacted, and reset if previously saved—so dictation, meeting text and screen context stay local.

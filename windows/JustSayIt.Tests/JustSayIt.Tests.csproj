@@ -13,6 +13,8 @@
     <Compile Include="../JustSayIt/TextBrain.cs" Link="TextBrain.cs" />
     <Compile Include="../JustSayIt/ScribeRules.cs" Link="ScribeRules.cs" />
     <Compile Include="../JustSayIt/WritingTools.cs" Link="WritingTools.cs" />
+    <Compile Include="../JustSayIt/Story.cs" Link="Story.cs" />
+    <EmbeddedResource Include="../../assets/story.txt" LogicalName="JustSayIt.story.txt" />
     <Compile Include="../JustSayIt/AppearanceOptions.cs" Link="AppearanceOptions.cs" />
     <Compile Include="../JustSayIt/Store.cs" Link="Store.cs" />
     <Compile Include="../JustSayIt/MeetingLinks.cs" Link="MeetingLinks.cs" />

@@ -3,7 +3,7 @@ import html
 import re
 from pathlib import Path
 
-VERSION = '3.0.1'
+VERSION = '3.0.2'
 REPO = 'stefanoromang/just-say-it'
 DEFAULT_LANGUAGES = ('en', 'es')
 
@@ -129,3 +129,12 @@ def route(result, raw, ai):
     if result == 'route:none':
         return None, ai
     raise ValueError('Route not ready')
+
+
+def parse_story(text):
+    """Founder story: title, subtitle, "n|headline|body|tagline" steps, call to action. None if malformed."""
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    if len(lines) < 4: return None
+    steps = [l.split('|') for l in lines[2:-1]]
+    if any(len(f) != 4 for f in steps): return None
+    return {'title': lines[0], 'subtitle': lines[1], 'cta': lines[-1], 'steps': [dict(zip(('number', 'headline', 'body', 'tagline'), f)) for f in steps]}

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Just Say It — Meeting Captions",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Add visible Teams web and Google Meet captions, with speaker names, to your Just Say It notes. Enable capture for each meeting.",
   "permissions": ["nativeMessaging", "activeTab"],
   "action": { "default_popup": "popup.html" },

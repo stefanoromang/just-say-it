@@ -97,6 +97,19 @@ public sealed class MainWindow : Form
         languagePanel.Controls.Add(selectedLanguages);
         languagePanel.Controls.Add(L("English + Spanish are selected for new installations. Speak either without switching; short mixed phrases can still be misrecognised.", Small, Color.DimGray));
         f.Controls.Add(Group("Languages in sync", languagePanel));
+        if (Story.Bundled() is { } story)
+        {
+            var storyPanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
+            storyPanel.Controls.Add(L(story.Subtitle, Small, Color.DimGray, 760));
+            foreach (var s in story.Steps)
+            {
+                storyPanel.Controls.Add(L($"{s.Number}.  {s.Headline}", H2, null, 760));
+                storyPanel.Controls.Add(L(s.Body, null, Color.DimGray, 760));
+                storyPanel.Controls.Add(L(s.Tagline, H2, AppTheme.Accent, 760));
+            }
+            storyPanel.Controls.Add(L(story.CallToAction, H2, null, 760));
+            f.Controls.Add(Group(story.Title, storyPanel));
+        }
 
         var setup = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         modelLabel = L("", null, null, 760);

@@ -73,6 +73,18 @@ var passed = 0
     check("1.10 > 1.9", Updater.isNewer("v1.10", than: "1.9"))
     check("1.5 == 1.5.0", !Updater.isNewer("1.5.0", than: "1.5"))
     check("1.4 < 1.5", !Updater.isNewer("1.4", than: "1.5"))
+    // The story shown in the app must parse into exactly three steps and match the README word for word.
+    let storyURL = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../assets/story.txt")
+    let storyText = (try? String(contentsOf: storyURL, encoding: .utf8)) ?? ""
+    let story = Story.parse(storyText)
+    check("Founder story parses into three steps", story?.steps.count == 3 && story?.steps.map(\.number) == ["1", "2", "3"])
+    check("Broken story is rejected, not half-shown", Story.parse("Title\nSub\n1|only two fields\nGo") == nil)
+    let readme = (try? String(contentsOf: storyURL.deletingLastPathComponent().appendingPathComponent("../README.md"), encoding: .utf8)) ?? ""
+    if let story {
+        check("README story title", readme.contains("## " + story.title))
+        for s in story.steps { check("README story step \(s.number)", readme.contains("### \(s.number). \(s.headline)") && readme.contains(s.body) && readme.contains("**\(s.tagline)**")) }
+        check("README story call to action", readme.contains(story.callToAction))
+    }
     check("Update preflight allows source install", UpdatePreflight.blocker(hasBuildTools: true, installFolderWritable: true) == nil)
     check("Update preflight explains missing build tools", UpdatePreflight.blocker(hasBuildTools: false, installFolderWritable: true)?.contains("Command Line Tools") == true)
     check("Update preflight explains protected folder", UpdatePreflight.blocker(hasBuildTools: true, installFolderWritable: false)?.contains("Mac package") == true)

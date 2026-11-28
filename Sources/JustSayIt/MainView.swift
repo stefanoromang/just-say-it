@@ -163,6 +163,8 @@ struct HomePane: View {
                 }.padding(8)
             }
 
+            if let story = Story.bundled { StoryCard(story: story) }
+
             DisclosureGroup("Keyboard shortcuts & tips") {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("Double-tap the dictation key for hands-free. Tap again to finish.", systemImage: "hand.raised")

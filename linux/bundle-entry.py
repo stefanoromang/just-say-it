@@ -47,6 +47,8 @@ elif '--gtk-smoke' in sys.argv:
     desk.change('First\nSecond')
     desk.undo()
     assert desk.text() == ''
+    from core import parse_story
+    assert parse_story((Path(app.__file__).with_name('story.txt')).read_text(encoding='utf-8'))['steps'], 'Founder story missing from bundle'
     from appearance import PALETTES, css
     provider = Gtk.CssProvider()
     for palette in PALETTES:

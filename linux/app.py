@@ -23,7 +23,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
 from gi.repository import Gtk, GLib, WebKit2, Gdk
-from core import VERSION, REPO, DEFAULT_LANGUAGES, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, scribe_body
+from core import VERSION, REPO, DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, scribe_body
 from appearance import PALETTES, MODES, css
 from writing_desk import WritingDesk
 
@@ -121,6 +121,15 @@ class App(Gtk.Application):
         notes.pack_start(note_search, False, False, 0)
         tabs.append_page(notes, Gtk.Label(label='Note Taker'))
         settings = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=20)
+        story = parse_story((ROOT / 'story.txt').read_text(encoding='utf-8')) if (ROOT / 'story.txt').exists() else None
+        if story:
+            title = Gtk.Label(label=story['title'], xalign=0); title.get_style_context().add_class('subtitle'); settings.pack_start(title, False, False, 0)
+            self.label(settings, story['subtitle'])
+            for step in story['steps']:
+                head = Gtk.Label(xalign=0, wrap=True); head.set_markup('<b>' + GLib.markup_escape_text(step['number'] + '. ' + step['headline']) + '</b>'); settings.pack_start(head, False, False, 0)
+                self.label(settings, step['body'])
+                tag = Gtk.Label(xalign=0, wrap=True); tag.set_markup('<b>' + GLib.markup_escape_text(step['tagline']) + '</b>'); settings.pack_start(tag, False, False, 0)
+            self.label(settings, story['cta'])
         self.label(settings, 'YOUR WORKSPACE · APPEARANCE & LANGUAGES')
         for title, key, values in [('Color palette', 'palette', list(PALETTES)), ('Window appearance', 'appearance', list(MODES))]:
             self.label(settings, title)

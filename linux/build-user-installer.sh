@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-VERSION=3.0.1
+VERSION=3.0.2
 mkdir -p linux/dist
 python3 -m PyInstaller --noconfirm --clean --onedir --name justsayit \
   --distpath linux/dist/bundle --workpath linux/build/freeze --specpath linux/build \
@@ -13,7 +13,7 @@ python3 -m PyInstaller --noconfirm --clean --onedir --name justsayit \
   --collect-all faster_whisper --collect-all ctranslate2 --collect-all tokenizers \
   --add-data "$ROOT/linux/app.py:." --add-data "$ROOT/linux/transcribe.py:." \
   --add-data "$ROOT/linux/just-say-it.desktop:." \
-  --add-data "$ROOT/assets/brand/app-icon.png:brand-icon.png" \
+  --add-data "$ROOT/assets/brand/app-icon.png:brand-icon.png" --add-data "$ROOT/assets/story.txt:." \
   --add-data "$ROOT/integrations/captions:captions" --add-data "$ROOT/integrations/ciq:ciq" \
   --add-binary '/usr/bin/ffmpeg:bin' --add-binary '/usr/bin/parec:bin' \
   linux/bundle-entry.py

@@ -20,7 +20,7 @@
     <Authors>Stefano Roman Gunness</Authors>
     <Copyright>© 2026 Stefano Roman Gunness. MIT License.</Copyright>
     <Description>Free, private voice typing for Windows.</Description>
-    <Version>3.0.1</Version>
+    <Version>3.0.2</Version>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>false</PublishSingleFile>
@@ -42,6 +42,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="AppIcon.ico" />
+    <EmbeddedResource Include="../../assets/story.txt" LogicalName="JustSayIt.story.txt" />
   </ItemGroup>
 
 </Project>

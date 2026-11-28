@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile
 import unittest
-from core import DEFAULT_LANGUAGES, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body
+from core import DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body
 from user_install import install
 from appearance import PALETTES, MODES, DARK_ACCENTS, colors, css
 
@@ -31,6 +31,15 @@ class CoreTests(unittest.TestCase):
             for accent in (DARK_ACCENTS if dark else PALETTES).values():
                 a, b = luminance(accent), luminance(theme['surface'])
                 self.assertGreaterEqual((max(a, b) + 0.05) / (min(a, b) + 0.05), 4.5)
+
+    def test_story_parses_and_matches_readme(self):
+        root = Path(__file__).resolve().parent.parent
+        story = parse_story((root / 'assets/story.txt').read_text(encoding='utf-8'))
+        self.assertEqual([s['number'] for s in story['steps']], ['1', '2', '3'])
+        readme = (root / 'README.md').read_text(encoding='utf-8')
+        for s in story['steps']:
+            self.assertIn(s['body'], readme); self.assertIn('**' + s['tagline'] + '**', readme)
+        self.assertIsNone(parse_story('Title\nSub\n1|only two\nGo'))
 
     def test_vtt_names(self):
         rows = parse_transcript('WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n<v María Rossi>Hello &amp; welcome.</v>\n\n00:00:04.000 --> 00:00:05.000\n<v Stefano>Thank you.</v>')

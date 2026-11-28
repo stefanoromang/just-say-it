@@ -48,11 +48,14 @@ MainActor.assumeIsolated {
             Form { AppearanceSettings(store: Store.shared) }.formStyle(.grouped).scrollContentBackground(.hidden)
             Text("Production appearance controls · sample showcase · choices remain unchanged").font(.caption).foregroundStyle(BrandStyle.muted)
         }.padding(24).modifier(AppTheme()), name: "appearance", size: NSSize(width: 900, height: 650), appearance: Store.shared.prefs.appearance == .light ? .aqua : .darkAqua)
+        let story = Story.parse(try String(contentsOfFile: "assets/story.txt", encoding: .utf8))!
+        // A fixed frame: the card's flexible width otherwise lets the window grow to an enormous height.
+        try capture(StoryCard(story: story).padding(24).frame(width: 860, height: 500).modifier(AppTheme()), name: "story", size: NSSize(width: 860, height: 500), appearance: .darkAqua)
         let result = ResultModel()
         result.text = "The launch review is on Thursday. I’ll send the updated budget on Friday so we can agree on the next steps.\n\nLa revisión del lanzamiento es el jueves. Enviaré el presupuesto actualizado el viernes."
         result.mode = "Enhanced writing"; result.note = "Sample result · no email or microphone data used"
         try capture(ResultView(m: result, onInsert: {}, onCopy: {}, onRewrite: { _ in }, onRetry: {}, onClose: {}), name: "result-card", size: NSSize(width: 512, height: 480), appearance: .darkAqua)
-        print("Captured four production-view screenshots with synthetic text only, including light and dark desk surfaces.")
+        print("Captured five production-view screenshots with synthetic text only, including light and dark desk surfaces.")
         exit(0)
     } catch { print("Screenshot failed: \(error)"); exit(1) }
 }
