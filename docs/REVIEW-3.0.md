@@ -43,3 +43,9 @@ Mac ZIP and system package have been built; the ZIP version/resources and CRC we
 ## Remaining limitations
 
 Linux remains preview. No claim of perfect transcription, every long/overlapping meeting, all customer device policies, live Teams/Meet selectors or future automatic-update behaviour. Mac public package is locally signed, not Developer ID signed/notarized; Windows/enterprise security policy can still require approval. Native file dialogs, every DPI/accessibility setup and every palette need broader manual testing.
+
+## 3.0.1 follow-up
+
+[v3.0.1 is public and latest](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.1) (tag `a20a110`). It fixes the three review findings: Windows Ollama is restricted to this PC, Mac auto-update checks build tools and folder write access first, and the screenshot helper is isolated from real preferences. Local: 205 Mac and 140 Windows checks; GitHub Tests, Windows and Linux builds all passed on `a20a110`. Ten assets (nine files + SHA-256 manifest) were uploaded before publication; all public digests match `final/3.0.1/`. The stable Windows download redirects to v3.0.1. Installed on the Mac at 3.0.1 after confirming Ready with no recording; Right Command and English + Spanish preserved.
+
+The release-triggered Linux job failed only at its attach step (`gh` could not read git ownership inside the Debian container); its assets already existed, so nothing was missing or replaced. Fixed in `a9c2090` by passing `GH_REPO`; that fix is exercised at the next release.
