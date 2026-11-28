@@ -1,6 +1,6 @@
 # Twenty new ways to get from “I said it” to “it’s done”
 
-These are concrete additions in the 3.0 source, not claims of twenty new AI engines.
+These are concrete additions in [public release 3.0](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0), not claims of twenty new AI engines. The [main README](../README.md#writing-desk--the-20-additions-in-30) explains each tool and the platform differences.
 
 | # | Addition | Where / check |
 |---|---|---|
@@ -29,6 +29,6 @@ These are concrete additions in the 3.0 source, not claims of twenty new AI engi
 
 ## Evidence, not confetti
 
-The pure text transformations have matching Mac, Windows and Python regression fixtures (including accented names and amounts). Platform UI/clipboard/file-dialog tests are separate; passing a parser test is not proof of every desktop interaction. Mac is the local runtime platform. GitHub Actions account restrictions, if still present, block public release certification. Screenshots show actual production views rendered with labelled synthetic text, not customer notes or a live meeting.
+The pure text transformations have matching Mac, Windows and Python regression fixtures (including accented names and amounts). Public 3.0 passed Mac build/rules, Windows rules/build/self-test and standard-user install checks, plus Linux package/non-root install/GTK startup checks; [evidence and limits](REVIEW-3.0.md). Platform UI/clipboard/file-dialog tests are separate; passing a parser test is not proof of every desktop interaction. Mac is the local hands-on platform. Screenshots show actual production views rendered with labelled synthetic text, not customer notes or a live meeting.
 
 No new feature secretly edits saved notes, uploads text, bypasses security policy or starts a microphone. The Mac scratchpad stays while switching sections; export before quitting. Linux remains preview with the documented gaps.
