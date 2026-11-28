@@ -134,6 +134,10 @@ public class Prefs
     }
 
     public void RestoreEnglishSpanish() { Language = "en"; Languages = new() { "es" }; }
+    /// Ollama must run on this computer: dictation, meeting text and screen context must not leave it.
+    public static bool IsLocalOllama(string? url) =>
+        Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var u) && u.Scheme is "http" or "https"
+        && string.IsNullOrEmpty(u.UserInfo) && (u.IsLoopback || u.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase));
     public ModelSize Model { get; set; } = ModelSize.Small;
     public bool AiCleanup { get; set; } = true;
     public LocalModel LocalModel { get; set; } = LocalModel.Fast;
@@ -262,6 +266,7 @@ public class Store
         p.CiqDdrName ??= "";
         p.Languages ??= new();
         p.Language ??= "auto";
+        if (!Prefs.IsLocalOllama(p.OllamaUrl)) p.OllamaUrl = "http://localhost:11434";
     }
 
     static T? Load<T>(string path)

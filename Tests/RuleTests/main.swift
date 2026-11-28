@@ -73,6 +73,9 @@ var passed = 0
     check("1.10 > 1.9", Updater.isNewer("v1.10", than: "1.9"))
     check("1.5 == 1.5.0", !Updater.isNewer("1.5.0", than: "1.5"))
     check("1.4 < 1.5", !Updater.isNewer("1.4", than: "1.5"))
+    check("Update preflight allows source install", UpdatePreflight.blocker(hasBuildTools: true, installFolderWritable: true) == nil)
+    check("Update preflight explains missing build tools", UpdatePreflight.blocker(hasBuildTools: false, installFolderWritable: true)?.contains("Command Line Tools") == true)
+    check("Update preflight explains protected folder", UpdatePreflight.blocker(hasBuildTools: true, installFolderWritable: false)?.contains("Mac package") == true)
 
     // CollectivIQ message
     check("ciq message", CollectivIQ.message(prompt: " Recap this. ", title: "Weekly sync", transcript: "Me: hi"),

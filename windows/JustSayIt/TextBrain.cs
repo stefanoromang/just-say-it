@@ -140,6 +140,7 @@ public static class TextBrain
     public static async Task<bool> AiAvailable()
     {
         if (LocalAI.Ready) return true;
+        if (!Prefs.IsLocalOllama(Store.Shared.Prefs.OllamaUrl)) return false;
         if ((DateTime.Now - lastCheck).TotalSeconds < 20) return lastAvailable;
         lastCheck = DateTime.Now;
         try
@@ -171,6 +172,7 @@ public static class TextBrain
     {
         if (!await AiAvailable()) return null;
         var p = Store.Shared.Prefs;
+        if (!Prefs.IsLocalOllama(p.OllamaUrl)) return null;
         try
         {
             var body = new

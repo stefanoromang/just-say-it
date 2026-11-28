@@ -171,6 +171,14 @@ final class Updater: ObservableObject {
             return
         }
         guard let version = latest, version.range(of: #"^\d+\.\d+(\.\d+)?$"#, options: .regularExpression) != nil else { return }
+        let folder = Bundle.main.bundleURL.deletingLastPathComponent()
+        if let reason = UpdatePreflight.blocker(hasBuildTools: UpdatePreflight.hasBuildTools(),
+                                                installFolderWritable: FileManager.default.isWritableFile(atPath: folder.path)) {
+            lastInstallAttempt = Date()
+            status = reason
+            Self.log("update not started: \(reason)")
+            return
+        }
         installing = true
         lastInstallAttempt = Date()
         status = "Downloading and building the update… (about a minute)"
@@ -191,7 +199,7 @@ final class Updater: ObservableObject {
             env["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin"
             env["JUSTSAYIT_UPDATER"] = "1"
             // Update the running copy rather than create a competing app in another folder.
-            env["JUSTSAYIT_INSTALL_DIR"] = Bundle.main.bundleURL.deletingLastPathComponent().path
+            env["JUSTSAYIT_INSTALL_DIR"] = folder.path
             p.environment = env
             do { try p.run() } catch {
                 await MainActor.run { Updater.shared.installing = false; Updater.shared.status = "Update could not start: \(error.localizedDescription)" }

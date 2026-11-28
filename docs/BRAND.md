@@ -31,4 +31,4 @@ These semantic roles are implemented in `Appearance.swift`, Windows `AppTheme.cs
 
 ## Screenshots
 
-`docs/screenshots/` contains captures of production SwiftUI views rendered on Mac with synthetic, labelled text. They are real views, not evidence of a live call, translation or Windows/Linux rendering. They contain no customer transcript, account information or desktop background. Rebuild using `zsh scripts/capture-showcase.sh` on Mac. The showcase does not boot recording/hotkeys or send anything to CollectivIQ.
+`docs/screenshots/` contains captures of production SwiftUI views rendered on Mac with synthetic, labelled text. They are real views, not evidence of a live call, translation or Windows/Linux rendering. They contain no customer transcript, account information or desktop background. Rebuild using `zsh scripts/capture-showcase.sh` on Mac. The showcase does not boot recording/hotkeys or send anything to CollectivIQ. It runs with a temporary home folder and default sample preferences, and fails if the real `prefs.json` or `history.json` changes.

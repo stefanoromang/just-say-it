@@ -180,6 +180,8 @@ Or download this repository and double-click `install-mac.sh` (or run `zsh insta
 
 The installer builds the app on your Mac and puts it in `~/Applications`. If Apple's free Command Line Tools aren't installed yet, it opens the installer for them; run it again afterwards.
 
+**Which route updates itself?** Mac automatic updates rebuild the published release on your Mac, so they need Apple's Command Line Tools **and** a folder your account can write to. The source/user-local route in `~/Applications` meets both. A package installed in `/Applications` usually does not: there, or without the tools, the app does not attempt the update—it shows why and asks you to install the new package from Releases.
+
 ### First launch (Mac)
 
 1. Click the **waveform icon** in the menu bar → **Open Just Say It…**
@@ -380,7 +382,7 @@ Active modes pulse. The colors are bright neon so they stand out on light and da
 
 ## Updates
 
-With automatic updates enabled, Just Say It checks published releases at startup and daily while running—more than twice a week if it is running regularly—and is designed to wait for recording, transcription, dictation and delivery work to finish before installing. Mac/Windows also defer around open result cards. Mac builds the published tag; Windows validates the official download URL and SHA-256 digest. Missing checksums block automatic Windows installs. Mac/Windows provide separate check/install preferences in **Settings › Updates**; Linux preview has a combined automatic-update setting.
+With automatic updates enabled, Just Say It checks published releases at startup and daily while running—more than twice a week if it is running regularly—and is designed to wait for recording, transcription, dictation and delivery work to finish before installing. Mac/Windows also defer around open result cards. Mac builds the published tag and needs Command Line Tools plus a writable app folder—otherwise it explains and points to the package ([details](#install-on-mac)); Windows validates the official download URL and SHA-256 digest. Missing checksums block automatic Windows installs. Mac/Windows provide separate check/install preferences in **Settings › Updates**; Linux preview has a combined automatic-update setting.
 
 The app cannot check while closed or offline; it resumes when running again. Installation briefly restarts the app. **Export Writing Desk text before any restart**; its scratchpad is not an auto-saved document. Linux's recommended user-local setup/update needs no system password; the optional `.deb` is still a system install. A Mac `/Applications` installation may require administrator authentication. Caption capture still needs the connector's one-time setup. Future automatic-update behaviour has not been certified for every desktop/policy configuration.
 
@@ -395,7 +397,7 @@ This preview is **not full Mac/Windows parity**: start/end recordings manually a
 > **Recording conversations:** the Note Taker records you and, optionally, your computer's audio. Always tell people when you're recording them; laws differ by country and state.
 
 - **Mac:** on-device Apple SpeechAnalyzer; local Foundation Models for available smart-writing features; optional local Vision screen OCR.
-- **Windows:** local Whisper/whisper.cpp; optional local Windows OCR; local AI through LLamaSharp/llama.cpp or configured local Ollama.
+- **Windows:** local Whisper/whisper.cpp; optional local Windows OCR; local AI through LLamaSharp/llama.cpp or an Ollama server on the same PC. The Ollama address only accepts `localhost` / loopback addresses; a remote address is refused and a previously saved one is reset to `http://localhost:11434`, so prompts, transcripts and screen context are not sent to another computer.
 - **Linux preview:** local faster-whisper and optional local Ollama. The per-user bundle includes the speech runtime; the AI model/service is separate.
 - **No Just Say It cloud-transcription account or app analytics backend is required.** This does not mean “no network”: model downloads, release checks/downloads, configured calendar feeds, embedded web pages and enabled CollectivIQ delivery use network access.
 - **Optional delivery changes the boundary.** Enabling CollectivIQ sends transcript/prompt text to that service under its terms. It can include names, calendar metadata or imported captions present in the note. A signed-in embedded web session is separate from local speech processing.
@@ -532,7 +534,7 @@ GTK/WebKit source is in `linux/app.py`, local text tools in `linux/writing_tools
 
 ### Branding and screenshots
 
-The original supplied artwork and committed PNG/ICO/ICNS assets are in `assets/brand/`. `python3 scripts/build-brand-assets.py` is a **developer-only** Mac conversion tool requiring Pillow; normal users do not need it. `zsh scripts/capture-showcase.sh` renders production SwiftUI views with synthetic text on Mac. See [brand documentation](docs/BRAND.md). Never publish real private notes or a whole-desktop screenshot as demo content.
+The original supplied artwork and committed PNG/ICO/ICNS assets are in `assets/brand/`. `python3 scripts/build-brand-assets.py` is a **developer-only** Mac conversion tool requiring Pillow; normal users do not need it. `zsh scripts/capture-showcase.sh` renders production SwiftUI views with synthetic text on Mac, using a throwaway home folder; it fails if your real Just Say It preferences or history change. See [brand documentation](docs/BRAND.md). Never publish real private notes or a whole-desktop screenshot as demo content.
 
 ## Tests
 

@@ -649,8 +649,16 @@ public sealed class MainWindow : Form
         Row("Built-in local AI", localModel);
 
         var url = new TextBox { Width = 300, Text = p.OllamaUrl };
-        url.Leave += (_, _) => { p.OllamaUrl = url.Text.Trim(); store.Save(); TextBrain.ResetAiCheck(); };
-        Row("Optional: Ollama address", url);
+        url.Leave += (_, _) =>
+        {
+            if (!Prefs.IsLocalOllama(url.Text))
+            {
+                MessageBox.Show("Use an Ollama address on this computer, such as http://localhost:11434. Remote addresses are blocked so your text stays on this PC.", "Ollama address");
+                url.Text = p.OllamaUrl; return;
+            }
+            p.OllamaUrl = url.Text.Trim(); store.Save(); TextBrain.ResetAiCheck();
+        };
+        Row("Optional: Ollama address (this PC only)", url);
         var llm = new TextBox { Width = 300, Text = p.OllamaModel };
         llm.Leave += (_, _) => { p.OllamaModel = llm.Text.Trim(); store.Save(); TextBrain.ResetAiCheck(); _ = TextBrain.Prewarm(); };
         Row("Optional: Ollama model", llm);
