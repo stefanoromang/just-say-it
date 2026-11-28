@@ -2,7 +2,7 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
-## 3.0.1 source fixes – 2026-11-27
+## 3.0.1 – 2026-11-27
 
 - Windows: the optional Ollama address must be on this PC (`localhost` / loopback). Remote addresses are refused in Settings, never contacted, and reset if previously saved—so dictation, meeting text and screen context stay local.
 - Mac: before an automatic update, the app checks for Command Line Tools and a writable app folder. If either is missing (for example a package in `/Applications`), it explains and points to the Releases package instead of failing repeatedly.

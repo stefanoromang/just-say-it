@@ -3,9 +3,9 @@ JUST SAY IT — LINUX PER-USER SETUP
 Debian 12+ / compatible Ubuntu, x86_64 desktop, PulseAudio or PipeWire compatibility.
 
 1. Extract the download archive into your Downloads folder.
-2. Open JustSayIt-3.0.0-linux-x64-setup.run and choose Run if prompted.
+2. Open JustSayIt-3.0.1-linux-x64-setup.run and choose Run if prompted.
    Some desktops require Properties > Permissions > Allow executing as a program.
-   If your file manager opens it as text, use: sh JustSayIt-3.0.0-linux-x64-setup.run
+   If your file manager opens it as text, use: sh JustSayIt-3.0.1-linux-x64-setup.run
 3. Launch Just Say It from your applications menu. No sudo, root or admin password.
 
 The app, Python, speech engine, GTK/WebKit libraries and audio tools are bundled.
