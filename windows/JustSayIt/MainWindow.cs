@@ -324,8 +324,35 @@ public sealed class MainWindow : Form
         };
         f.Controls.Add(copyNote);
         var ciq = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
-        var ciqOn = new CheckBox { Text = "After each recording, send my prompt + the transcript to CollectivIQ", Checked = store.Prefs.CiqEnabled, AutoSize = true };
-        ciqOn.CheckedChanged += (_, _) => { store.Prefs.CiqEnabled = ciqOn.Checked; store.Save(); };
+        var ciqOn = new CheckBox { Text = "Send every note to CollectivIQ automatically", Checked = store.Prefs.CiqEnabled, AutoSize = true };
+        var deliveryStatus = L("", null, null, 760);
+        var sendWaiting = new Button { AutoSize = true };
+        var sendOlder = new Button { AutoSize = true };
+        void RenderDelivery()
+        {
+            var d = CiqDelivery.Shared; int owed = d.OwedCount, older = d.UntriedCount;
+            var problem = d.CurrentProblem;
+            deliveryStatus.Text = problem is { } f && (owed > 0 || !store.Prefs.CiqEnabled)
+                ? $"⚠ {(f == CiqFailure.Off ? owed + older : owed)} note{((f == CiqFailure.Off ? owed + older : owed) == 1 ? "" : "s")} not sent · {CiqFailureText.Why(f)}\nHow to fix: {CiqFailureText.Fix(f)}"
+                : store.Prefs.CiqEnabled ? "✓ On: every saved note is sent. If one can't be sent, you'll see why, and it's retried by itself."
+                : "Off: notes are only saved on this PC. They're kept as waiting and go out when you turn this on.";
+            deliveryStatus.ForeColor = problem != null && (owed > 0 || !store.Prefs.CiqEnabled) ? Color.DarkOrange : AppTheme.Foreground;
+            sendWaiting.Text = $"Send {owed} waiting note{(owed == 1 ? "" : "s")} now"; sendWaiting.Visible = owed > 0;
+            sendOlder.Text = $"Send {older} older note{(older == 1 ? "" : "s")}…"; sendOlder.Visible = older > 0;
+            sendWaiting.Enabled = sendOlder.Enabled = store.Prefs.CiqEnabled && !CIQWindow.Sending;
+        }
+        sendWaiting.Click += (_, _) => CiqDelivery.Shared.SendOwedNow();
+        sendOlder.Click += (_, _) =>
+        {
+            int older = CiqDelivery.Shared.UntriedCount;
+            if (MessageBox.Show($"Send {older} older notes to CollectivIQ?\n\nThey were saved before Just Say It tracked delivery, so some may already be in CollectivIQ and arrive a second time.",
+                "Send older notes", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) CiqDelivery.Shared.SendUntried();
+        };
+        void OnDelivery() => Ui.Run(() => { if (!IsDisposed) RenderDelivery(); });
+        CiqDelivery.Shared.Changed += OnDelivery; FormClosed += (_, _) => CiqDelivery.Shared.Changed -= OnDelivery;
+        page.Enter += (_, _) => RenderDelivery();
+        ciqOn.CheckedChanged += (_, _) => { store.Prefs.CiqEnabled = ciqOn.Checked; store.Save(); RenderDelivery(); if (ciqOn.Checked) CiqDelivery.Shared.RetryDue(); };
+        RenderDelivery();
         var prompt = new TextBox { Multiline = true, Width = 760, Height = 240, ScrollBars = ScrollBars.Vertical, Text = store.Prefs.CiqPrompt.Replace("\n", "\r\n") };
         prompt.Leave += (_, _) => { store.Prefs.CiqPrompt = prompt.Text.Replace("\r\n", "\n"); store.Save(); };
         var resetPrompt = new Button { Text = "Reset to the standard meeting prompt", AutoSize = true };
@@ -338,9 +365,13 @@ public sealed class MainWindow : Form
         sendLast.Click += (_, _) =>
         {
             var last = NoteTaker.SavedNotes().FirstOrDefault();
-            if (last != null) CollectivIQ.Send(Path.GetFileNameWithoutExtension(last), File.ReadAllText(last), force: true);
+            if (last != null) CollectivIQ.Send(Path.GetFileNameWithoutExtension(last), File.ReadAllText(last), Path.GetFileName(last), force: true);
         };
         ciq.Controls.Add(ciqOn);
+        ciq.Controls.Add(deliveryStatus);
+        var deliveryRow = new FlowLayoutPanel { AutoSize = true };
+        deliveryRow.Controls.AddRange(new Control[] { sendWaiting, sendOlder });
+        ciq.Controls.Add(deliveryRow);
         ciq.Controls.Add(L("Where your notes go (automatic, no questions):\n" +
             "1. You have a DDR called Notetaker → the raw transcript goes there.\n" +
             "2. No Notetaker DDR, but another DDR (your assistant) → the AI version goes to it.\n" +

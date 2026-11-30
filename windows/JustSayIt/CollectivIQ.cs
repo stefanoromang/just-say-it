@@ -31,19 +31,21 @@ public static class CollectivIQ
         "RAW TRANSCRIPT (exactly as heard)" + (string.IsNullOrWhiteSpace(title) ? "" : $" – {title}") + "\n\n" + raw;
 
     /// Called when a recording is saved: sends it right away, no questions, following the rule above.
-    public static void Deliver(string? title, string raw, string? smart, bool automatic = true)
+    public static void Deliver(string? title, string raw, string? smart, string? note, bool automatic = true)
     {
         var p = Store.Shared.Prefs;
-        if (!p.CiqEnabled || string.IsNullOrWhiteSpace(raw)) return;
-        Ui.Run(() => CIQWindow.Shared.SendRouted(RawMessage(title, raw), Message(p.CiqPrompt, title, smart ?? raw)));
+        if (string.IsNullOrWhiteSpace(raw)) return;
+        // Kept as owed while sending is off, so it goes out once it is turned on.
+        if (!p.CiqEnabled) { if (note != null) Ui.Run(() => CiqDelivery.Shared.MarkFailed(new[] { note }, CiqFailure.Off)); return; }
+        Ui.Run(() => CIQWindow.Shared.SendRouted(RawMessage(title, raw), Message(p.CiqPrompt, title, smart ?? raw), note));
     }
 
     /// "Send my last note now": same rule.
-    public static void Send(string? title, string transcript, bool force = false)
+    public static void Send(string? title, string transcript, string? note = null, bool force = false)
     {
         var p = Store.Shared.Prefs;
         if ((!p.CiqEnabled && !force) || string.IsNullOrWhiteSpace(transcript)) return;
-        Ui.Run(() => CIQWindow.Shared.SendRouted(RawMessage(title, transcript), Message(p.CiqPrompt, title, transcript)));
+        Ui.Run(() => CIQWindow.Shared.SendRouted(RawMessage(title, transcript), Message(p.CiqPrompt, title, transcript), note));
     }
 
     /// Looks at this person's DDRs and says where the notes go.
@@ -197,17 +199,31 @@ public sealed class CIQWindow : Form
         public CiqRoute.Destination Destination = dest;
         /// For routed sends: both versions; the route check picks one.
         public string Raw = "", Ai = "";
+        /// Saved note file this message came from, so its delivery can be recorded.
+        public string? Note;
     }
 
     /// Where the last recording went (shown in settings).
     public static string LastRoute { get; private set; } = "";
 
     /// Queues one recording; where it goes and which version are decided from this person's DDRs.
-    public void SendRouted(string raw, string ai)
+    public void SendRouted(string raw, string ai, string? note = null)
     {
+        // The same note is never queued twice in one batch.
+        if (note != null && queue.Any(i => i.Note == note)) return;
         SendMessages(new List<string> { ai }, CiqRoute.Destination.Routed);
         var last = queue.LastOrDefault(i => i.Destination.Auto && i.Text == ai);
-        if (last != null) { last.Raw = raw; last.Ai = ai; }
+        if (last != null) { last.Raw = raw; last.Ai = ai; last.Note = note; }
+    }
+
+    /// Stops this batch and records why each queued note did not arrive (it is retried later).
+    void Fail(CiqFailure cause)
+    {
+        timer.Stop(); settleUntil = null; pageReadyFor = null;
+        var notes = queue.Select(i => i.Note).OfType<string>().ToList();
+        queue.Clear();
+        if (notes.Count > 0) CiqDelivery.Shared.MarkFailed(notes, cause);
+        else CollectivIQ.Notify("JustSayIt – CollectivIQ", CiqFailureText.Why(cause) + " " + CiqFailureText.Fix(cause));
     }
     readonly Queue<Item> queue = new();
     /// The page shown has been loaded fresh for the message at the front of the queue.
@@ -219,6 +235,7 @@ public sealed class CIQWindow : Form
     DateTime? settleUntil;
     int sent;
     bool shownForLogin, background, resetHooked;
+    int pageLoadFailures;
 
     CIQWindow()
     {
@@ -284,14 +301,22 @@ public sealed class CIQWindow : Form
             if (!resetHooked)
             {
                 resetHooked = true;
-                web.CoreWebView2.NavigationCompleted += async (_, _) =>
+                web.CoreWebView2.NavigationCompleted += async (_, e) =>
                 {
+                    if (!e.IsSuccess)
+                    {
+                        // A page that cannot load at all usually means no internet; give up early.
+                        loading = false; pageReadyFor = null;
+                        if (++pageLoadFailures >= 6 && timer.Enabled) Fail(CiqFailure.Offline);
+                        return;
+                    }
+                    pageLoadFailures = 0;
                     try { await web.CoreWebView2.ExecuteScriptAsync(CollectivIQ.Reset); } catch { }
                     loading = false;
                 };
             }
         }
-        catch { CollectivIQ.Notify("JustSayIt – CollectivIQ", "CollectivIQ couldn't start (WebView2 Runtime missing?). Your notes are saved on this PC."); queue.Clear(); return; }
+        catch { Fail(CiqFailure.CouldNotStart); return; }
         timer.Start();
     }
 
@@ -310,8 +335,8 @@ public sealed class CIQWindow : Form
         if (queue.Count == 0) { settleUntil = DateTime.Now.AddSeconds(10); return; }
         if ((DateTime.Now - startedAt).TotalMinutes > 15)
         {
-            timer.Stop(); queue.Clear();
-            CollectivIQ.Notify("JustSayIt – CollectivIQ", "CollectivIQ didn't respond. Your notes are saved on this PC.");
+            // Stuck behind sign-in, failed page loads, or simply no answer: name the real cause.
+            Fail(shownForLogin ? CiqFailure.SignedOut : pageLoadFailures >= 3 ? CiqFailure.Offline : CiqFailure.NoResponse);
             return;
         }
         var item = queue.Peek();
@@ -336,6 +361,7 @@ public sealed class CIQWindow : Form
         }
         if (result == "sent")
         {
+            if (item.Note != null) CiqDelivery.Shared.MarkSent(item.Note);
             queue.Dequeue(); sent++;
             if (shownForLogin && !Store.Shared.Prefs.CiqShowPreview) { background = true; Hide(); }
             shownForLogin = false;

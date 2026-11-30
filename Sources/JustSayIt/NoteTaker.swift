@@ -198,6 +198,7 @@ final class NoteTaker: ObservableObject {
         CollectivIQ.deliver(title: note.meeting?.title,
                             raw: note.plainText,
                             smart: note.smart,
+                            note: note.fileURL?.lastPathComponent,
                             automatic: true)
     }
 

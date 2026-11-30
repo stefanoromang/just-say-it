@@ -902,6 +902,53 @@ struct CaptionSettings: View {
 
 // MARK: CollectivIQ
 
+/// Delivery health: what's waiting, why, how to fix it, and the catch-up for older notes.
+struct DeliveryStatus: View {
+    @ObservedObject var store: Store
+    @ObservedObject var delivery = CIQDelivery.shared
+    @ObservedObject var sender = CIQSender.shared
+    @ObservedObject var notes = NoteTaker.shared
+
+    var body: some View {
+        let owed = delivery.owedCount, older = delivery.untriedCount
+        VStack(alignment: .leading, spacing: 8) {
+            if let problem = delivery.currentProblem, owed > 0 || !store.prefs.ciqEnabled {
+                VStack(alignment: .leading, spacing: 4) {
+                    let count = problem == .off ? owed + older : owed
+                    Label("\(count) note\(count == 1 ? "" : "s") not sent · \(problem.why)", systemImage: "exclamationmark.triangle.fill")
+                        .font(.callout.weight(.semibold)).foregroundStyle(.orange)
+                    Text("How to fix: " + problem.fix).font(.caption)
+                    if problem == .signedOut { Button("Sign in to CollectivIQ") { CollectivIQ.showWindow(signIn: true) } }
+                }
+                .padding(10).background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+            } else if store.prefs.ciqEnabled {
+                Label(sender.isBusy ? "Sending to CollectivIQ…" : "All saved notes since this update reached CollectivIQ.", systemImage: sender.isBusy ? "arrow.up.circle" : "checkmark.seal.fill")
+                    .font(.caption).foregroundStyle(.green)
+            }
+            HStack {
+                if owed > 0 {
+                    Button("Send \(owed) waiting note\(owed == 1 ? "" : "s") now") { delivery.sendOwedNow() }
+                        .disabled(!store.prefs.ciqEnabled || sender.isBusy)
+                }
+                if older > 0 {
+                    Button("Send \(older) older note\(older == 1 ? "" : "s")…") { delivery.confirmOlder = true }
+                        .disabled(!store.prefs.ciqEnabled || sender.isBusy)
+                }
+            }
+            if older > 0 {
+                Text("Older notes were saved before Just Say It tracked delivery, so some may already be in CollectivIQ. They're only sent when you choose.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+        .confirmationDialog("Send \(older) older notes to CollectivIQ?", isPresented: $delivery.confirmOlder) {
+            Button("Send \(older) notes") { delivery.sendUntried() }
+        } message: {
+            Text("Each note goes to CollectivIQ by the same rule as new notes. Notes already sent before may arrive a second time.")
+        }
+        .onAppear { notes.refreshSaved() }
+    }
+}
+
 struct CollectivIQPane: View {
     @ObservedObject var store: Store
     @ObservedObject var sender = CIQSender.shared
@@ -926,9 +973,11 @@ struct CollectivIQPane: View {
 
             GroupBox("2. Turn it on") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Toggle("After each Note Taker recording, send my prompt + the transcript to CollectivIQ", isOn: $store.prefs.ciqEnabled)
-                    Text(store.prefs.ciqEnabled ? "✓ On: when a recording stops, a new CollectivIQ chat is sent automatically." : "Off: recordings are only saved on this Mac.")
+                    Toggle("Send every note to CollectivIQ automatically", isOn: $store.prefs.ciqEnabled)
+                        .onChange(of: store.prefs.ciqEnabled) { if store.prefs.ciqEnabled { CIQDelivery.shared.retryDue() } }
+                    Text(store.prefs.ciqEnabled ? "✓ On: every saved note is sent. If one can't be sent, you'll see why, and it's retried by itself." : "Off: notes are only saved on this Mac. They're kept as waiting and go out when you turn this on.")
                         .font(.caption).foregroundStyle(store.prefs.ciqEnabled ? .green : .secondary)
+                    DeliveryStatus(store: store)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(6)
             }
@@ -979,7 +1028,7 @@ struct CollectivIQPane: View {
                 Button("Open CollectivIQ") { CollectivIQ.showWindow() }
                 if let u = n.lastNoteURL ?? n.saved.first?.url, let text = try? String(contentsOf: u, encoding: .utf8) {
                     Button("Send my last note now") {
-                        CollectivIQ.send(title: u.deletingPathExtension().lastPathComponent, transcript: text, force: true)
+                        CollectivIQ.send(title: u.deletingPathExtension().lastPathComponent, transcript: text, note: u.lastPathComponent, force: true)
                     }
                 }
             }

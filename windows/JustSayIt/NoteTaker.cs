@@ -216,7 +216,7 @@ public sealed class NoteTaker
             LastNotePath = note.FilePath;
             if (!IsRecording && !IsStarting) SmartTranscript = note.Smart;
             SetIdle("Saved to Documents › Just Say It Notes");
-            CollectivIQ.Deliver(note.Meeting?.Title, note.PlainText, note.Smart, sendImmediately && Store.Shared.Prefs.CiqAutoSend);
+            CollectivIQ.Deliver(note.Meeting?.Title, note.PlainText, note.Smart, note.FilePath == null ? null : Path.GetFileName(note.FilePath), sendImmediately && Store.Shared.Prefs.CiqAutoSend);
         }
         finally
         {

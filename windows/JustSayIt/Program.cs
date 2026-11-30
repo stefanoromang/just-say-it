@@ -112,6 +112,7 @@ sealed class TrayApp : ApplicationContext
         _ = c.Overlay.Handle;
         _ = c.Card.Handle;
         c.Boot();
+        CiqDelivery.Shared.Boot();
         Program.SetStartWithWindows(Store.Shared.Prefs.StartWithWindows);
 
         tray.Icon = Program.AppIcon;

@@ -1,10 +1,10 @@
-# Debian / Linux preview — 3.0.2
+# Debian / Linux preview — 3.0.3
 
-This is a native GTK/WebKit Linux app, not the Windows executable repackaged. Release 3.0.2 is **preview**: CI verified package builds, per-user installation as a non-root user, bundled dependencies, GTK/WebKit startup, text-tool construction/undo and ten theme CSS variants. This does not establish real microphone, desktop-audio or live-meeting compatibility on Linux hardware. Mac is the hands-on reference platform. See the [full platform comparison](../README.md#platform-comparison) and [release evidence](../docs/REVIEW-3.0.md).
+This is a native GTK/WebKit Linux app, not the Windows executable repackaged. Release 3.0.3 is **preview**: CI verified package builds, per-user installation as a non-root user, bundled dependencies, GTK/WebKit startup, text-tool construction/undo and ten theme CSS variants. This does not establish real microphone, desktop-audio or live-meeting compatibility on Linux hardware. Mac is the hands-on reference platform. See the [full platform comparison](../README.md#platform-comparison) and [release evidence](../docs/REVIEW-3.0.md).
 
 ## Install
 
-Recommended **no-admin** download: `JustSayIt-3.0.2-linux-x64-download.tar.gz`. Extract, open `JustSayIt-3.0.2-linux-x64-setup.run`, choose Run. Some desktops need **Allow executing** first; otherwise run `sh JustSayIt-3.0.2-linux-x64-setup.run`. Debian 12+ / compatible Ubuntu, x86_64 required, with a working PulseAudio/PipeWire sound service. Installation writes only your home directory, adds a menu entry and retains previous versions for rollback. No sudo, root or package-manager access.
+Recommended **no-admin** download: `JustSayIt-3.0.3-linux-x64-download.tar.gz`. Extract, open `JustSayIt-3.0.3-linux-x64-setup.run`, choose Run. Some desktops need **Allow executing** first; otherwise run `sh JustSayIt-3.0.3-linux-x64-setup.run`. Debian 12+ / compatible Ubuntu, x86_64 required, with a working PulseAudio/PipeWire sound service. Installation writes only your home directory, adds a menu entry and retains previous versions for rollback. No sudo, root or package-manager access.
 
 Settings now includes five palettes and System/Light/Dark modes, transcript-free diagnostic copy and support-folder access. The Note Taker provides saved-title search and a live word/character count. Desktop policy restrictions and missing audio services are not bypassed.
 

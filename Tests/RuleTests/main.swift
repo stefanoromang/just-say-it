@@ -85,6 +85,26 @@ var passed = 0
         for s in story.steps { check("README story step \(s.number)", readme.contains("### \(s.number). \(s.headline)") && readme.contains(s.body) && readme.contains("**\(s.tagline)**")) }
         check("README story call to action", readme.contains(story.callToAction))
     }
+    // CollectivIQ delivery record: nothing owed is lost, nothing sent is resent, every failure explains itself.
+    var led = CIQLedger()
+    let t0 = Date(timeIntervalSince1970: 1_000_000)
+    let notesList = ["a.txt", "b.txt", "c.txt", "d.txt"]
+    led.markSent("a.txt", at: t0)
+    led.markFailed("b.txt", .offline, at: t0)
+    led.markFailed("c.txt", .signedOut, at: t0)
+    check("Delivery: owed = failed, not sent", led.owed(among: notesList) == ["b.txt", "c.txt"])
+    check("Delivery: untried counted separately", led.untried(among: notesList) == ["d.txt"])
+    led.markFailed("a.txt", .noResponse, at: t0)
+    check("Delivery: a sent note never becomes owed again", led.isSent("a.txt") && !led.owed(among: notesList).contains("a.txt"))
+    check("Delivery: offline retries before sign-in", led.due(among: notesList, now: t0.addingTimeInterval(301)) == ["b.txt"])
+    check("Delivery: sign-in retried after its longer wait", led.due(among: notesList, now: t0.addingTimeInterval(901)) == ["b.txt", "c.txt"])
+    check("Delivery: latest failure is what to fix", { var l = led; l.markFailed("b.txt", .noResponse, at: t0.addingTimeInterval(50)); return l.latestFailure(among: notesList) == .noResponse }())
+    led.markSent("b.txt", at: t0); led.markSent("c.txt", at: t0)
+    check("Delivery: nothing owed once all sent", led.owed(among: notesList).isEmpty && led.latestFailure(among: notesList) == nil)
+    check("Delivery: record survives save and load", CIQLedger.decode(try? JSONEncoder().encode(led)) == led)
+    check("Delivery: corrupt record loads empty", CIQLedger.decode(Data("not json".utf8)).entries.isEmpty && CIQLedger.decode(nil).entries.isEmpty)
+    check("Delivery: notes saved while off go out once turned on", { var l = CIQLedger(); l.markFailed("x.txt", .off, at: t0); return l.due(among: ["x.txt"], now: t0) == ["x.txt"] }())
+    for f in CIQFailure.allCases { check("Delivery: \(f.rawValue) explains why and how to fix", !f.why.isEmpty && f.fix.count > 20 && f.retryAfter >= 0) }
     check("Update preflight allows source install", UpdatePreflight.blocker(hasBuildTools: true, installFolderWritable: true) == nil)
     check("Update preflight explains missing build tools", UpdatePreflight.blocker(hasBuildTools: false, installFolderWritable: true)?.contains("Command Line Tools") == true)
     check("Update preflight explains protected folder", UpdatePreflight.blocker(hasBuildTools: true, installFolderWritable: false)?.contains("Mac package") == true)

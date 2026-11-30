@@ -38,19 +38,24 @@ enum CollectivIQ {
     }
 
     /// Called when a recording is saved: sends it right away, no questions, following the rule above.
-    static func deliver(title: String?, raw: String, smart: String?, automatic: Bool = true) {
+    static func deliver(title: String?, raw: String, smart: String?, note: String?, automatic: Bool = true) {
         let p = Store.shared.prefs
-        guard p.ciqEnabled, !raw.isEmpty else { return }
+        guard !raw.isEmpty else { return }
+        guard p.ciqEnabled else {
+            // Kept as owed, so it goes out once sending is turned on.
+            if let note { CIQDelivery.shared.markFailed([note], .off) }
+            return
+        }
         CIQSender.shared.sendRouted(raw: rawMessage(title: title, raw: raw),
-                                    ai: message(prompt: p.ciqPrompt, title: title, transcript: smart ?? raw))
+                                    ai: message(prompt: p.ciqPrompt, title: title, transcript: smart ?? raw), note: note)
     }
 
     /// "Send my last note now": same rule.
-    static func send(title: String?, transcript: String, force: Bool = false) {
+    static func send(title: String?, transcript: String, note: String? = nil, force: Bool = false) {
         let p = Store.shared.prefs
         guard (p.ciqEnabled || force), !transcript.isEmpty else { return }
         CIQSender.shared.sendRouted(raw: rawMessage(title: title, raw: transcript),
-                                    ai: message(prompt: p.ciqPrompt, title: title, transcript: transcript))
+                                    ai: message(prompt: p.ciqPrompt, title: title, transcript: transcript), note: note)
     }
 
     static func showWindow(signIn: Bool = false) {

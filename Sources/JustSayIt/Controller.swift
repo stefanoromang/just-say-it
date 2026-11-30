@@ -67,6 +67,7 @@ final class Controller: ObservableObject {
         AutoJoin.shared.boot()
         Updater.shared.boot()
         CallWatcher.shared.boot()
+        CIQDelivery.shared.boot()
         LoginItem.apply()
         Task { await prepareModel() }
         // Re-check permissions periodically so the hotkey starts working as soon as they're granted.

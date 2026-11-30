@@ -13,14 +13,23 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
         Task { @MainActor in
             _ = try? await webView.evaluateJavaScript(CollectivIQ.reset)
             CIQSender.shared.loading = false
+            CIQSender.shared.pageLoadFailures = 0
         }
     }
     nonisolated func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in CIQSender.shared.loading = false }
+        Task { @MainActor in CIQSender.shared.pageFailed() }
     }
     nonisolated func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in CIQSender.shared.loading = false }
+        Task { @MainActor in CIQSender.shared.pageFailed() }
     }
+    /// A page that cannot load at all usually means no internet; give up early instead of waiting 15 minutes.
+    private func pageFailed() {
+        loading = false
+        pageLoadFailures += 1
+        pageReadyFor = nil
+        if pageLoadFailures >= 6, timer != nil { fail(.offline) }
+    }
+    private var pageLoadFailures = 0
     static let shared = CIQSender()
 
     private var window: NSWindow?
@@ -32,6 +41,8 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
         /// For `.auto`: the raw and AI versions; the route check picks one.
         var raw = ""
         var ai = ""
+        /// Saved note file this message came from, so its delivery can be recorded.
+        var note: String?
     }
     private var queue: [Item] = []
     /// The page shown is ready for the message at the front of the queue.
@@ -76,11 +87,14 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
 
     /// Queues one recording; where it goes and which version is sent are decided from this person's
     /// DDRs once CollectivIQ is open (see CollectivIQ.Route).
-    func sendRouted(raw: String, ai: String) {
+    func sendRouted(raw: String, ai: String, note: String? = nil) {
+        // The same note is never queued twice in one batch.
+        if let note, queue.contains(where: { $0.note == note }) { return }
         send([ai], to: .auto)
         if let i = queue.lastIndex(where: { $0.destination == .auto && $0.text == ai }) {
             queue[i].raw = raw
             queue[i].ai = ai
+            queue[i].note = note
         }
     }
 
@@ -144,7 +158,8 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
             return
         }
         if Date().timeIntervalSince(startedAt) > 900 {
-            fail("CollectivIQ didn't respond. Your notes are saved on this Mac.")
+            // Stuck behind sign-in, failed page loads, or simply no answer: name the real cause.
+            fail(shownForLogin ? .signedOut : pageLoadFailures >= 3 ? .offline : .noResponse)
             return
         }
         // Each message starts on its own freshly loaded page, and only one script runs at a time.
@@ -177,6 +192,7 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
         }
         switch r {
         case "sent":
+            if let note = first.note { CIQDelivery.shared.markSent(note) }
             queue.removeFirst()
             sentCount += 1
             if shownForLogin && !Store.shared.prefs.ciqShowPreview { hideAgain() }
@@ -224,11 +240,16 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
                                  : "Your transcript was sent. CollectivIQ is processing your notes.")
     }
 
-    private func fail(_ text: String) {
+    private func fail(_ cause: CIQFailure) {
         timer?.invalidate(); timer = nil
+        let notes = queue.compactMap(\.note)
         queue.removeAll()
-        pageReadyFor = nil; inFlight = false
-        Controller.shared.overlay.show(.error(text))
-        CollectivIQ.notify("JustSayIt – CollectivIQ", text)
+        pageReadyFor = nil; inFlight = false; pageLoadFailures = 0
+        if notes.isEmpty {
+            Controller.shared.overlay.show(.error(cause.why))
+            CollectivIQ.notify("JustSayIt – CollectivIQ", cause.why + " " + cause.fix)
+        } else {
+            CIQDelivery.shared.markFailed(notes, cause)   // explains, and the notes are retried later
+        }
     }
 }

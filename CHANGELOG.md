@@ -2,6 +2,14 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 3.0.3 – 2026-11-30
+
+- **Send every note to CollectivIQ automatically** (Mac and Windows). Each saved note's delivery is remembered locally as sent or waiting.
+- When a note can't be sent, a notification and the CollectivIQ settings say **why** (turned off, signed out, offline, no response, window couldn't start) and **how to fix it**. A timeout now names its real cause instead of one generic message; repeated page-load failures are reported as offline in minutes rather than after 15.
+- Waiting notes are **resent by themselves** when the app is idle (never during a recording), on a wait suited to each cause. Notes saved while sending was off go out as soon as it's turned on. **Send waiting notes now** skips the wait.
+- Notes saved before this version can be sent with **Send N older notes…**, after a confirmation, since some may already be in CollectivIQ.
+- A note is never queued twice in one batch, and one confirmed sent is never resent automatically.
+
 ## 3.0.2 – 2026-11-27
 
 - New founder story, "The story behind Just Say It": why Stefano Roman Gunness built it, in three steps. Shown on the Mac Home screen, the Windows Home tab and Linux Settings, and in the README. One shared file (`assets/story.txt`) feeds every copy; tests fail if the app and README text drift apart.

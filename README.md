@@ -25,15 +25,15 @@ Use it for emails, messages, rough drafts, interview notes, bilingual conversati
 
 Speech recognition runs **on your computer** after model setup. Smart writing also runs locally using the platform's available AI engine. Optional CollectivIQ delivery sends text to a separate service using your account; platform captions follow the meeting provider's own processing and permissions. Read [Privacy and local data](#privacy-and-local-data) before enabling recording or automatic delivery.
 
-## Downloads — version 3.0.2
+## Downloads — version 3.0.3
 
 | Platform | Recommended download | Installation |
 |---|---|---|
-| **Mac** | [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.2/JustSayIt-3.0.2-mac-setup.pkg) · [App ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.2/JustSayIt-3.0.2-mac.zip) | Apple silicon, macOS 26+. Package installs to `/Applications` and can request administrator authentication. |
-| **Windows** | [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe) · [Portable ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.2/JustSayIt-3.0.2-win-x64-portable.zip) | Windows 10 2004+ / 11, x64. Per-user GUI setup; no terminal or administrator credentials requested. |
-| **Linux preview** | [Linux download bundle](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.2/JustSayIt-3.0.2-linux-x64-download.tar.gz) | Debian 12+ / compatible Ubuntu, x86_64. Extract and run the included per-user setup; no sudo. |
+| **Mac** | [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-mac-setup.pkg) · [App ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-mac.zip) | Apple silicon, macOS 26+. Package installs to `/Applications` and can request administrator authentication. |
+| **Windows** | [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe) · [Portable ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-win-x64-portable.zip) | Windows 10 2004+ / 11, x64. Per-user GUI setup; no terminal or administrator credentials requested. |
+| **Linux preview** | [Linux download bundle](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-linux-x64-download.tar.gz) | Debian 12+ / compatible Ubuntu, x86_64. Extract and run the included per-user setup; no sudo. |
 
-[All release files](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.2) · [SHA-256 checksums](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.2/JustSayIt-3.0.2-SHA256SUMS.txt) · [Release notes](docs/RELEASE-3.0.2.md) · [Changelog](CHANGELOG.md)
+[All release files](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.3) · [SHA-256 checksums](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-SHA256SUMS.txt) · [Release notes](docs/RELEASE-3.0.3.md) · [Changelog](CHANGELOG.md)
 
 **Windows:** double-click the `.exe`, then choose **Install**. Do not download **Source code** for normal installation. If you see “Press any key”, you opened an old `.cmd`/`.ps1` launcher, not the compiled installer. [Installation help](windows/INSTALL.txt).
 
@@ -64,7 +64,7 @@ Free, private, and local-first. Your voice is processed on your own computer, yo
 
 **Your voice. Your words. Your edge.**
 
-> **Start now: hold your dictation key and just say it.** [Download Just Say It →](#downloads--version-302)
+> **Start now: hold your dictation key and just say it.** [Download Just Say It →](#downloads--version-303)
 
 *The same story appears on the app's Home screen (Mac) and Home tab (Windows), and in Linux Settings. Speech and AI can still make mistakes, especially in noise or short language switches, so give important text a quick review.*
 
@@ -176,9 +176,9 @@ Larger speech/AI models need more memory, disk space and processing time. The Wi
 
 ## Install on Mac
 
-**Double-click setup:** download the [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.2/JustSayIt-3.0.2-mac-setup.pkg) for `/Applications`. End recordings and quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper.
+**Double-click setup:** download the [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-mac-setup.pkg) for `/Applications`. End recordings and quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper.
 
-**App ZIP:** extract [JustSayIt-3.0.2-mac.zip](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.2/JustSayIt-3.0.2-mac.zip) and place the app in your chosen Applications folder. Keep one active copy so shortcuts and permissions refer to the intended installation.
+**App ZIP:** extract [JustSayIt-3.0.3-mac.zip](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-mac.zip) and place the app in your chosen Applications folder. Keep one active copy so shortcuts and permissions refer to the intended installation.
 
 **Source / user-local installation:** the following route builds to `~/Applications` rather than using the system package. Read [install-mac.sh](install-mac.sh) before running a downloaded script. It requires Apple's Command Line Tools; installing those may involve a system prompt.
 
@@ -283,7 +283,7 @@ Find saved notes on the **Note Taker** page. Mac/Windows support title search, n
 After each recording, Just Say It can hand text to **CollectivIQ** through an embedded web view. This is **optional** and disabled by default on a fresh installation; existing explicit choices remain. CollectivIQ has its own account, service terms, availability and usage limits. Local dictation, local files and Writing Desk do not require that service.
 
 1. On the **CollectivIQ** page (Mac) or in the **Note Taker** tab (Windows), click **Sign in to CollectivIQ** and sign in with your own account. Choose **Remember me** if offered. Linux preview uses its CollectivIQ tab and delivery setting.
-2. Turn on **After each Note Taker recording, send my prompt + the transcript to CollectivIQ**.
+2. Turn on **Send every note to CollectivIQ automatically**.
 3. When a recording stops, it's sent right away – no questions – following this rule, based on the DDRs you have in CollectivIQ:
    - **You have a DDR called Notetaker** → the **raw, unpolished transcript** goes to it.
    - **No Notetaker DDR, but another DDR (your assistant)** → the **AI version** (your prompt + the locally cleaned transcript when available, otherwise raw text) goes to the first one.
@@ -291,6 +291,22 @@ After each recording, Just Say It can hand text to **CollectivIQ** through an em
 
    Just Say It checks your DDRs every time it sends, so it adapts by itself when you add or remove one. The Notetaker name can be changed in the CollectivIQ settings.
 4. A notification says your notes are **syncing and being processed inside CollectivIQ**, and another says when everything has been **sent**.
+
+### When a note can't be sent
+
+Just Say It remembers, for every saved note, whether CollectivIQ received it (in `ciq-delivery.json` beside your settings; note files are never changed). If a note doesn't arrive, you get a notification and the CollectivIQ settings show **why and how to fix it**:
+
+| Why | How to fix | Retries by itself |
+|---|---|---|
+| Sending is turned off | Turn on **Send every note to CollectivIQ automatically** | As soon as you turn it on |
+| You're signed out | Click **Sign in to CollectivIQ**, then **Send waiting notes now** | Every 15 minutes |
+| CollectivIQ couldn't be reached (offline) | Check your internet connection | Every 5 minutes |
+| CollectivIQ didn't respond in time | Usually nothing; open CollectivIQ if it repeats | Every 5 minutes |
+| The CollectivIQ window couldn't start | Quit and reopen the app (Windows: repair WebView2) | Every 10 minutes |
+
+Waiting notes go out by themselves whenever the app is idle: never during a recording or dictation, up to 10 per try, and a note already confirmed sent is never resent. **Send waiting notes now** skips the wait.
+
+**Older notes:** notes saved before this version have no delivery record, so the app can't know if they reached CollectivIQ. They're counted as **older notes** and sent only when you click **Send N older notes…** and confirm, because some may already be there and would arrive twice.
 
 **Models and preview:** the Mac/Windows CIQ Chat automation attempts to select Gemini and Nemotron in the service's model selector before sending. With **Show a live preview while sending** on (the default), you can watch the handoff; turn it off for background delivery. This is app-side web automation, not a guarantee about current service UI, account entitlements or model responses. Sign-in expiry, changed page controls and network errors can interrupt it. Keep the local note and verify important delivery in CollectivIQ; do not assume a queued send was received.
 
@@ -342,7 +358,7 @@ Then turn on **Join my calendar calls automatically**. Sign in to the meeting se
 
 **No administrator password requested by setup.** Installation is per-user. A managed work PC may still forbid unsigned/unapproved executable files; per-user installation does not override that policy.
 
-**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-3.0.2.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
+**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-3.0.3.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
 
 No PowerShell command is required. The old source launchers now only open the GUI download; they no longer execute an installation script or pause for Enter.
 
@@ -400,7 +416,7 @@ The app cannot check while closed or offline; it resumes when running again. Ins
 
 ## Debian / Linux preview
 
-**No-admin download:** `JustSayIt-3.0.2-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-3.0.2-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-3.0.2-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
+**No-admin download:** `JustSayIt-3.0.3-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-3.0.3-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-3.0.3-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
 
 This preview is **not full Mac/Windows parity**: start/end recordings manually and use Copy. No automatic call detection, calendar joining, screen context, global hold key, supported automatic insertion flow or learned dictionary yet. Writing Desk core tools and the logo-inspired light/dark theme are included. Release CI verified a non-root installation, bundled dependencies and GTK/WebKit startup, not real microphone hardware, desktop audio or live meetings. Mac remains the hands-on reference platform.
 
