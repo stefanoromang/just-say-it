@@ -20,7 +20,7 @@ public static class CiqFailureText
 
     public static string Fix(CiqFailure f) => f switch
     {
-        CiqFailure.Off => "Turn on \u201CSend every note to CollectivIQ automatically\u201D in the Note Taker tab.",
+        CiqFailure.Off => "Turn on \u201CSend every note to CollectivIQ automatically\u201D in the Note Taker tab's CollectivIQ settings.",
         CiqFailure.SignedOut => "Click \u201CSign in to CollectivIQ\u201D and sign in, then click \u201CSend waiting notes now\u201D. Otherwise Just Say It retries by itself within 15 minutes.",
         CiqFailure.Offline => "Check your internet connection. Just Say It retries by itself every few minutes.",
         CiqFailure.NoResponse => "Just Say It retries by itself. If it keeps happening, click \u201COpen CollectivIQ\u201D to check the site.",

@@ -975,7 +975,7 @@ struct CollectivIQPane: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Toggle("Send every note to CollectivIQ automatically", isOn: $store.prefs.ciqEnabled)
                         .onChange(of: store.prefs.ciqEnabled) { if store.prefs.ciqEnabled { CIQDelivery.shared.retryDue() } }
-                    Text(store.prefs.ciqEnabled ? "✓ On: every saved note is sent. If one can't be sent, you'll see why, and it's retried by itself." : "Off: notes are only saved on this Mac. They're kept as waiting and go out when you turn this on.")
+                    Text(store.prefs.ciqEnabled ? "✓ On: every saved note is sent. If one can't be sent, you'll see why, and it's retried by itself." : "Off: notes are only saved on this Mac. New notes saved while off are sent once you turn this on; older notes only when you choose.")
                         .font(.caption).foregroundStyle(store.prefs.ciqEnabled ? .green : .secondary)
                     DeliveryStatus(store: store)
                 }

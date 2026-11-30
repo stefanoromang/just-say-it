@@ -17,7 +17,7 @@ enum CIQFailure: String, Codable, CaseIterable {
 
     var fix: String {
         switch self {
-        case .off: "Turn on \u{201C}Send every note to CollectivIQ automatically\u{201D} on the CollectivIQ page."
+        case .off: "Turn on \u{201C}Send every note to CollectivIQ automatically\u{201D} in CollectivIQ settings."
         case .signedOut: "Click \u{201C}Sign in to CollectivIQ\u{201D} and sign in, then click \u{201C}Send waiting notes now\u{201D}. Otherwise Just Say It retries by itself within 15 minutes."
         case .offline: "Check your internet connection. Just Say It retries by itself every few minutes."
         case .noResponse: "Just Say It retries by itself. If it keeps happening, click \u{201C}Open CollectivIQ\u{201D} to check the site."

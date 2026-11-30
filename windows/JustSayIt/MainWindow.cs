@@ -335,7 +335,7 @@ public sealed class MainWindow : Form
             deliveryStatus.Text = problem is { } f && (owed > 0 || !store.Prefs.CiqEnabled)
                 ? $"⚠ {(f == CiqFailure.Off ? owed + older : owed)} note{((f == CiqFailure.Off ? owed + older : owed) == 1 ? "" : "s")} not sent · {CiqFailureText.Why(f)}\nHow to fix: {CiqFailureText.Fix(f)}"
                 : store.Prefs.CiqEnabled ? "✓ On: every saved note is sent. If one can't be sent, you'll see why, and it's retried by itself."
-                : "Off: notes are only saved on this PC. They're kept as waiting and go out when you turn this on.";
+                : "Off: notes are only saved on this PC. New notes saved while off are sent once you turn this on; older notes only when you choose.";
             deliveryStatus.ForeColor = problem != null && (owed > 0 || !store.Prefs.CiqEnabled) ? Color.DarkOrange : AppTheme.Foreground;
             sendWaiting.Text = $"Send {owed} waiting note{(owed == 1 ? "" : "s")} now"; sendWaiting.Visible = owed > 0;
             sendOlder.Text = $"Send {older} older note{(older == 1 ? "" : "s")}…"; sendOlder.Visible = older > 0;
