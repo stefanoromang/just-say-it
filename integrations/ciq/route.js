@@ -11,12 +11,8 @@
   if (key !== S.key) { S.key = key; S.since = Date.now(); }
   // Give the list time to load fully (DDRs can appear one by one).
   if (Date.now() - S.t < 3000 || Date.now() - S.since < 2000) return 'wait';
-  if (!names.length) return Date.now() - S.t > 9000 ? 'route:none' : 'wait';
-  var want = norm(notetaker);
-  if (want) {
-    var nt = names.filter(function(n){ return norm(n).indexOf(want) >= 0; })[0];
-    if (nt) return 'route:notetaker:' + nt;
-  }
-  var other = names.filter(function(n){ return !want || norm(n).indexOf(want) < 0; })[0];
-  return other ? 'route:assistant:' + other : 'route:none';
+  if (!names.length) return Date.now() - S.t > 9000 ? 'route:missing' : 'wait';
+  var want = norm(notetaker) || 'notetaker';
+  var nt = names.filter(function(n){ return norm(n).indexOf(want) >= 0; })[0];
+  return nt ? 'route:notetaker:' + nt : 'route:missing';
 })

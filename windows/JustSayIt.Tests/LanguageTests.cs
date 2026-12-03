@@ -119,16 +119,22 @@ public class LearningTests
 
 public class CiqRouteTests
 {
-    [Theory]
-    [InlineData("route:notetaker:Notetaker", "notetaker", "Notetaker", true)]
-    [InlineData("route:assistant:Ana – Assistant", "assistant", "Ana – Assistant", false)]
-    [InlineData("route:none", "chat", null, false)]
-    public void ParsesRoutes(string r, string kind, string? name, bool raw)
+    [Fact]
+    public void FindsNotetaker() => Assert.Equal("Notetaker DDR", CiqRoute.Route.Parse("route:notetaker:Notetaker DDR")!.Name);
+
+    [Fact]
+    public void NoNotetakerNeverFallsBack()
     {
-        var route = CiqRoute.Route.Parse(r)!;
-        Assert.Equal(kind, route.Kind);
-        Assert.Equal(name, route.Destination.Ddr);
-        Assert.Equal(raw, route.SendsRaw);
+        Assert.True(CiqRoute.Route.Parse("route:missing")!.Missing);
+        Assert.Null(CiqRoute.Route.Parse("route:assistant:Ana"));
+        Assert.Null(CiqRoute.Route.Parse("route:none"));
+    }
+
+    [Fact]
+    public void EmptySettingMeansNotetaker()
+    {
+        Assert.Equal("Notetaker", CiqRoute.NotetakerName("  "));
+        Assert.Equal("Ana", CiqRoute.NotetakerName(" Ana "));
     }
 
     [Fact]

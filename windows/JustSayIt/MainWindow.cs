@@ -334,20 +334,16 @@ public sealed class MainWindow : Form
             var problem = d.CurrentProblem;
             deliveryStatus.Text = problem is { } f && (owed > 0 || !store.Prefs.CiqEnabled)
                 ? $"⚠ {(f == CiqFailure.Off ? owed + older : owed)} note{((f == CiqFailure.Off ? owed + older : owed) == 1 ? "" : "s")} not sent · {CiqFailureText.Why(f)}\nHow to fix: {CiqFailureText.Fix(f)}"
-                : store.Prefs.CiqEnabled ? "✓ On: every saved note is sent. If one can't be sent, you'll see why, and it's retried by itself."
-                : "Off: notes are only saved on this PC. New notes saved while off are sent once you turn this on; older notes only when you choose.";
+                : store.Prefs.CiqEnabled ? "✓ On: every saved note, including older ones, goes to your Notetaker DDR. If one can't be sent, you'll see why, and it's retried by itself."
+                  + (older > 0 ? $"\n{older} older note{(older == 1 ? " is" : "s are")} going out 10 at a time while Just Say It is idle. Notes sent before this update may arrive a second time." : "")
+                : "Off: notes are only saved on this PC. Once you turn this on, every note, including older ones, goes to your Notetaker DDR.";
             deliveryStatus.ForeColor = problem != null && (owed > 0 || !store.Prefs.CiqEnabled) ? Color.DarkOrange : AppTheme.Foreground;
             sendWaiting.Text = $"Send {owed} waiting note{(owed == 1 ? "" : "s")} now"; sendWaiting.Visible = owed > 0;
-            sendOlder.Text = $"Send {older} older note{(older == 1 ? "" : "s")}…"; sendOlder.Visible = older > 0;
+            sendOlder.Text = $"Send {older} older note{(older == 1 ? "" : "s")} now"; sendOlder.Visible = older > 0;
             sendWaiting.Enabled = sendOlder.Enabled = store.Prefs.CiqEnabled && !CIQWindow.Sending;
         }
         sendWaiting.Click += (_, _) => CiqDelivery.Shared.SendOwedNow();
-        sendOlder.Click += (_, _) =>
-        {
-            int older = CiqDelivery.Shared.UntriedCount;
-            if (MessageBox.Show($"Send {older} older notes to CollectivIQ?\n\nThey were saved before Just Say It tracked delivery, so some may already be in CollectivIQ and arrive a second time.",
-                "Send older notes", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) CiqDelivery.Shared.SendUntried();
-        };
+        sendOlder.Click += (_, _) => CiqDelivery.Shared.SendUntried();
         void OnDelivery() => Ui.Run(() => { if (!IsDisposed) RenderDelivery(); });
         CiqDelivery.Shared.Changed += OnDelivery; FormClosed += (_, _) => CiqDelivery.Shared.Changed -= OnDelivery;
         page.Enter += (_, _) => RenderDelivery();
@@ -372,25 +368,22 @@ public sealed class MainWindow : Form
         var deliveryRow = new FlowLayoutPanel { AutoSize = true };
         deliveryRow.Controls.AddRange(new Control[] { sendWaiting, sendOlder });
         ciq.Controls.Add(deliveryRow);
-        ciq.Controls.Add(L("Where your notes go (automatic, no questions):\n" +
-            "1. You have a DDR called Notetaker → the raw transcript goes there.\n" +
-            "2. No Notetaker DDR, but another DDR (your assistant) → the AI version goes to it.\n" +
-            "3. No DDR at all → the AI version goes to CIQ Chat, answered by Gemini and Nemotron.", null, Color.Black, 760));
+        ciq.Controls.Add(L("Where your notes go: every note goes to your Notetaker DDR, as the raw transcript, exactly as heard. Nowhere else.", null, Color.Black, 760));
         var ddrRow = new FlowLayoutPanel { AutoSize = true };
         ddrRow.Controls.Add(new Label { Text = "Notetaker DDR name", AutoSize = true, Margin = new Padding(0, 7, 6, 0) });
         var ddrBox = new TextBox { Width = 220, Text = store.Prefs.CiqDdrName ?? "", PlaceholderText = "Notetaker" };
         ddrBox.Leave += (_, _) => { store.Prefs.CiqDdrName = ddrBox.Text.Trim(); store.Save(); };
         ddrRow.Controls.Add(ddrBox);
         ciq.Controls.Add(ddrRow);
-        ciq.Controls.Add(L("Just Say It checks your DDRs in CollectivIQ each time it sends, so it adapts by itself when a DDR is added or removed." +
+        ciq.Controls.Add(L("If that DDR isn't found, the note waits on this PC and you'll see how to fix it. It is never sent to another DDR or chat." +
             (CIQWindow.LastRoute.Length > 0 ? "\nLast recording: " + CIQWindow.LastRoute : ""), Small, Color.DimGray, 760));
         var preview = new CheckBox { Text = "Show a live preview while sending to CollectivIQ", Checked = store.Prefs.CiqShowPreview, AutoSize = true };
         preview.CheckedChanged += (_, _) => { store.Prefs.CiqShowPreview = preview.Checked; store.Save(); };
         ciq.Controls.Add(preview);
-        ciq.Controls.Add(L("Prompt", Small, Color.DimGray));
+        ciq.Controls.Add(L("Prompt (not sent: your Notetaker DDR gets the raw transcript and uses its own instructions; paste this there if you want the same 16 sections)", Small, Color.DimGray, 760));
         ciq.Controls.Add(prompt);
         ciq.Controls.Add(resetPrompt);
-        ciq.Controls.Add(L("When a recording stops, the note is saved on this PC, then CollectivIQ opens in a Just Say It window, sends it following the rule above. Sign in once in that window (tick Remember me); if you aren't signed in, the transcript is sent right after you sign in.", Small, Color.DimGray, 760));
+        ciq.Controls.Add(L("When a recording stops, the note is saved on this PC, then CollectivIQ opens in a Just Say It window, sends it to your Notetaker DDR. Sign in once in that window (tick Remember me); if you aren't signed in, the transcript is sent right after you sign in.", Small, Color.DimGray, 760));
         var ciqButtons = new FlowLayoutPanel { AutoSize = true };
         ciqButtons.Controls.AddRange(new Control[] { signIn, openCiq, sendLast });
         ciq.Controls.Add(ciqButtons);

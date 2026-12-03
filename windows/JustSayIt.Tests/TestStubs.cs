@@ -8,6 +8,7 @@ public class CaptureContext
     public string AppName = "Test";
     public AppCategory Category = AppCategory.Other;
     public string PromptBlock() => "App: Test";
+    public string SpellingBlock() => "App: Test";
 }
 
 /// Stand-in for the Windows-only local AI types used by Store.

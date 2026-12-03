@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile
 import unittest
-from core import DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body
+from core import DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body, adds_content
 from user_install import install
 from appearance import PALETTES, MODES, DARK_ACCENTS, colors, css
 
@@ -107,9 +107,18 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(ValueError): install(temp, temp, '2.8.0')
 
     def test_collectiviq_rule(self):
-        self.assertEqual(route('route:notetaker:Notetaker', 'RAW', 'AI'), ('Notetaker', 'RAW'))
-        self.assertEqual(route('route:assistant:Ana', 'RAW', 'AI'), ('Ana', 'AI'))
-        self.assertEqual(route('route:none', 'RAW', 'AI'), (None, 'AI'))
+        self.assertEqual(route('route:notetaker:Notetaker'), 'Notetaker')
+        self.assertIsNone(route('route:missing'))
+        for old in ('route:assistant:Ana', 'route:none'):
+            with self.assertRaises(ValueError): route(old)
+
+    def test_dictation_adds_nothing(self):
+        self.assertFalse(adds_content('I think we should meet on Wednesday at 3 PM.', 'um I think we should uh meet on Tuesday no wait Wednesday at 3pm'))
+        self.assertFalse(adds_content('Cuando hice la compra, no me di cuenta de que era una suscripción.', 'cuando hice la compra no me percaté de que era una suscripción'))
+        self.assertTrue(adds_content('Should I provide an opinion on this?', 'Opinion on this'))
+        self.assertTrue(adds_content('Every single email related to Chase must go to the Finance folder.', 'every single email related to'))
+        self.assertTrue(adds_content('Every single email related to Stefano', 'every single email related to'))
+        self.assertFalse(adds_content('Laura will send the report on Friday.', 'laura will send the report on friday'))
 
 
 if __name__ == '__main__': unittest.main()

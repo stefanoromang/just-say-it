@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 namespace JustSayIt;
 
 /// Why a note did not reach CollectivIQ, in words a person can act on. Same wording as the Mac app.
-public enum CiqFailure { Off, SignedOut, Offline, NoResponse, CouldNotStart }
+public enum CiqFailure { Off, SignedOut, Offline, NoResponse, CouldNotStart, NoNotetaker }
 
 public static class CiqFailureText
 {
@@ -15,6 +15,7 @@ public static class CiqFailureText
         CiqFailure.SignedOut => "You're signed out of CollectivIQ.",
         CiqFailure.Offline => "CollectivIQ couldn't be reached. You may be offline.",
         CiqFailure.NoResponse => "CollectivIQ didn't respond in time.",
+        CiqFailure.NoNotetaker => "No Notetaker DDR was found in your CollectivIQ account.",
         _ => "The CollectivIQ window couldn't start (Microsoft Edge WebView2 may be missing).",
     };
 
@@ -24,6 +25,7 @@ public static class CiqFailureText
         CiqFailure.SignedOut => "Click \u201CSign in to CollectivIQ\u201D and sign in, then click \u201CSend waiting notes now\u201D. Otherwise Just Say It retries by itself within 15 minutes.",
         CiqFailure.Offline => "Check your internet connection. Just Say It retries by itself every few minutes.",
         CiqFailure.NoResponse => "Just Say It retries by itself. If it keeps happening, click \u201COpen CollectivIQ\u201D to check the site.",
+        CiqFailure.NoNotetaker => "Create a DDR called Notetaker in CollectivIQ Direct Messages, or type your DDR's exact name in \u201CNotetaker DDR name\u201D. Then click \u201CSend waiting notes now\u201D. Notes never go anywhere else.",
         _ => "Install or repair the Microsoft Edge WebView2 Runtime, then click \u201CSend waiting notes now\u201D.",
     };
 
@@ -31,7 +33,7 @@ public static class CiqFailureText
     public static double RetryAfter(CiqFailure f) => f switch
     {
         CiqFailure.Off => 0,
-        CiqFailure.SignedOut => 900,
+        CiqFailure.SignedOut or CiqFailure.NoNotetaker => 900,
         CiqFailure.CouldNotStart => 600,
         _ => 300,
     };

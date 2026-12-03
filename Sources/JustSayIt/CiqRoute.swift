@@ -12,38 +12,29 @@ enum CiqRoute {
     /// Models that answer in CIQ Chat when the notes go there.
     static let chatModels = ["Gemini", "Nemotron"]
 
-    /// Where the notes end up, decided from the DDRs this person has in CollectivIQ:
-    /// - a DDR called Notetaker → the raw transcript goes there;
-    /// - no Notetaker but another DDR (their assistant) → the AI version goes to the first one;
-    /// - no DDR at all → the AI version goes to CIQ Chat, answered by Gemini and Nemotron.
+    /// Every note goes to the Notetaker DDR, raw, exactly as heard. There is no fallback:
+    /// without that DDR the note waits (and says why) instead of going somewhere else.
     enum Route: Equatable {
-        case notetaker(String), assistant(String), chat
+        case notetaker(String), missing
 
-        /// Reads the result of the `routeScript` check ("route:notetaker:<name>", "route:assistant:<name>", "route:none").
+        /// Reads the result of the `routeScript` check ("route:notetaker:<name>" or "route:missing").
         static func parse(_ r: String) -> Route? {
-            if r == "route:none" { return .chat }
+            if r == "route:missing" { return .missing }
             if r.hasPrefix("route:notetaker:") { return .notetaker(String(r.dropFirst("route:notetaker:".count))) }
-            if r.hasPrefix("route:assistant:") { return .assistant(String(r.dropFirst("route:assistant:".count))) }
             return nil
         }
-
-        var destination: Destination {
-            switch self {
-            case .notetaker(let n), .assistant(let n): .ddr(n)
-            case .chat: .chat
-            }
-        }
-
-        /// Which version is sent on this route.
-        var sendsRaw: Bool { if case .notetaker = self { return true }; return false }
 
         var label: String {
             switch self {
             case .notetaker(let n): "the raw transcript to your \(n) DDR"
-            case .assistant(let n): "the AI version to your assistant (\(n))"
-            case .chat: "the AI version to CIQ Chat (Gemini + Nemotron)"
+            case .missing: "nothing: no Notetaker DDR was found"
             }
         }
     }
 
+    /// The DDR name to look for; an empty setting means "Notetaker".
+    static func notetakerName(_ setting: String) -> String {
+        let n = setting.trimmingCharacters(in: .whitespacesAndNewlines)
+        return n.isEmpty ? "Notetaker" : n
+    }
 }

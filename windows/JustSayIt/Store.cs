@@ -73,6 +73,9 @@ public static class Labels
         _ => "Fix grammar only",
     };
 
+    /// Styles that are asked to change length or wording freely; the others must add nothing.
+    public static bool MayAdd(RewriteStyle s) => s is RewriteStyle.Longer or RewriteStyle.Summarize or RewriteStyle.Enthusiastic;
+
     public static string Instruction(RewriteStyle s) => s switch
     {
         RewriteStyle.Formal => "Rewrite the text in a more formal, polished tone.",

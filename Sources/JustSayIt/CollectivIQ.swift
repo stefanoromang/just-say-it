@@ -46,24 +46,22 @@ enum CollectivIQ {
             if let note { CIQDelivery.shared.markFailed([note], .off) }
             return
         }
-        CIQSender.shared.sendRouted(raw: rawMessage(title: title, raw: raw),
-                                    ai: message(prompt: p.ciqPrompt, title: title, transcript: smart ?? raw), note: note)
+        CIQSender.shared.sendToNotetaker(raw: rawMessage(title: title, raw: raw), note: note)
     }
 
     /// "Send my last note now": same rule.
     static func send(title: String?, transcript: String, note: String? = nil, force: Bool = false) {
         let p = Store.shared.prefs
         guard (p.ciqEnabled || force), !transcript.isEmpty else { return }
-        CIQSender.shared.sendRouted(raw: rawMessage(title: title, raw: transcript),
-                                    ai: message(prompt: p.ciqPrompt, title: title, transcript: transcript), note: note)
+        CIQSender.shared.sendToNotetaker(raw: rawMessage(title: title, raw: transcript), note: note)
     }
 
     static func showWindow(signIn: Bool = false) {
         CIQSender.shared.show(url: signIn ? loginURL : chatURL)
     }
 
-    /// Looks at this person's DDRs and says where the notes go. Waits until the list has loaded and
-    /// stopped changing; with no DDR showing after a while, the answer is CIQ Chat.
+    /// Finds this person's Notetaker DDR. Waits until the DDR list has loaded and stopped changing;
+    /// with no matching DDR the answer is "route:missing".
     static func routeScript(notetaker: String) -> String {
         let data = (try? JSONSerialization.data(withJSONObject: [notetaker])) ?? Data("[\"\"]".utf8)
         return "(" + routeSteps + ")(" + String(decoding: data, as: UTF8.self) + "[0])"
@@ -83,14 +81,10 @@ enum CollectivIQ {
   if (key !== S.key) { S.key = key; S.since = Date.now(); }
   // Give the list time to load fully (DDRs can appear one by one).
   if (Date.now() - S.t < 3000 || Date.now() - S.since < 2000) return 'wait';
-  if (!names.length) return Date.now() - S.t > 9000 ? 'route:none' : 'wait';
-  var want = norm(notetaker);
-  if (want) {
-    var nt = names.filter(function(n){ return norm(n).indexOf(want) >= 0; })[0];
-    if (nt) return 'route:notetaker:' + nt;
-  }
-  var other = names.filter(function(n){ return !want || norm(n).indexOf(want) < 0; })[0];
-  return other ? 'route:assistant:' + other : 'route:none';
+  if (!names.length) return Date.now() - S.t > 9000 ? 'route:missing' : 'wait';
+  var want = norm(notetaker) || 'notetaker';
+  var nt = names.filter(function(n){ return norm(n).indexOf(want) >= 0; })[0];
+  return nt ? 'route:notetaker:' + nt : 'route:missing';
 })
 """#
 

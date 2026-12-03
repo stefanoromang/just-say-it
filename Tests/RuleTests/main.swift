@@ -199,11 +199,12 @@ var passed = 0
     check("style example kept", LearnCore.styleBlock(learning, category: "work")?.contains("launch moves") == true)
 
     // CollectivIQ sending rule
-    check("route: Notetaker gets raw", CiqRoute.Route.parse("route:notetaker:Notetaker") == .notetaker("Notetaker") && CiqRoute.Route.notetaker("N").sendsRaw)
-    check("route: assistant gets AI", CiqRoute.Route.parse("route:assistant:Ana") == .assistant("Ana") && !CiqRoute.Route.assistant("Ana").sendsRaw)
-    check("route: no DDR → chat", CiqRoute.Route.parse("route:none") == .chat && CiqRoute.Route.chat.destination == .chat)
-    check("route: DDR destination", CiqRoute.Route.assistant("Ana").destination == .ddr("Ana"))
+    check("route: Notetaker found", CiqRoute.Route.parse("route:notetaker:Notetaker DDR") == .notetaker("Notetaker DDR"))
+    check("route: no Notetaker means missing, never another DDR or chat", CiqRoute.Route.parse("route:missing") == .missing
+          && CiqRoute.Route.parse("route:assistant:Ana") == nil && CiqRoute.Route.parse("route:none") == nil)
     check("route: wait ignored", CiqRoute.Route.parse("wait") == nil)
+    check("route: empty DDR setting means Notetaker", CiqRoute.notetakerName("  ") == "Notetaker" && CiqRoute.notetakerName(" Ana ") == "Ana")
+    check("Delivery: missing Notetaker explains why and how to fix", CIQFailure.noNotetaker.fix.contains("Notetaker") && CIQFailure.noNotetaker.retryAfter > 0)
     check("chat models", CiqRoute.chatModels == ["Gemini", "Nemotron"])
 
     let vtt = MeetingTranscript.parse("WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n<v María Rossi>Hello &amp; welcome.</v>\n\n00:00:04.000 --> 00:00:05.000\n<v Stefano>Thank you.</v>")
@@ -261,6 +262,21 @@ var passed = 0
     customLanguages.restoreEnglishSpanish()
     check("Restore bilingual defaults", customLanguages.spokenLanguages == ["en_US", "es_US"])
     check("AI cleanup rejects changed amounts", !TextBrain.keepsMeaning("Please send the budget of 8000 euros by Friday.", "Please send the budget of 48000 euros by Friday."))
+    // Faithful dictation: polish what was said, never add to it.
+    check("Faithful: clean polish accepted", TextBrain.faithful("I think we should meet on Wednesday at 3 PM.", "um I think we should uh meet on Tuesday no wait Wednesday at 3pm"))
+    check("Faithful: reordered grammar fix accepted", TextBrain.faithful("The main contact information includes first name, last name, email and phone number.", "the main point of contact information first name last name email phone number"))
+    check("Faithful: Spanish polish accepted", TextBrain.faithful("Cuando hice la compra, no me di cuenta de que era una suscripción.", "cuando hice la compra no me percaté de que era una suscripción"))
+    check("Faithful: invented question rejected", !TextBrain.faithful("Should I provide an opinion on this?", "Opinion on this"))
+    check("Faithful: invented sentences rejected", !TextBrain.faithful("I need to clarify the video content. I want a bullet point that specifies the focus, ensuring the team knows the plan.", "be able to give me a bullet point exactly what type of video do you want"))
+    check("Faithful: invented explanation rejected", ScribeRules.addsContent("They understood the interview, including core values, which demonstrated crucial knowledge.", said: "they understood the interview core values"))
+    check("Faithful: answer instead of text rejected", !TextBrain.faithful("Yes, you can unplug it as long as the screen is off and the light is not blinking.", "can I just unplug it"))
+    check("Faithful: translation to another language rejected", ScribeRules.addsContent("Quando ho fatto l'acquisto, non mi sono accorto che era un abbonamento.", said: "cuando hice la compra no me percaté de que era una suscripción"))
+    check("Faithful: unspoken name from the screen rejected", ScribeRules.addsContent("Every single email related to Stefano", said: "every single email related to"))
+    check("Faithful: spoken name kept", !ScribeRules.addsContent("Laura will send the report on Friday.", said: "laura will send the report on friday"))
+    check("Faithful: added detail rejected", !TextBrain.faithful("Every single email related to Chase must go to the Finance folder.", "every single email related to"))
+    check("Faithful: enhanced writing may connect sentences", TextBrain.faithful("The report is ready, but we need two more days because Legal hasn't approved the contract. Could you confirm whether Friday works?", "the report is ready but we need two more days because legal has not approved the contract ask whether Friday works", strict: false))
+    check("Faithful: enhanced writing still can't pad", !TextBrain.faithful("I hope you're doing well. The report is ready. Our team has worked hard on the analysis, the charts and the executive summary, and we are confident it addresses every concern raised during the quarterly review.", "the report is ready", strict: false))
+    check("Rewrite: grammar and formal add nothing; longer and summary may", !RewriteStyle.grammar.mayAdd && !RewriteStyle.formal.mayAdd && RewriteStyle.longer.mayAdd && RewriteStyle.summarize.mayAdd)
     check("Explicit Option preference is not silently reset", (try! JSONDecoder().decode(Prefs.self, from: Data(#"{"hotkey":"rightOption"}"#.utf8))).hotkey == .rightOption)
 
     for palette in AppPalette.allCases {

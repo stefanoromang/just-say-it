@@ -9,8 +9,6 @@ final class CIQDelivery: ObservableObject {
     static let shared = CIQDelivery()
 
     @Published private(set) var ledger: CIQLedger
-    /// The "send older notes" confirmation is showing.
-    @Published var confirmOlder = false
     private let url: URL
     private var timer: Timer?
 
@@ -50,13 +48,14 @@ final class CIQDelivery: ObservableObject {
         Controller.shared.overlay.show(.error(f.why))
     }
 
-    /// Owed notes whose retry wait has passed, sent while nothing else is happening.
+    /// Owed notes whose retry wait has passed, then older notes never sent, while nothing else is happening.
+    /// Every note, old or new, ends up in the Notetaker DDR.
     func retryDue() {
         guard Store.shared.prefs.ciqEnabled, !busy else { return }
-        send(Array(ledger.due(among: noteNames, now: Date()).prefix(10)))
+        send(Array((ledger.due(among: noteNames, now: Date()) + ledger.untried(among: noteNames)).prefix(10)))
     }
 
-    /// "Send waiting notes now" and "Send older notes": no waiting period.
+    /// "Send waiting notes now" and "Send older notes now": no waiting period.
     func sendOwedNow() { send(ledger.owed(among: noteNames)) }
     func sendUntried() { send(ledger.untried(among: noteNames)) }
 
@@ -70,11 +69,7 @@ final class CIQDelivery: ObservableObject {
             let base = main.deletingPathExtension().path
             guard let full = try? String(contentsOf: main, encoding: .utf8) else { continue }
             let raw = (try? String(contentsOfFile: base + " - Raw.txt", encoding: .utf8)) ?? full
-            let smart = (try? String(contentsOfFile: base + " - Smart.txt", encoding: .utf8)) ?? full
-            let title = main.deletingPathExtension().lastPathComponent
-            CIQSender.shared.sendRouted(raw: CollectivIQ.rawMessage(title: title, raw: raw),
-                                        ai: CollectivIQ.message(prompt: Store.shared.prefs.ciqPrompt, title: title, transcript: smart),
-                                        note: name)
+            CIQSender.shared.sendToNotetaker(raw: CollectivIQ.rawMessage(title: main.deletingPathExtension().lastPathComponent, raw: raw), note: name)
         }
     }
 }

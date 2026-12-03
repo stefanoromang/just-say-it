@@ -37,7 +37,7 @@ public static class CollectivIQ
         if (string.IsNullOrWhiteSpace(raw)) return;
         // Kept as owed while sending is off, so it goes out once it is turned on.
         if (!p.CiqEnabled) { if (note != null) Ui.Run(() => CiqDelivery.Shared.MarkFailed(new[] { note }, CiqFailure.Off)); return; }
-        Ui.Run(() => CIQWindow.Shared.SendRouted(RawMessage(title, raw), Message(p.CiqPrompt, title, smart ?? raw), note));
+        Ui.Run(() => CIQWindow.Shared.SendToNotetaker(RawMessage(title, raw), note));
     }
 
     /// "Send my last note now": same rule.
@@ -45,10 +45,10 @@ public static class CollectivIQ
     {
         var p = Store.Shared.Prefs;
         if ((!p.CiqEnabled && !force) || string.IsNullOrWhiteSpace(transcript)) return;
-        Ui.Run(() => CIQWindow.Shared.SendRouted(RawMessage(title, transcript), Message(p.CiqPrompt, title, transcript), note));
+        Ui.Run(() => CIQWindow.Shared.SendToNotetaker(RawMessage(title, transcript), note));
     }
 
-    /// Looks at this person's DDRs and says where the notes go.
+    /// Finds this person's Notetaker DDR ("route:missing" when there is none).
     public static string RouteScript(string notetaker) =>
         "(" + RouteSteps + ")(" + JsonSerializer.Serialize(notetaker) + ")";
 
@@ -66,14 +66,10 @@ public static class CollectivIQ
           if (key !== S.key) { S.key = key; S.since = Date.now(); }
           // Give the list time to load fully (DDRs can appear one by one).
           if (Date.now() - S.t < 3000 || Date.now() - S.since < 2000) return 'wait';
-          if (!names.length) return Date.now() - S.t > 9000 ? 'route:none' : 'wait';
-          var want = norm(notetaker);
-          if (want) {
-            var nt = names.filter(function(n){ return norm(n).indexOf(want) >= 0; })[0];
-            if (nt) return 'route:notetaker:' + nt;
-          }
-          var other = names.filter(function(n){ return !want || norm(n).indexOf(want) < 0; })[0];
-          return other ? 'route:assistant:' + other : 'route:none';
+          if (!names.length) return Date.now() - S.t > 9000 ? 'route:missing' : 'wait';
+          var want = norm(notetaker) || 'notetaker';
+          var nt = names.filter(function(n){ return norm(n).indexOf(want) >= 0; })[0];
+          return nt ? 'route:notetaker:' + nt : 'route:missing';
         })
         """;
 
@@ -197,8 +193,6 @@ public sealed class CIQWindow : Form
     {
         public string Text = text;
         public CiqRoute.Destination Destination = dest;
-        /// For routed sends: both versions; the route check picks one.
-        public string Raw = "", Ai = "";
         /// Saved note file this message came from, so its delivery can be recorded.
         public string? Note;
     }
@@ -206,14 +200,14 @@ public sealed class CIQWindow : Form
     /// Where the last recording went (shown in settings).
     public static string LastRoute { get; private set; } = "";
 
-    /// Queues one recording; where it goes and which version are decided from this person's DDRs.
-    public void SendRouted(string raw, string ai, string? note = null)
+    /// Queues one recording for the Notetaker DDR, found once CollectivIQ is open.
+    public void SendToNotetaker(string raw, string? note = null)
     {
         // The same note is never queued twice in one batch.
         if (note != null && queue.Any(i => i.Note == note)) return;
-        SendMessages(new List<string> { ai }, CiqRoute.Destination.Routed);
-        var last = queue.LastOrDefault(i => i.Destination.Auto && i.Text == ai);
-        if (last != null) { last.Raw = raw; last.Ai = ai; last.Note = note; }
+        SendMessages(new List<string> { raw }, CiqRoute.Destination.Routed);
+        var last = queue.LastOrDefault(i => i.Destination.Auto && i.Text == raw);
+        if (last != null) last.Note = note;
     }
 
     /// Stops this batch and records why each queued note did not arrive (it is retried later).
@@ -345,16 +339,15 @@ public sealed class CIQWindow : Form
         if (loading) return;
         string result;
         var dest = item.Destination;
-        var js = dest.Auto ? CollectivIQ.RouteScript((Store.Shared.Prefs.CiqDdrName ?? "").Trim())
+        var js = dest.Auto ? CollectivIQ.RouteScript(CiqRoute.NotetakerName(Store.Shared.Prefs.CiqDdrName))
             : dest.Ddr == null ? CollectivIQ.Script(item.Text) : CollectivIQ.DdrScript(item.Text, dest.Ddr);
         try { result = JsonSerializer.Deserialize<string>(await web.CoreWebView2.ExecuteScriptAsync(js)) ?? ""; }
         catch { return; }
         if (queue.Count == 0 || !ReferenceEquals(queue.Peek(), item)) return;
         if (dest.Auto && CiqRoute.Route.Parse(result) is { } route)
         {
-            // Decided: send the right version to the right place, starting from a fresh page.
-            item.Destination = route.Destination;
-            item.Text = route.SendsRaw ? item.Raw : item.Ai;
+            if (route.Missing) { Fail(CiqFailure.NoNotetaker); return; }
+            item.Destination = new CiqRoute.Destination(route.Name);
             LastRoute = "Sent " + route.Label;
             pageReadyFor = null;
             return;
@@ -369,10 +362,8 @@ public sealed class CIQWindow : Form
         }
         else if (result == "ddr:missing" && dest.Ddr != null)
         {
-            CollectivIQ.Notify("JustSayIt – DDR not found", $"No DDR called {dest.Ddr} was found, so the notes go to a new CIQ chat instead.");
-            item.Destination = CiqRoute.Destination.Chat;
-            if (item.Ai.Length > 0) item.Text = item.Ai;
-            pageReadyFor = null;
+            // Never sent anywhere else: the note waits and explains how to fix it.
+            Fail(CiqFailure.NoNotetaker);
         }
         else if (result == "login" && !shownForLogin)
         {

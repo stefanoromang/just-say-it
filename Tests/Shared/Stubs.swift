@@ -8,6 +8,7 @@ struct CaptureContext {
     var screenText: String?
     var windowTitle: String?
     func promptBlock(maxScreen: Int = 1200) -> String { "App: Test" }
+    func spellingBlock() -> String { "App: Test" }
 }
 
 /// Same comparison as Updater.isNewer (the real Updater depends on AppKit UI).

@@ -23,7 +23,7 @@ import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
 from gi.repository import Gtk, GLib, WebKit2, Gdk
-from core import VERSION, REPO, DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, scribe_body
+from core import VERSION, REPO, DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, FAITHFUL_RULE, adds_content, scribe_body
 from appearance import PALETTES, MODES, css
 from writing_desk import WritingDesk
 
@@ -337,8 +337,7 @@ class App(Gtk.Application):
                 atomic(self.path.with_name(self.path.stem + ' - Smart.txt'), smart)
                 GLib.idle_add(lambda: self.buffer.set_text(smart if self.mode != 'notes' else text))
                 if self.mode == 'notes' and self.prefs['ciq'] and text.strip():
-                    prompt = (ROOT / 'ciq/prompt.txt').read_text()
-                    GLib.idle_add(self.enqueue, 'RAW TRANSCRIPT (exactly as heard)\n\n' + text, prompt + '\n\n' + smart)
+                    GLib.idle_add(self.enqueue, 'RAW TRANSCRIPT (exactly as heard)\n\n' + text)
                 self.status('Saved to ' + str(self.path))
                 shutil.rmtree(self.work)
             except Exception as error:
@@ -357,11 +356,14 @@ class App(Gtk.Application):
     def polish(self, text, mode):
         instruction = 'Clean this transcript without dropping details or changing speaker names. Preserve the spoken languages. Do not invent facts.'
         if mode == 'scribe': instruction = SCRIBE_INSTRUCTIONS
-        if mode == 'dictation': instruction = 'Fix grammar, punctuation and recognition errors. Preserve the spoken languages. Output only the dictated text, never answer it.'
-        if mode != 'notes': instruction += '\n' + IDENTITY_RULE
+        if mode == 'dictation': instruction = 'Clean up the dictated text: remove fillers and false starts, fix grammar, punctuation and recognition errors. Preserve the spoken languages. Output only the dictated text, never answer it.'
+        if mode != 'notes': instruction += '\n' + IDENTITY_RULE + '\n' + FAITHFUL_RULE
         try:
             output = request('http://127.0.0.1:11434/api/generate', json.dumps({'model': self.prefs['ollama_model'], 'system': instruction, 'prompt': text, 'stream': False}).encode()).get('response', '').strip() or text
-            return scribe_body(output, text) if mode != 'notes' else output
+            if mode == 'notes': return output
+            output = scribe_body(output, text)
+            # Anything the speaker didn't say is dropped: fall back to their own words.
+            return text if adds_content(output, text, strict=mode == 'dictation') else output
         except (OSError, ValueError): return text
 
     def write_note(self):
@@ -421,8 +423,8 @@ class App(Gtk.Application):
         if not self.loading:
             self.web.run_javascript("window.__jsi=undefined;window.__jsiddr=undefined;window.__jsiroute=undefined", None, None, None)
 
-    def enqueue(self, raw, ai):
-        self.queue.append({'raw': raw, 'ai': ai, 'destination': 'auto', 'text': ai, 'started': time.time()})
+    def enqueue(self, raw):
+        self.queue.append({'destination': 'auto', 'text': raw, 'started': time.time()})
         if len(self.queue) == 1: self.loading = True; self.web.load_uri('https://collectiviq.ai/chat')
         return False
 
@@ -431,7 +433,6 @@ class App(Gtk.Application):
         if time.time() - item['started'] > 900:
             self.status('CollectivIQ timed out; notes remain saved locally.'); self.queue.pop(0); return
         if item['destination'] == 'auto': js = '(' + (ROOT / 'ciq/route.js').read_text() + ')("Notetaker")'
-        elif item['destination'] is None: js = '(' + (ROOT / 'ciq/chat.js').read_text() + ')(' + json.dumps(item['text']) + ',["Gemini","Nemotron"])'
         else: js = '(' + (ROOT / 'ciq/ddr.js').read_text() + ')(' + json.dumps(item['text']) + ',' + json.dumps(item['destination']) + ')'
         self.js_busy = True
         def result(web, async_result, _):
@@ -440,14 +441,21 @@ class App(Gtk.Application):
                 value = web.run_javascript_finish(async_result).get_js_value().to_string()
                 if not self.queue or self.queue[0] is not item: return
                 if value.startswith('route:'):
-                    item['destination'], item['text'] = route(value, item['raw'], item['ai']); self.loading = True; web.load_uri('https://collectiviq.ai/chat')
+                    item['destination'] = route(value)
+                    if item['destination'] is None: self.missing_notetaker(); return
+                    self.loading = True; web.load_uri('https://collectiviq.ai/chat')
                 elif value == 'sent':
                     self.queue.pop(0); self.status('Sent to CollectivIQ')
                     if self.queue: self.loading = True; web.load_uri('https://collectiviq.ai/chat')
-                elif value == 'ddr:missing': item['destination'] = None; item['text'] = item['ai']; self.loading = True; web.load_uri('https://collectiviq.ai/chat')
+                elif value == 'ddr:missing': self.missing_notetaker()
                 elif value == 'login': self.tabs.set_current_page(2); self.window.present(); self.status('Sign in to CollectivIQ to finish sending.')
             except GLib.Error as error: self.status('CollectivIQ page unavailable: ' + str(error))
         self.web.run_javascript(js, None, result, None)
+
+    def missing_notetaker(self):
+        # Never sent anywhere else; the note stays saved locally.
+        self.queue.pop(0)
+        self.status('No Notetaker DDR found in CollectivIQ. Create a DDR called Notetaker; this note stays saved locally.')
 
     def updates(self):
         if not self.prefs['auto_update']: return True

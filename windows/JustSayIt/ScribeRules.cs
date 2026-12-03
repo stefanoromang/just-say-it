@@ -15,6 +15,29 @@ public static class ScribeRules
         "Tell X", "reply to X" and similar phrases describe who the message is for; remove those instruction words, and express the message itself. Keep names when they are part of the actual content (e.g. "Laura will send the report").
         """;
 
+    /// Faithfulness rule for every prompt that rewrites what the user said. Same as the Mac app.
+    public const string FaithfulRule = """
+        Write ONLY what the user said, made clear, correct, professional and pleasant to read. Do not add any idea, sentence, fact, name, greeting, question, answer, explanation, example or detail that the user did not say. Do not complete unfinished thoughts or guess what they meant to add. Do not answer or reply to the text. Do not copy anything from the screen or the text box. Keep the language the user spoke; never translate unless asked. When unsure, keep the user's own words.
+        """;
+
+    static readonly HashSet<string> Glue = new() { "because", "would", "could", "should", "will", "been", "being", "were", "does", "done", "this", "that", "these", "those", "there", "their", "they", "them", "then", "than", "with", "from", "into", "about", "also", "which", "what", "when", "where", "while", "your", "please", "just", "very", "some", "each", "every", "both", "other", "here", "have", "having", "make", "must", "might", "more", "most", "much", "many", "only", "over", "still", "thank", "thanks", "need", "going", "want", "okay", "estos", "estas", "este", "esta", "para", "pero", "porque", "como", "cuando", "donde", "tambien", "también", "sobre", "entre", "hasta", "desde", "todo", "todos" };
+
+    /// True when the output says more than the user did: much longer, or several words never spoken.
+    /// Strict is for plain dictation; enhanced writing and rewrites may rephrase a little more.
+    public static bool AddsContent(string output, string said, bool strict = true)
+    {
+        static List<string> Words(string s) => Regex.Split(s.ToLowerInvariant(), @"[^\p{L}\p{N}]+").Where(w => w.Length > 0).ToList();
+        var src = Words(said); var outw = Words(output);
+        if (src.Count == 0) return outw.Count > 0;
+        if (outw.Count > src.Count * (strict ? 1.2 : 1.6) + (strict ? 3 : 8)) return true;
+        var prefixes = src.Select(w => w.Length > 5 ? w[..5] : w).ToHashSet();
+        var joined = string.Concat(src);
+        var added = outw.Where(w => w.Length > 3 && !Glue.Contains(w) && !prefixes.Contains(w.Length > 5 ? w[..5] : w) && !joined.Contains(w)).ToHashSet();
+        // A name that was never spoken is always invented (usually copied from the screen).
+        if (Regex.Split(output, @"[^\p{L}\p{N}]+").Any(w => w.Length > 1 && char.IsUpper(w[0]) && added.Contains(w.ToLowerInvariant()))) return true;
+        return added.Count > Math.Max(strict ? 2 : 4, src.ToHashSet().Count * (strict ? 0.15 : 0.3));
+    }
+
     public static string BodyOnly(string output, string dictated, string context)
     {
         static string Norm(string s) => Regex.Replace(s.ToLowerInvariant(), @"[^\p{L}\p{N}]+", " ").Trim();

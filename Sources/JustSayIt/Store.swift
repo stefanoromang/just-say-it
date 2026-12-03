@@ -95,6 +95,8 @@ enum RewriteStyle: String, CaseIterable, Identifiable {
         case .grammar: "Fix grammar only"
         }
     }
+    /// Styles that are asked to change length or wording freely; the others must add nothing.
+    var mayAdd: Bool { self == .longer || self == .summarize || self == .enthusiastic }
     var instruction: String {
         switch self {
         case .formal: "Rewrite the text in a more formal, polished tone."

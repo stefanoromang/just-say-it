@@ -2,6 +2,13 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 3.0.4 – 2026-12-03
+
+- **Dictation types only what you said** (Mac, Windows, Linux). Prompts now forbid adding sentences, questions, answers, details or names, and every AI result is checked against your words. Output that is much longer, adds several unspoken words or adds an unspoken name is rejected, and your own cleaned-up words are typed instead. Cleanup no longer receives screen or text-box content, only the spelling of names on screen.
+- Scribe and the formal, casual, shorter and grammar rewrites follow the same check, with a little more room to connect sentences. "Make it longer", "Summarize" and "Enthusiastic" are exempt because they are asked to change the text.
+- **Every note goes to your Notetaker DDR**, as the raw transcript. The fallbacks to another DDR or CIQ Chat are removed. If no Notetaker DDR is found, the note waits and explains how to fix it (new cause, retried every 15 minutes).
+- **Older notes are sent too**, 10 at a time while idle, once sending is on. **Send N older notes now** no longer asks for confirmation. Notes sent before 3.0.3 may arrive twice.
+
 ## 3.0.3 – 2026-11-30
 
 - **Send every note to CollectivIQ automatically** (Mac and Windows). Each saved note's delivery is remembered locally as sent or waiting.

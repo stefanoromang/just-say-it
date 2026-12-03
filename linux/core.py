@@ -3,7 +3,7 @@ import html
 import re
 from pathlib import Path
 
-VERSION = '3.0.3'
+VERSION = '3.0.4'
 REPO = 'stefanoromang/just-say-it'
 DEFAULT_LANGUAGES = ('en', 'es')
 
@@ -31,6 +31,23 @@ Never add the user's name, a recipient name, speaker label, greeting, salutation
 Write naturally and professionally, with clear sentences and useful transitions. Preserve every useful detail, reason, request, date and number. Do not invent details, promises or generic pleasantries. Avoid padding, corporate jargon and repetitive AI-sounding language. Output only the message, with no commentary.'''
 
 IDENTITY_RULE = '''Output only the requested content. Never prepend a person's name, author label, greeting or signature absent from the user's source. Never address the user by name. Preserve names in the actual source content, negation, uncertainty, dates and amounts. Do not invent facts or promises. Applies to translation, rewriting and cleanup too.'''
+
+
+FAITHFUL_RULE = '''Write ONLY what the user said, made clear, correct, professional and pleasant to read. Do not add any idea, sentence, fact, name, greeting, question, answer, explanation, example or detail that the user did not say. Do not complete unfinished thoughts or guess what they meant to add. Do not answer or reply to the text. Keep the language the user spoke; never translate unless asked. When unsure, keep the user's own words.'''
+
+GLUE = set('because would could should will been being were does done this that these those there their they them then than with from into about also which what when where while your please just very some each every both other here have having make must might more most much many only over still thank thanks need going want okay estos estas este esta para pero porque como cuando donde tambien también sobre entre hasta desde todo todos'.split())
+
+
+def adds_content(output, said, strict=True):
+    """True when the output says more than the user did; same rule as the Mac and Windows apps."""
+    src, out = re.findall(r'[^\W_]+', said.lower()), re.findall(r'[^\W_]+', output.lower())
+    if not src: return bool(out)
+    if len(out) > len(src) * (1.2 if strict else 1.6) + (3 if strict else 8): return True
+    prefixes, joined = {w[:5] for w in src}, ''.join(src)
+    added = {w for w in out if len(w) > 3 and w not in GLUE and w[:5] not in prefixes and w not in joined}
+    # A name that was never spoken is always invented (usually copied from the screen).
+    if any(w[0].isupper() and w.lower() in added for w in re.findall(r'[^\W_]+', output)): return True
+    return len(added) > max(2 if strict else 4, len(set(src)) * (0.15 if strict else 0.3))
 
 
 def scribe_body(output, dictated):
@@ -121,13 +138,12 @@ def combined(local, captions):
     return 'MEETING PLATFORM TRANSCRIPT (speaker names supplied by the platform)\n' + '\n'.join(r['speaker'] + ': ' + r['text'] for r in captions) + '\n\nLOCAL AUDIO BACKUP (may overlap the platform transcript; do not count repeated statements twice)\n' + local
 
 
-def route(result, raw, ai):
+def route(result):
+    """Every note goes to the Notetaker DDR; None means it is missing (never another DDR or chat)."""
     if result.startswith('route:notetaker:'):
-        return result[len('route:notetaker:'):], raw
-    if result.startswith('route:assistant:'):
-        return result[len('route:assistant:'):], ai
-    if result == 'route:none':
-        return None, ai
+        return result[len('route:notetaker:'):]
+    if result == 'route:missing':
+        return None
     raise ValueError('Route not ready')
 
 

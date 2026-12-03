@@ -48,6 +48,18 @@ public class CaptureContext
         return sb.ToString().TrimEnd();
     }
 
+    /// Context for cleanup: only where the user is and how names on screen are spelled.
+    /// No screen or box text, so nothing from it can be copied into what the user said.
+    public string SpellingBlock()
+    {
+        var lines = new List<string> { $"App: {AppName} ({Labels.Of(Category)})" };
+        if (!string.IsNullOrEmpty(WindowTitle)) lines.Add("Window title: " + Trunc(WindowTitle, 160));
+        var names = System.Text.RegularExpressions.Regex.Matches(string.Join("\n", new[] { SelectedText, ScreenText }.Where(s => !string.IsNullOrEmpty(s))), @"\b\p{Lu}[\p{L}'-]{2,29}\b")
+            .Select(m => m.Value).Distinct(StringComparer.OrdinalIgnoreCase).Take(40).ToList();
+        if (names.Count > 0) lines.Add("Names and terms on screen (spelling reference only; never add them): " + string.Join(", ", names));
+        return string.Join("\n", lines);
+    }
+
     static string Trunc(string s, int n) => s.Length > n ? s[..n] : s;
     static string Tail(string s, int n) => s.Length > n ? s[^n..] : s;
 }

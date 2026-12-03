@@ -64,6 +64,7 @@ public class CiqLedgerTests
     [InlineData(CiqFailure.Offline)]
     [InlineData(CiqFailure.NoResponse)]
     [InlineData(CiqFailure.CouldNotStart)]
+    [InlineData(CiqFailure.NoNotetaker)]
     public void EveryCauseExplainsWhyAndFix(CiqFailure f)
     {
         Assert.False(string.IsNullOrWhiteSpace(CiqFailureText.Why(f)));

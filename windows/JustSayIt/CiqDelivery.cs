@@ -54,11 +54,13 @@ public sealed class CiqDelivery
 
     bool Busy => NoteTaker.Shared.IsBusy || Controller.Shared.IsBusy || CIQWindow.Sending;
 
-    /// Owed notes whose retry wait has passed, sent while nothing else is happening.
+    /// Owed notes whose retry wait has passed, then older notes never sent, while nothing else is happening.
+    /// Every note, old or new, ends up in the Notetaker DDR.
     public void RetryDue()
     {
         if (!Store.Shared.Prefs.CiqEnabled || Busy) return;
-        Send(Ledger.Due(NoteNames(), DateTime.Now).Take(10));
+        var names = NoteNames();
+        Send(Ledger.Due(names, DateTime.Now).Concat(Ledger.Untried(names)).Take(10));
     }
 
     public void SendOwedNow() => Send(Ledger.Owed(NoteNames()));
@@ -76,9 +78,7 @@ public sealed class CiqDelivery
             string? full = SafeRead(main);
             if (full == null) continue;
             var raw = (File.Exists(b + " - Raw.txt") ? SafeRead(b + " - Raw.txt") : null) ?? full;
-            var smart = (File.Exists(b + " - Smart.txt") ? SafeRead(b + " - Smart.txt") : null) ?? full;
-            var title = Path.GetFileNameWithoutExtension(name);
-            CIQWindow.Shared.SendRouted(CollectivIQ.RawMessage(title, raw), CollectivIQ.Message(p.CiqPrompt, title, smart), name);
+            CIQWindow.Shared.SendToNotetaker(CollectivIQ.RawMessage(Path.GetFileNameWithoutExtension(name), raw), name);
         }
     }
 }

@@ -38,9 +38,6 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
         var text: String
         var destination: CollectivIQ.Destination
         let id = UUID()
-        /// For `.auto`: the raw and AI versions; the route check picks one.
-        var raw = ""
-        var ai = ""
         /// Saved note file this message came from, so its delivery can be recorded.
         var note: String?
     }
@@ -85,17 +82,12 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
         window?.makeKeyAndOrderFront(nil)
     }
 
-    /// Queues one recording; where it goes and which version is sent are decided from this person's
-    /// DDRs once CollectivIQ is open (see CollectivIQ.Route).
-    func sendRouted(raw: String, ai: String, note: String? = nil) {
+    /// Queues one recording for the Notetaker DDR, found once CollectivIQ is open (see CiqRoute.Route).
+    func sendToNotetaker(raw: String, note: String? = nil) {
         // The same note is never queued twice in one batch.
         if let note, queue.contains(where: { $0.note == note }) { return }
-        send([ai], to: .auto)
-        if let i = queue.lastIndex(where: { $0.destination == .auto && $0.text == ai }) {
-            queue[i].raw = raw
-            queue[i].ai = ai
-            queue[i].note = note
-        }
+        send([raw], to: .auto)
+        if let i = queue.lastIndex(where: { $0.destination == .auto && $0.text == raw }) { queue[i].note = note }
     }
 
     /// Where the last recording went (shown in settings).
@@ -169,7 +161,7 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
         switch item.destination {
         case .chat: js = CollectivIQ.script(for: item.text)
         case .ddr(let name): js = CollectivIQ.ddrScript(for: item.text, ddr: name)
-        case .auto: js = CollectivIQ.routeScript(notetaker: Store.shared.prefs.ciqDDRName.trimmingCharacters(in: .whitespaces))
+        case .auto: js = CollectivIQ.routeScript(notetaker: CiqRoute.notetakerName(Store.shared.prefs.ciqDDRName))
         }
         inFlight = true
         web.evaluateJavaScript(js) { result, _ in
@@ -183,9 +175,8 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
     private func handle(_ r: String?, for id: UUID) {
         guard let first = queue.first, first.id == id else { return }
         if let r, let route = CollectivIQ.Route.parse(r), first.destination == .auto {
-            // Decided: send the right version to the right place, starting from a fresh page.
-            queue[0].destination = route.destination
-            queue[0].text = route.sendsRaw ? first.raw : first.ai
+            guard case .notetaker(let name) = route else { fail(.noNotetaker); return }
+            queue[0].destination = .ddr(name)
             lastRoute = "Sent " + route.label
             pageReadyFor = nil
             return
@@ -199,12 +190,8 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
             shownForLogin = false
             startedAt = Date()
         case "ddr:missing":
-            if case .ddr(let name) = first.destination {
-                CollectivIQ.notify("JustSayIt – DDR not found", "No DDR called \(name) was found, so the notes go to a new CIQ chat instead.")
-                queue[0].destination = .chat
-                if !first.ai.isEmpty { queue[0].text = first.ai }
-                loadFresh(for: queue[0])
-            }
+            // Never sent anywhere else: the note waits and explains how to fix it.
+            fail(.noNotetaker)
         case "login":
             if !shownForLogin {
                 shownForLogin = true

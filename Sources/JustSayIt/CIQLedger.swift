@@ -3,7 +3,7 @@ import Foundation
 
 /// Why a note did not reach CollectivIQ, in words a person can act on.
 enum CIQFailure: String, Codable, CaseIterable {
-    case off, signedOut, offline, noResponse, couldNotStart
+    case off, signedOut, offline, noResponse, couldNotStart, noNotetaker
 
     var why: String {
         switch self {
@@ -12,6 +12,7 @@ enum CIQFailure: String, Codable, CaseIterable {
         case .offline: "CollectivIQ couldn't be reached. You may be offline."
         case .noResponse: "CollectivIQ didn't respond in time."
         case .couldNotStart: "The CollectivIQ window couldn't start."
+        case .noNotetaker: "No Notetaker DDR was found in your CollectivIQ account."
         }
     }
 
@@ -22,6 +23,7 @@ enum CIQFailure: String, Codable, CaseIterable {
         case .offline: "Check your internet connection. Just Say It retries by itself every few minutes."
         case .noResponse: "Just Say It retries by itself. If it keeps happening, click \u{201C}Open CollectivIQ\u{201D} to check the site."
         case .couldNotStart: "Quit and reopen Just Say It, then click \u{201C}Send waiting notes now\u{201D}."
+        case .noNotetaker: "Create a DDR called Notetaker in CollectivIQ Direct Messages, or type your DDR's exact name in \u{201C}Notetaker DDR name\u{201D}. Then click \u{201C}Send waiting notes now\u{201D}. Notes never go anywhere else."
         }
     }
 
@@ -29,7 +31,7 @@ enum CIQFailure: String, Codable, CaseIterable {
     var retryAfter: TimeInterval {
         switch self {
         case .off: 0   // retries run only while sending is on, so these go out as soon as it's turned on
-        case .signedOut: 900
+        case .signedOut, .noNotetaker: 900
         case .offline, .noResponse: 300
         case .couldNotStart: 600
         }

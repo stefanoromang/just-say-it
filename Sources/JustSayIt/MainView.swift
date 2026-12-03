@@ -922,7 +922,7 @@ struct DeliveryStatus: View {
                 }
                 .padding(10).background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
             } else if store.prefs.ciqEnabled {
-                Label(sender.isBusy ? "Sending to CollectivIQ…" : "All saved notes since this update reached CollectivIQ.", systemImage: sender.isBusy ? "arrow.up.circle" : "checkmark.seal.fill")
+                Label(sender.isBusy ? "Sending to your Notetaker DDR…" : "Every saved note reached your Notetaker DDR.", systemImage: sender.isBusy ? "arrow.up.circle" : "checkmark.seal.fill")
                     .font(.caption).foregroundStyle(.green)
             }
             HStack {
@@ -931,19 +931,14 @@ struct DeliveryStatus: View {
                         .disabled(!store.prefs.ciqEnabled || sender.isBusy)
                 }
                 if older > 0 {
-                    Button("Send \(older) older note\(older == 1 ? "" : "s")…") { delivery.confirmOlder = true }
+                    Button("Send \(older) older note\(older == 1 ? "" : "s") now") { delivery.sendUntried() }
                         .disabled(!store.prefs.ciqEnabled || sender.isBusy)
                 }
             }
             if older > 0 {
-                Text("Older notes were saved before Just Say It tracked delivery, so some may already be in CollectivIQ. They're only sent when you choose.")
+                Text("\(older) older note\(older == 1 ? " is" : "s are") going to your Notetaker DDR, 10 at a time while Just Say It is idle. Notes sent before this update may arrive a second time.")
                     .font(.caption2).foregroundStyle(.secondary)
             }
-        }
-        .confirmationDialog("Send \(older) older notes to CollectivIQ?", isPresented: $delivery.confirmOlder) {
-            Button("Send \(older) notes") { delivery.sendUntried() }
-        } message: {
-            Text("Each note goes to CollectivIQ by the same rule as new notes. Notes already sent before may arrive a second time.")
         }
         .onAppear { notes.refreshSaved() }
     }
@@ -956,7 +951,7 @@ struct CollectivIQPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Connect Just Say It to **CollectivIQ**. After every Note Taker recording, the transcript is sent to a new CollectivIQ chat **inside Just Say It**, with no browser needed.")
+            Text("Connect Just Say It to **CollectivIQ**. After every Note Taker recording, the transcript is sent to your **Notetaker DDR** from **inside Just Say It**, with no browser needed.")
                 .foregroundStyle(.secondary)
 
             GroupBox("1. Sign in to CollectivIQ") {
@@ -975,23 +970,21 @@ struct CollectivIQPane: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Toggle("Send every note to CollectivIQ automatically", isOn: $store.prefs.ciqEnabled)
                         .onChange(of: store.prefs.ciqEnabled) { if store.prefs.ciqEnabled { CIQDelivery.shared.retryDue() } }
-                    Text(store.prefs.ciqEnabled ? "✓ On: every saved note is sent. If one can't be sent, you'll see why, and it's retried by itself." : "Off: notes are only saved on this Mac. New notes saved while off are sent once you turn this on; older notes only when you choose.")
+                    Text(store.prefs.ciqEnabled ? "✓ On: every saved note, including older ones, goes to your Notetaker DDR. If one can't be sent, you'll see why, and it's retried by itself." : "Off: notes are only saved on this Mac. Once you turn this on, every note, including older ones, goes to your Notetaker DDR.")
                         .font(.caption).foregroundStyle(store.prefs.ciqEnabled ? .green : .secondary)
                     DeliveryStatus(store: store)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(6)
             }
 
-            GroupBox("Where your notes go (automatic, no questions)") {
+            GroupBox("Where your notes go") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("You have a DDR called **\(store.prefs.ciqDDRName.isEmpty ? "Notetaker" : store.prefs.ciqDDRName)** → the **raw transcript** goes there.", systemImage: "1.circle")
-                    Label("No Notetaker DDR, but another DDR (your assistant) → the **AI version** goes to it.", systemImage: "2.circle")
-                    Label("No DDR at all → the **AI version** goes to **CIQ Chat**, answered by **Gemini** and **Nemotron**.", systemImage: "3.circle")
+                    Label("Every note goes to your **\(CiqRoute.notetakerName(store.prefs.ciqDDRName))** DDR, as the **raw transcript**, exactly as heard. Nowhere else.", systemImage: "person.crop.square")
                     HStack {
                         Text("Notetaker DDR name")
                         TextField("Notetaker", text: $store.prefs.ciqDDRName).frame(maxWidth: 220)
                     }
-                    Text("Just Say It checks your DDRs in CollectivIQ each time it sends, so it adapts by itself when a DDR is added or removed.")
+                    Text("If that DDR isn't found, the note waits on this Mac and you'll see how to fix it. It is never sent to another DDR or chat.")
                         .font(.caption).foregroundStyle(.secondary)
                     if !sender.lastRoute.isEmpty {
                         Text("Last recording: \(sender.lastRoute)").font(.caption).foregroundStyle(.green)
@@ -1005,7 +998,7 @@ struct CollectivIQPane: View {
 
             GroupBox("3. Your prompt") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Placed before every note or transcript sent to CollectivIQ. Change it to anything you like.").font(.caption).foregroundStyle(.secondary)
+                    Text("Your Notetaker DDR gets the raw transcript and uses its own instructions, so this prompt is not sent. Keep it here to paste into the DDR's instructions if you want the same 16 sections.").font(.caption).foregroundStyle(.secondary)
                     TextEditor(text: $store.prefs.ciqPrompt)
                         .font(.callout).frame(height: 260)
                         .overlay(RoundedRectangle(cornerRadius: 4).stroke(.quaternary))
@@ -1018,7 +1011,7 @@ struct CollectivIQPane: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("Press **Right ⇧ three times** to start the Note Taker, and three times again to stop.", systemImage: "1.circle")
                     Label("The note is saved in Documents › Just Say It Notes.", systemImage: "2.circle")
-                    Label("It's sent right away, following the rule above – no questions.", systemImage: "3.circle")
+                    Label("It's sent right away to your Notetaker DDR – no questions.", systemImage: "3.circle")
                     Label("If you aren't signed in yet, sign in in that window, and the transcript is sent right after.", systemImage: "4.circle")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(6)

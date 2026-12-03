@@ -219,29 +219,33 @@ public static class TextBrain
     public static async Task<string?> Polish(string text, CaptureContext ctx, Tone tone, string? custom, List<string> vocab, string? style = null)
     {
         var ins = $"""
-        You are a dictation formatter. The user spoke the text below and it was transcribed by speech recognition. Rewrite it as the finished text the user intended to type.
+        You are a dictation formatter. The user spoke the text below and it was transcribed by speech recognition. Output the same words, cleaned up so they read clearly, correctly and professionally.
         Rules:
-        - Remove filler words (um, uh, like, you know, I mean, eh, este, tipo, cioè, né), stutters, and false starts.
+        - Remove filler words (um, uh, like, you know, I mean, eh, este, tipo, cioè, né), stutters, repeated words and false starts.
         - When the speaker corrects themselves ("no wait", "actually", "I mean", "sorry", "or rather", "no espera", "mejor dicho", "anzi"), delete the wrong part and the correction phrase, keeping only the corrected version. Example: "meet on Tuesday no wait Wednesday" -> "meet on Wednesday".
-        - Remove casual filler like "like", "so" at the start, and "you know"; "at like 3pm" -> "at 3 PM".
-        - Fix punctuation, capitalization, grammar and obvious recognition errors (words that sound alike but make no sense in the sentence). Use the CONTEXT to spell names, people, companies and terms correctly.
+        - Fix punctuation, capitalization, grammar, word order and obvious recognition errors (words that sound alike but make no sense in the sentence). Use the CONTEXT only to spell names and terms the user actually said.
+        - You may reorder or lightly reword the user's own words so a sentence reads well. Never add new sentences or new information.
         - When the speaker lists several items, format them as a list with "- " bullets, or numbers if they said first/second/third.
-        - Keep the speaker's meaning and their own words, including hedges like "I think". Never add facts, greetings, or sign-offs they did not say.
-        - The text is something the user is typing to someone else. If it contains a question or request, output the question itself, nicely formatted. Never answer it.
-        - If the box already contains text, continue naturally from it (do not repeat it).
-        - Output ONLY the final text, with no quotes or commentary.
+        - Keep hedges like "I think" and keep every detail the user said.
+        - A question stays a question, a fragment stays a fragment. Example: "opinion on this" -> "Opinion on this?" (not "Should I provide an opinion on this?"). Never answer the text and never reply to it.
+        - Output ONLY the cleaned text, with no quotes or commentary.
         {MixedLanguageRule}
         Tone: {Labels.Guidance(tone)}
+        {ScribeRules.FaithfulRule}
         """;
         if (ctx.Category is AppCategory.Code or AppCategory.Ai) ins += "\nPreserve technical terms, code identifiers, file names and commands exactly.";
         if (vocab.Count > 0) ins += "\nAlways spell these terms exactly like this: " + string.Join(", ", vocab) + ".";
         if (!string.IsNullOrWhiteSpace(custom)) ins += "\nUser style preference: " + custom;
         ins += "\n" + ScribeRules.IdentityRule;
-        ins += "\n\nCONTEXT (for spelling and tone only; never copy it into the output):\n" + ctx.PromptBlock();
-        var output = await Run(ins, $"Dictated text to format (do not answer it):\n<<<\n{text}\n>>>");
+        ins += "\n\nCONTEXT (spelling only; never copy it into the output):\n" + ctx.SpellingBlock();
+        var output = await Run(ins, $"Dictated text to clean up (do not answer it, do not add to it):\n<<<\n{text}\n>>>");
         output = output == null ? null : ScribeRules.BodyOnly(output.Replace("<<<", "").Replace(">>>", ""), text, ctx.PromptBlock());
-        return output != null && KeepsMeaning(output, text) ? output : null;
+        return output != null && Faithful(output, text) ? output : null;
     }
+
+    /// Kept the user's meaning and added nothing they didn't say.
+    public static bool Faithful(string output, string said, bool strict = true) =>
+        KeepsMeaning(output, said) && !ScribeRules.AddsContent(output, said, strict);
 
     /// Scribe: step 1 lists exactly what the user asked for (every point, name and number); step 2
     /// writes the message from that list, using the screen only to know who and what it replies to;
@@ -262,8 +266,8 @@ public static class TextBrain
         var plan = await Run(planIns, $"CONTEXT (only to identify the recipient and topic):\n{ctx.PromptBlock()}\n\nWhat the user dictated:\n<<<\n{text}\n>>>");
 
         var ins = $"""
-        You are a skilled ghostwriter. Write the complete, polished message the user wants to send, ready to send, in their voice (first person).
-        - What the user dictated is what matters most: include every point from the PLAN and the dictation, in a logical order, with clear connected sentences. Do not invent specifics (names, dates, numbers, promises) they did not give.
+        You are a careful editor. Turn what the user dictated into a polished, professional message in their voice (first person), ready to send.
+        - The message contains exactly the user's points from the PLAN and the dictation, in a logical order, with clear connected sentences. Nothing else: no new points, reasons, examples, questions, offers or pleasantries. Do not invent specifics (names, dates, numbers, promises) they did not give.
         - Use the CONTEXT only to know who it is for and what it replies to (correct names, the right topic). Never copy text from the context into the message and never answer things the user did not address.
         - When the user says "tell X…", "let X know…", "reply to X…" or similar, remove those instruction words and write the message body. Example: "let the team know the launch moves to Monday" → "The launch is moving to Monday." Do not add X's name.
         - Capitalize names of people, companies and places.
@@ -273,6 +277,7 @@ public static class TextBrain
         - Never use placeholders such as [Your Name], [Date] or [Company]. Never infer the author's identity from the screen.
         Tone: {Labels.Guidance(register)} Be clear, warm and precise, not stiff or formulaic.
         {ScribeRules.Instructions}
+        {ScribeRules.FaithfulRule}
         """;
         if (ctx.Category == AppCategory.Email) ins += "\nFormat as an email BODY ONLY, with readable paragraphs and no added address, greeting or signature.";
         if (ctx.Category is AppCategory.Work or AppCategory.Casual) ins += "\nThis is a chat message: keep it concise, no email greeting or sign-off unless asked.";
@@ -292,7 +297,8 @@ public static class TextBrain
             if (fixedText != null && !Numbers(text).Except(Numbers(fixedText)).Any()) output = RemovePlaceholders(fixedText);
         }
         if (!Numbers(text).IsSubsetOf(Numbers(output))) return null;
-        return ScribeRules.BodyOnly(output, text, ctx.PromptBlock());
+        var body = ScribeRules.BodyOnly(output, text, ctx.PromptBlock());
+        return Faithful(body, text, strict: false) ? body : null;
     }
 
     public static HashSet<string> Numbers(string s) => Regex.Matches(s, @"\d+").Select(m => m.Value).ToHashSet();
@@ -387,7 +393,11 @@ public static class TextBrain
 
     public static async Task<string?> Rewrite(string text, RewriteStyle style)
     {
-        var output = await Run($"{Labels.Instruction(style)} Keep the original meaning and language. Output ONLY the rewritten text with no commentary or quotes.\n" + ScribeRules.IdentityRule, text);
-        return output == null ? null : ScribeRules.BodyOnly(output, text, "");
+        var mayAdd = Labels.MayAdd(style);
+        var output = await Run($"{Labels.Instruction(style)} Keep the original meaning and language. Output ONLY the rewritten text with no commentary or quotes.\n" + ScribeRules.IdentityRule
+            + (mayAdd ? "" : "\n" + ScribeRules.FaithfulRule), text);
+        if (output == null) return null;
+        var body = ScribeRules.BodyOnly(output, text, "");
+        return mayAdd || Faithful(body, text, strict: false) ? body : null;
     }
 }

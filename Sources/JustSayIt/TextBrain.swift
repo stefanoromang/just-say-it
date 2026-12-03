@@ -167,19 +167,19 @@ enum TextBrain {
     static func polish(_ text: String, ctx: CaptureContext, tone: Tone, custom: String?, vocabulary: [String], style: String? = nil) async -> String? {
         let category = ctx.category
         var ins = """
-        You are a dictation formatter. The user spoke the text below and it was transcribed by speech recognition. Rewrite it as the finished text the user intended to type.
+        You are a dictation formatter. The user spoke the text below and it was transcribed by speech recognition. Output the same words, cleaned up so they read clearly, correctly and professionally.
         Rules:
-        - Remove filler words (um, uh, like, you know, I mean, eh, este, tipo, cioè, né), stutters, and false starts.
+        - Remove filler words (um, uh, like, you know, I mean, eh, este, tipo, cioè, né), stutters, repeated words and false starts.
         - When the speaker corrects themselves ("no wait", "actually", "I mean", "sorry", "or rather", "no espera", "mejor dicho", "anzi"), delete the wrong part and the correction phrase, keeping only the corrected version. Example: "meet on Tuesday no wait Wednesday" → "meet on Wednesday". Example: "send it to Mark sorry Mike" → "send it to Mike".
-        - Remove casual filler like "like", "so" at the start, and "you know"; "at like 3pm" → "at 3 PM".
-        - Fix punctuation, capitalization, grammar and obvious recognition errors (words that sound alike but make no sense in the sentence). Use the CONTEXT below to spell names, people, companies and terms correctly (for example, the name of the person in the email being replied to).
+        - Fix punctuation, capitalization, grammar, word order and obvious recognition errors (words that sound alike but make no sense in the sentence). Use the CONTEXT only to spell names and terms the user actually said.
+        - You may reorder or lightly reword the user's own words so a sentence reads well. Never add new sentences or new information.
         - When the speaker lists several items, format them as a list with "- " bullets, or numbers if they said first/second/third or counted.
-        - Keep the speaker's meaning and their own words, including hedges like "I think". Never add facts, greetings, or sign-offs they did not say.
-        - The text is something the user is typing to someone else. If it contains a question or request, output the question itself, nicely formatted. Never answer it.
-        - If the box already contains text, continue naturally from it (do not repeat it).
-        - Output ONLY the final text, with no quotes or commentary.
+        - Keep hedges like "I think" and keep every detail the user said.
+        - A question stays a question, a fragment stays a fragment. Example: "opinion on this" → "Opinion on this?" (not "Should I provide an opinion on this?"). Never answer the text and never reply to it.
+        - Output ONLY the cleaned text, with no quotes or commentary.
         \(mixedLanguageRule)
         Tone: \(tone.guidance)
+        \(ScribeRules.faithfulRule)
         """
         if category == .code || category == .ai {
             ins += "\nPreserve technical terms, code identifiers, file names and commands exactly."
@@ -189,18 +189,16 @@ enum TextBrain {
         }
         if let custom, !custom.isEmpty { ins += "\nUser style preference: " + custom }
         ins += "\n" + ScribeRules.identityRule
-        ins += "\n\nCONTEXT (for spelling and tone only; never copy it into the output):\n" + ctx.promptBlock(maxScreen: 900)
-        let prompt = "Dictated text to format (do not answer it):\n<<<\n\(text)\n>>>"
-        var out = await run(ins, prompt)
-        if out == nil, ctx.screenText != nil {
-            // Context too long for the model: retry without screen text.
-            var c2 = ctx; c2.screenText = nil
-            ins = ins.components(separatedBy: "\n\nCONTEXT")[0] + "\n\nCONTEXT (for spelling and tone only):\n" + c2.promptBlock()
-            out = await run(ins, prompt)
-        }
-        guard let out else { return nil }
+        ins += "\n\nCONTEXT (spelling only; never copy it into the output):\n" + ctx.spellingBlock()
+        let prompt = "Dictated text to clean up (do not answer it, do not add to it):\n<<<\n\(text)\n>>>"
+        guard let out = await run(ins, prompt) else { return nil }
         let cleaned = ScribeRules.bodyOnly(out.replacingOccurrences(of: "<<<", with: "").replacingOccurrences(of: ">>>", with: ""), dictated: text, context: ctx.promptBlock())
-        return keepsMeaning(cleaned, text) ? cleaned : nil
+        return faithful(cleaned, text) ? cleaned : nil
+    }
+
+    /// Kept the user's meaning and added nothing they didn't say.
+    static func faithful(_ out: String, _ said: String, strict: Bool = true) -> Bool {
+        keepsMeaning(out, said) && !ScribeRules.addsContent(out, said: said, strict: strict)
     }
 
     /// Scribe: writes the finished message from what the user said.
@@ -227,8 +225,8 @@ enum TextBrain {
 
         // 2. Write it.
         var ins = """
-        You are a skilled ghostwriter. Write the complete, polished message the user wants to send, ready to send, in their voice (first person).
-        - What the user dictated is what matters most: include every point from the PLAN and the dictation, in a logical order, with clear connected sentences. Do not invent specifics (names, dates, numbers, promises) they did not give.
+        You are a careful editor. Turn what the user dictated into a polished, professional message in their voice (first person), ready to send.
+        - The message contains exactly the user's points from the PLAN and the dictation, in a logical order, with clear connected sentences. Nothing else: no new points, reasons, examples, questions, offers or pleasantries. Do not invent specifics (names, dates, numbers, promises) they did not give.
         - Use the CONTEXT only to know who it is for and what it replies to (correct names, the right topic). Never copy text from the context into the message and never answer things the user did not address.
         - When the user says "tell X…", "let X know…", "reply to X…" or similar, remove those instruction words and write the message body. Example: "let the team know the launch moves to Monday" → "The launch is moving to Monday." Do not add X's name.
         - Capitalize names of people, companies and places.
@@ -238,6 +236,7 @@ enum TextBrain {
         - Never use placeholders such as [Your Name], [Date] or [Company]. Never infer the author's identity from the screen.
         Tone: \(register.guidance) Be clear, warm and precise, not stiff or formulaic.
         \(ScribeRules.instructions)
+        \(ScribeRules.faithfulRule)
         """
         if category == .email { ins += "\nFormat as an email BODY ONLY, with readable paragraphs and no added address, greeting or signature." }
         if category == .work || category == .casual { ins += "\nThis is a chat message: keep it concise, no email greeting or sign-off unless asked." }
@@ -267,7 +266,8 @@ enum TextBrain {
             }
         }
         guard numbers(in: text).isSubset(of: numbers(in: result)) else { return nil }
-        return ScribeRules.bodyOnly(result, dictated: text, context: ctx.promptBlock())
+        let body = ScribeRules.bodyOnly(result, dictated: text, context: ctx.promptBlock())
+        return faithful(body, text, strict: false) ? body : nil
     }
 
     /// Numbers (digits) in a text, for checking nothing was lost.
@@ -379,7 +379,9 @@ enum TextBrain {
 
     static func rewrite(_ text: String, style: RewriteStyle) async -> String? {
         let ins = "\(style.instruction) Keep the original meaning and language. Output ONLY the rewritten text with no commentary or quotes.\n" + ScribeRules.identityRule
+            + (style.mayAdd ? "" : "\n" + ScribeRules.faithfulRule)
         guard let output = await run(ins, text) else { return nil }
-        return ScribeRules.bodyOnly(output, dictated: text, context: "")
+        let body = ScribeRules.bodyOnly(output, dictated: text, context: "")
+        return style.mayAdd || faithful(body, text, strict: false) ? body : nil
     }
 }

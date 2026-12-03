@@ -25,15 +25,15 @@ Use it for emails, messages, rough drafts, interview notes, bilingual conversati
 
 Speech recognition runs **on your computer** after model setup. Smart writing also runs locally using the platform's available AI engine. Optional CollectivIQ delivery sends text to a separate service using your account; platform captions follow the meeting provider's own processing and permissions. Read [Privacy and local data](#privacy-and-local-data) before enabling recording or automatic delivery.
 
-## Downloads — version 3.0.3
+## Downloads — version 3.0.4
 
 | Platform | Recommended download | Installation |
 |---|---|---|
-| **Mac** | [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-mac-setup.pkg) · [App ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-mac.zip) | Apple silicon, macOS 26+. Package installs to `/Applications` and can request administrator authentication. |
-| **Windows** | [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe) · [Portable ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-win-x64-portable.zip) | Windows 10 2004+ / 11, x64. Per-user GUI setup; no terminal or administrator credentials requested. |
-| **Linux preview** | [Linux download bundle](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-linux-x64-download.tar.gz) | Debian 12+ / compatible Ubuntu, x86_64. Extract and run the included per-user setup; no sudo. |
+| **Mac** | [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.4/JustSayIt-3.0.4-mac-setup.pkg) · [App ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.4/JustSayIt-3.0.4-mac.zip) | Apple silicon, macOS 26+. Package installs to `/Applications` and can request administrator authentication. |
+| **Windows** | [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe) · [Portable ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.4/JustSayIt-3.0.4-win-x64-portable.zip) | Windows 10 2004+ / 11, x64. Per-user GUI setup; no terminal or administrator credentials requested. |
+| **Linux preview** | [Linux download bundle](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.4/JustSayIt-3.0.4-linux-x64-download.tar.gz) | Debian 12+ / compatible Ubuntu, x86_64. Extract and run the included per-user setup; no sudo. |
 
-[All release files](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.3) · [SHA-256 checksums](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-SHA256SUMS.txt) · [Release notes](docs/RELEASE-3.0.3.md) · [Changelog](CHANGELOG.md)
+[All release files](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.4) · [SHA-256 checksums](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.4/JustSayIt-3.0.4-SHA256SUMS.txt) · [Release notes](docs/RELEASE-3.0.4.md) · [Changelog](CHANGELOG.md)
 
 **Windows:** double-click the `.exe`, then choose **Install**. Do not download **Source code** for normal installation. If you see “Press any key”, you opened an old `.cmd`/`.ps1` launcher, not the compiled installer. [Installation help](windows/INSTALL.txt).
 
@@ -102,7 +102,7 @@ The workspace now follows the icon: **midnight blue, silver-edged panels, paper-
 - **Note Taker:** microphone and optional computer-audio transcription, a live window, source labels, local raw/smart text files and manual **End Note Taker**.
 - **Optional meeting context:** authorised Teams-web/Meet captions and exported VTT/SRT/TXT transcripts can supply platform speaker names alongside the local audio transcript. This is not unrestricted access to Teams data or automatic identity verification.
 - **Call and calendar assistance on Mac/Windows:** supported-call detection, calendar links and automatic note starts. Existing recordings are not stopped by the next calendar appointment or scheduled end time.
-- **Optional CollectivIQ handoff:** finish a note and automatically route text to a Notetaker DDR, another DDR or CIQ Chat according to the rule below. No per-recording choice dialog after setup.
+- **Optional CollectivIQ handoff:** finish a note and it goes automatically to your **Notetaker DDR**, as the raw transcript. Nowhere else. No per-recording choice dialog after setup.
 - **Midnight notebook design:** the supplied notebook/pen/microphone icon carries through the panels, silver edges and pink/cyan accents. Choose Violet, Ocean, Forest, Rose or Amber and System/Light/Dark appearance. Recording-status colours retain their meanings.
 - **Local organisation:** saved-title search, word/character counts and Mac/Windows dictation history/statistics. Mac/Windows saved notes can also be sorted and copied directly.
 - **Setup support:** model readiness and retry controls, diagnostics designed to omit transcripts/account content, and links to local support files. Review any files before sharing them.
@@ -176,9 +176,9 @@ Larger speech/AI models need more memory, disk space and processing time. The Wi
 
 ## Install on Mac
 
-**Double-click setup:** download the [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-mac-setup.pkg) for `/Applications`. End recordings and quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper.
+**Double-click setup:** download the [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.4/JustSayIt-3.0.4-mac-setup.pkg) for `/Applications`. End recordings and quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper.
 
-**App ZIP:** extract [JustSayIt-3.0.3-mac.zip](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.3/JustSayIt-3.0.3-mac.zip) and place the app in your chosen Applications folder. Keep one active copy so shortcuts and permissions refer to the intended installation.
+**App ZIP:** extract [JustSayIt-3.0.4-mac.zip](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.4/JustSayIt-3.0.4-mac.zip) and place the app in your chosen Applications folder. Keep one active copy so shortcuts and permissions refer to the intended installation.
 
 **Source / user-local installation:** the following route builds to `~/Applications` rather than using the system package. Read [install-mac.sh](install-mac.sh) before running a downloaded script. It requires Apple's Command Line Tools; installing those may involve a system prompt.
 
@@ -230,6 +230,8 @@ Recognition chooses a language phrase by phrase. Short switches, accents and noi
 
 Hold **⇧ Shift + your dictation key** and say what you want, like "tell Laura yes, we can move it to Tuesday at 10, the Madrid numbers are 48 thousand euros". Scribe preserves the details and writes the message body—not "Hi Laura", your name or a signature. Screen context explains the topic, not who to invent as sender/recipient. Explicitly dictated openings and names inside the message remain. It aims for natural professional wording, not padded AI boilerplate. Choose the tone in **Settings › Scribe tone**.
 
+**Only what you said.** Dictation types your own words, made clearer and more professional: fillers, false starts and grammar are fixed, nothing is added. If the AI adds a sentence, a question, an answer, a detail or a name you never said, its version is thrown away and your own cleaned-up words are typed instead. Cleanup no longer sees the screen text, only the spelling of names on it. Scribe and the "More formal", "More casual", "Shorter" and "Fix grammar" rewrites follow the same rule, with a little more room to connect sentences. "Make it longer", "Summarize" and "Enthusiastic" are asked to change the text, so they are exempt.
+
 The same no-invented-opening rule is enforced for ordinary AI cleanup, editing/translation and rewrites. Generated drafts are no longer reused as writing examples. Names inside the source text and speaker labels from meeting transcripts are not blanket-deleted. Review important amounts, dates and decisions before sending; speech/AI output is not infallible.
 
 ## Note Taker
@@ -274,7 +276,7 @@ A floating Mac/Windows window shows the **live transcript**, elapsed time and **
    - `… - Smart.txt`: the locally cleaned transcript, intended to retain speakers, facts and details
 
    Raw transcript text is saved progressively. This reduces exposure to a crash but is **not a guarantee of zero loss**: buffered speech, storage failure, abrupt power loss or failed recognition can still leave gaps. Raw text is not an audio recording and can itself contain recognition mistakes.
-4. **If CollectivIQ delivery is enabled:** completed text is routed automatically using the rule below—no Smart/Raw/Both question after each recording. Local files remain available independently of delivery.
+4. **If CollectivIQ delivery is enabled:** the raw transcript goes automatically to your Notetaker DDR—no Smart/Raw/Both question after each recording. Local files remain available independently of delivery.
 
 Find saved notes on the **Note Taker** page. Mac/Windows support title search, newest/oldest/title sorting and direct Copy, plus file-opening/folder controls. Search matches titles, not the full transcript. Direct note Copy has a 5 MB safety limit. Linux uses its saved-title search/file chooser. Back up the notes folder if the material matters.
 
@@ -284,12 +286,9 @@ After each recording, Just Say It can hand text to **CollectivIQ** through an em
 
 1. On the **CollectivIQ** page (Mac) or in the **Note Taker** tab (Windows), click **Sign in to CollectivIQ** and sign in with your own account. Choose **Remember me** if offered. Linux preview uses its CollectivIQ tab and delivery setting.
 2. Turn on **Send every note to CollectivIQ automatically**.
-3. When a recording stops, it's sent right away – no questions – following this rule, based on the DDRs you have in CollectivIQ:
-   - **You have a DDR called Notetaker** → the **raw, unpolished transcript** goes to it.
-   - **No Notetaker DDR, but another DDR (your assistant)** → the **AI version** (your prompt + the locally cleaned transcript when available, otherwise raw text) goes to the first one.
-   - **No DDR at all** → the **AI version** goes to a new **CIQ Chat**, requesting **Gemini + Nemotron together**.
+3. When a recording stops, it's sent right away – no questions – to your **Notetaker DDR**, as the **raw, unpolished transcript**, exactly as heard. Every note goes there and nowhere else.
 
-   Just Say It checks your DDRs every time it sends, so it adapts by itself when you add or remove one. The Notetaker name can be changed in the CollectivIQ settings.
+   If no DDR with that name is found, the note **is not sent to another DDR or chat**. It waits on your computer and the settings explain how to fix it (create a DDR called Notetaker, or type your DDR's exact name in **Notetaker DDR name**). The prompt in settings is not sent; your Notetaker DDR uses its own instructions, so paste the prompt there if you want the same 16 sections.
 4. A notification says your notes are **syncing and being processed inside CollectivIQ**, and another says when everything has been **sent**.
 
 ### When a note can't be sent
@@ -303,12 +302,13 @@ Just Say It remembers, for every saved note, whether CollectivIQ received it (in
 | CollectivIQ couldn't be reached (offline) | Check your internet connection | Every 5 minutes |
 | CollectivIQ didn't respond in time | Usually nothing; open CollectivIQ if it repeats | Every 5 minutes |
 | The CollectivIQ window couldn't start | Quit and reopen the app (Windows: repair WebView2) | Every 10 minutes |
+| No Notetaker DDR was found | Create a DDR called Notetaker, or type your DDR's exact name in **Notetaker DDR name** | Every 15 minutes |
 
 Waiting notes go out by themselves whenever the app is idle: never during a recording or dictation, up to 10 per try, and a note already confirmed sent is never resent. **Send waiting notes now** skips the wait.
 
-**Older notes:** notes saved before this version have no delivery record, so the app can't know if they reached CollectivIQ. They're counted as **older notes** and sent only when you click **Send N older notes…** and confirm, because some may already be there and would arrive twice.
+**Older notes:** notes saved before 3.0.3 have no delivery record. Since 3.0.4 they go to your Notetaker DDR by themselves too, 10 at a time while the app is idle, once sending is on. **Send N older notes now** sends them all at once. Notes you sent before 3.0.3 may arrive a second time.
 
-**Models and preview:** the Mac/Windows CIQ Chat automation attempts to select Gemini and Nemotron in the service's model selector before sending. With **Show a live preview while sending** on (the default), you can watch the handoff; turn it off for background delivery. This is app-side web automation, not a guarantee about current service UI, account entitlements or model responses. Sign-in expiry, changed page controls and network errors can interrupt it. Keep the local note and verify important delivery in CollectivIQ; do not assume a queued send was received.
+**Preview:** with **Show a live preview while sending** on (the default), you can watch the handoff; turn it off for background delivery. This is app-side web automation, not a guarantee about current service UI, account entitlements or model responses. Sign-in expiry, changed page controls and network errors can interrupt it. Keep the local note and verify important delivery in CollectivIQ; do not assume a queued send was received.
 
 The built-in prompt asks for a **16-section meeting analysis**: metadata, participants, how it started, the chronological flow, key points, decisions, open questions, risks, blockers, solutions, resolved issues, timelines, action items (Action → Owner → Due Date), key quotes, how it ended and an overall assessment. Mac/Windows let you edit the prompt or **Reset to the standard meeting prompt**. **Send my last note now** requests delivery of the most recent saved note; the raw transcript remains separately accessible on disk.
 
@@ -328,7 +328,7 @@ Microsoft Teams, Google Meet, Zoom, FaceTime, Cisco Webex, Slack Huddles, Discor
 - **Audio-activity heuristic, not a meeting API.** A supported app/browser must use the microphone for approximately three seconds before note-taking starts. The detector treats a call as over after approximately 45 seconds without qualifying owning-app microphone/output activity. Audio routing, long silence, permissions and browser attribution can cause missed or early/late detection; test your setup before relying on unattended recording.
 - **Calendar timing does not end a recording.** Notes are tied to the detected call or ended manually, not cut off at the appointment's scheduled finish. Muting alone need not stop a call while relevant activity continues, but the 45-second inactivity heuristic still applies.
 - **Call running long and the next meeting starts?** The first recording keeps going (the next meeting is not recorded on top of it). Press **End Note Taker** in the Note Taker window, the menu bar / tray menu or Meetings settings to finish it.
-- **Saved first, then optionally delivered.** When the detector ends a call or you press End Note Taker, text is finished and saved. If CollectivIQ is enabled, its automatic DDR/Chat routing rule runs without another question.
+- **Saved first, then optionally delivered.** When the detector ends a call or you press End Note Taker, text is finished and saved. If CollectivIQ is enabled, it goes to your Notetaker DDR without another question.
 - **Raw and smart stay separate.** Raw output preserves what the recogniser returned, not a promise of every spoken word. The smart pass aims to improve clarity without dropping details; preservation checks reduce some changes, but important names, amounts and decisions still need comparison with the original conversation.
 - **No immediate re-start after manual End.** A call you dismiss is ignored until the detector considers it finished. Opening a supported app/tab alone is not sufficient to trigger recording, but other microphone use can still confuse heuristics.
 - **On by default.** Change it in **Meetings › Record every live call automatically**, where you can turn each app on or off.
@@ -358,7 +358,7 @@ Then turn on **Join my calendar calls automatically**. Sign in to the meeting se
 
 **No administrator password requested by setup.** Installation is per-user. A managed work PC may still forbid unsigned/unapproved executable files; per-user installation does not override that policy.
 
-**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-3.0.3.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
+**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-3.0.4.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
 
 No PowerShell command is required. The old source launchers now only open the GUI download; they no longer execute an installation script or pause for Enter.
 
@@ -416,7 +416,7 @@ The app cannot check while closed or offline; it resumes when running again. Ins
 
 ## Debian / Linux preview
 
-**No-admin download:** `JustSayIt-3.0.3-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-3.0.3-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-3.0.3-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
+**No-admin download:** `JustSayIt-3.0.4-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-3.0.4-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-3.0.4-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
 
 This preview is **not full Mac/Windows parity**: start/end recordings manually and use Copy. No automatic call detection, calendar joining, screen context, global hold key, supported automatic insertion flow or learned dictionary yet. Writing Desk core tools and the logo-inspired light/dark theme are included. Release CI verified a non-root installation, bundled dependencies and GTK/WebKit startup, not real microphone hardware, desktop audio or live meetings. Mac remains the hands-on reference platform.
 
@@ -468,7 +468,7 @@ Fresh-install defaults and controls matter; upgrades preserve explicit choices:
 | A call was not detected or ended early | Detection relies on qualifying audio activity, not the calendar alone. Start notes manually and use End Note Taker; check service toggles, permissions and audio routing. |
 | Meeting does not auto-join | Check calendar permission/ICS validity, included calendars, the auto-join switch, sign-in and host admission. Opening a link cannot override a waiting room or company policy. |
 | Caption status stays Waiting | Enable captions, load/register the connector in the supported browser, show authorised meeting captions, start capture and confirm Just Say It is recording. Live selectors may need updates. |
-| CollectivIQ does not receive the note | Check the signed-in session, delivery switch, preview/status and destination; verify receipt in the service. The local `.txt` files are independent of the web handoff. |
+| CollectivIQ does not receive the note | Check the signed-in session, delivery switch, preview/status and that a Notetaker DDR exists; verify receipt in the service. The local `.txt` files are independent of the web handoff. |
 | Draft is missing after quitting | Writing Desk is not persistent. Reopen an exported `.txt`; unsaved scratchpad text cannot be promised recoverable. |
 | Managed PC blocks setup or model downloads | Ask IT to approve the app and required hosts. Per-user install does not bypass policy. |
 

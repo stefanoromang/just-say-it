@@ -39,6 +39,16 @@ struct CaptureContext {
         }
         return lines.joined(separator: "\n")
     }
+
+    /// Context for cleanup: only where the user is and how names on screen are spelled.
+    /// No screen or box text, so nothing from it can be copied into what the user said.
+    func spellingBlock() -> String {
+        var lines = ["App: \(appName) (\(category.label))"]
+        if let t = windowTitle, !t.isEmpty { lines.append("Window title: \(t.prefix(160))") }
+        let names = ContextReader.glossary(from: [selectedText, screenText].compactMap { $0 }.joined(separator: "\n"))
+        if !names.isEmpty { lines.append("Names and terms on screen (spelling reference only; never add them): " + names.prefix(40).joined(separator: ", ")) }
+        return lines.joined(separator: "\n")
+    }
 }
 
 @MainActor
