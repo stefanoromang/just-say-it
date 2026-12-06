@@ -42,6 +42,27 @@ public sealed class CiqDelivery
     }
 
     public void MarkSent(string note) { Ledger.MarkSent(note, DateTime.Now); Save(); }
+    public void MarkUnverified(string note) { Ledger.MarkUnverified(note, DateTime.Now); Save(); }
+    public int UnverifiedCount => Ledger.UnverifiedNotes(NoteNames()).Count;
+
+    /// CollectivIQ shows the note in the Notetaker DDR: it's saved there, so this PC's copies go to the Recycle Bin.
+    public void MarkConfirmed(string note)
+    {
+        Ledger.MarkConfirmed(note, DateTime.Now); Save();
+        var b = Path.Combine(NoteTaker.NotesDir, Path.GetFileNameWithoutExtension(note));
+        foreach (var path in new[] { b + ".txt", b + ".md", b + " - Raw.txt", b + " - Smart.txt" })
+            if (File.Exists(path))
+                try { Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(path, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); } catch (Exception) { }
+        Changed?.Invoke();
+    }
+
+    /// "Resend unconfirmed notes": sending again may duplicate one that is there.
+    public void ResendUnverified()
+    {
+        var names = Ledger.UnverifiedNotes(NoteNames());
+        foreach (var n in names) Ledger.Entries[n] = new CiqLedger.Entry { Failure = CiqFailure.NoResponse, FailedAt = DateTime.MinValue };
+        Save(); Send(names);
+    }
 
     public void MarkFailed(IReadOnlyCollection<string> notes, CiqFailure f)
     {
@@ -60,13 +81,14 @@ public sealed class CiqDelivery
     {
         if (!Store.Shared.Prefs.CiqEnabled || Busy) return;
         var names = NoteNames();
-        Send(Ledger.Due(names, DateTime.Now).Concat(Ledger.Untried(names)).Take(10));
+        var batch = Ledger.Due(names, DateTime.Now).Concat(Ledger.Untried(names)).Take(10).ToList();
+        if (batch.Count > 0) Send(batch); else Send(Ledger.ToConfirm(names).Take(10), checkOnly: true);
     }
 
     public void SendOwedNow() => Send(Ledger.Owed(NoteNames()));
     public void SendUntried() => Send(Ledger.Untried(NoteNames()));
 
-    void Send(IEnumerable<string> names)
+    void Send(IEnumerable<string> names, bool checkOnly = false)
     {
         // Never compete with a recording; owed notes wait for the next idle retry.
         if (!Store.Shared.Prefs.CiqEnabled || NoteTaker.Shared.IsRecording) return;
@@ -78,7 +100,7 @@ public sealed class CiqDelivery
             string? full = SafeRead(main);
             if (full == null) continue;
             var raw = (File.Exists(b + " - Raw.txt") ? SafeRead(b + " - Raw.txt") : null) ?? full;
-            CIQWindow.Shared.SendToNotetaker(CollectivIQ.RawMessage(Path.GetFileNameWithoutExtension(name), raw), name);
+            CIQWindow.Shared.SendToNotetaker(CollectivIQ.RawMessage(Path.GetFileNameWithoutExtension(name), raw), name, checkOnly);
         }
     }
 }

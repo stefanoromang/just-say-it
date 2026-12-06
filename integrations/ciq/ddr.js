@@ -1,4 +1,4 @@
-(function(msg, ddrName){
+(function(msg, ddrName, checkOnly){
   var S = window.__jsiddr || (window.__jsiddr = {});
   if (location.pathname.indexOf('/login') === 0) return 'login';
   function txt(e){ return (e && (e.innerText || e.textContent) || '').trim(); }
@@ -15,7 +15,20 @@
     if (!hit) return 'ddr:missing';
     S.clicked = Date.now(); hit.click(); return 'ddr:open';
   }
-  // 2. Paste into the DDR composer and press Send.
+  // 2. A unique first line ("RAW TRANSCRIPT ... – <note name>") showing in the conversation proves it's saved.
+  function flat(s){ return (s || '').replace(/\s+/g, ' ').trim(); }
+  var mark = flat(msg).slice(0, 160), unique = mark.length > 100;
+  // The first line names the note; the start of the transcript rules out notes with similar names.
+  function saved(){ return unique && flat(document.body.innerText).indexOf(mark) >= 0; }
+  if (!S.arrived) S.arrived = Date.now();
+  if (S.sentAt) {
+    if (saved()) return 'confirmed';
+    return Date.now() - S.sentAt > (unique ? 90000 : 3000) ? 'unverified' : 'wait';
+  }
+  if (Date.now() - S.arrived < 4000) return 'wait';  // let the conversation load
+  if (saved()) return 'confirmed';  // already there: never send twice
+  if (checkOnly) return Date.now() - S.arrived > 12000 ? 'unverified' : 'wait';
+  // 3. Paste into the DDR composer and press Send.
   var ta = document.querySelector('textarea[data-testid=ddr-composer-input]');
   if (!ta || ta.disabled) return 'wait';
   var b = document.querySelector('[data-testid=ddr-send-button]');

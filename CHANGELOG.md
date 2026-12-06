@@ -2,6 +2,12 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 3.0.5 – 2026-12-06
+
+- **Saved in CollectivIQ, then off your computer** (Mac, Windows, Linux preview). After Send, the app waits until the note appears in the Notetaker DDR conversation, matching its unique first line (now including the note's file name) and the start of its transcript. Only then are the note and its Raw/Smart copies moved to the Trash or Recycle Bin.
+- Notes already sent by earlier versions are checked without resending and trashed when found. A note already in the conversation is never sent twice.
+- A note not seen within 90 seconds stays on the computer, is not resent automatically, and can be resent with **Resend N unconfirmed notes**.
+
 ## 3.0.4 – 2026-12-03
 
 - **Dictation types only what you said** (Mac, Windows, Linux). Prompts now forbid adding sentences, questions, answers, details or names, and every AI result is checked against your words. Output that is much longer, adds several unspoken words or adds an unspoken name is rejected, and your own cleaned-up words are typed instead. Cleanup no longer receives screen or text-box content, only the spelling of names on screen.

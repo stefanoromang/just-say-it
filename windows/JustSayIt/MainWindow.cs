@@ -328,6 +328,7 @@ public sealed class MainWindow : Form
         var deliveryStatus = L("", null, null, 760);
         var sendWaiting = new Button { AutoSize = true };
         var sendOlder = new Button { AutoSize = true };
+        var resend = new Button { AutoSize = true };
         void RenderDelivery()
         {
             var d = CiqDelivery.Shared; int owed = d.OwedCount, older = d.UntriedCount;
@@ -340,10 +341,15 @@ public sealed class MainWindow : Form
             deliveryStatus.ForeColor = problem != null && (owed > 0 || !store.Prefs.CiqEnabled) ? Color.DarkOrange : AppTheme.Foreground;
             sendWaiting.Text = $"Send {owed} waiting note{(owed == 1 ? "" : "s")} now"; sendWaiting.Visible = owed > 0;
             sendOlder.Text = $"Send {older} older note{(older == 1 ? "" : "s")} now"; sendOlder.Visible = older > 0;
-            sendWaiting.Enabled = sendOlder.Enabled = store.Prefs.CiqEnabled && !CIQWindow.Sending;
+            int unverified = d.UnverifiedCount;
+            if (unverified > 0) deliveryStatus.Text += $"\n{unverified} note{(unverified == 1 ? " was" : "s were")} sent, but CollectivIQ didn't show {(unverified == 1 ? "it" : "them")} in your Notetaker DDR, so {(unverified == 1 ? "it stays" : "they stay")} on this PC. Check the DDR; resending may create a duplicate.";
+            deliveryStatus.Text += "\nOnce CollectivIQ shows a note in your Notetaker DDR, its files on this PC move to the Recycle Bin.";
+            resend.Text = $"Resend {unverified} unconfirmed note{(unverified == 1 ? "" : "s")}"; resend.Visible = unverified > 0;
+            sendWaiting.Enabled = sendOlder.Enabled = resend.Enabled = store.Prefs.CiqEnabled && !CIQWindow.Sending;
         }
         sendWaiting.Click += (_, _) => CiqDelivery.Shared.SendOwedNow();
         sendOlder.Click += (_, _) => CiqDelivery.Shared.SendUntried();
+        resend.Click += (_, _) => CiqDelivery.Shared.ResendUnverified();
         void OnDelivery() => Ui.Run(() => { if (!IsDisposed) RenderDelivery(); });
         CiqDelivery.Shared.Changed += OnDelivery; FormClosed += (_, _) => CiqDelivery.Shared.Changed -= OnDelivery;
         page.Enter += (_, _) => RenderDelivery();
@@ -366,7 +372,7 @@ public sealed class MainWindow : Form
         ciq.Controls.Add(ciqOn);
         ciq.Controls.Add(deliveryStatus);
         var deliveryRow = new FlowLayoutPanel { AutoSize = true };
-        deliveryRow.Controls.AddRange(new Control[] { sendWaiting, sendOlder });
+        deliveryRow.Controls.AddRange(new Control[] { sendWaiting, sendOlder, resend });
         ciq.Controls.Add(deliveryRow);
         ciq.Controls.Add(L("Where your notes go: every note goes to your Notetaker DDR, as the raw transcript, exactly as heard. Nowhere else.", null, Color.Black, 760));
         var ddrRow = new FlowLayoutPanel { AutoSize = true };

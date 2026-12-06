@@ -40,6 +40,8 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
         let id = UUID()
         /// Saved note file this message came from, so its delivery can be recorded.
         var note: String?
+        /// Already sent by an older version: only confirm it's in CollectivIQ, never resend.
+        var checkOnly = false
     }
     private var queue: [Item] = []
     /// The page shown is ready for the message at the front of the queue.
@@ -83,11 +85,11 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
     }
 
     /// Queues one recording for the Notetaker DDR, found once CollectivIQ is open (see CiqRoute.Route).
-    func sendToNotetaker(raw: String, note: String? = nil) {
+    func sendToNotetaker(raw: String, note: String? = nil, checkOnly: Bool = false) {
         // The same note is never queued twice in one batch.
         if let note, queue.contains(where: { $0.note == note }) { return }
         send([raw], to: .auto)
-        if let i = queue.lastIndex(where: { $0.destination == .auto && $0.text == raw }) { queue[i].note = note }
+        if let i = queue.lastIndex(where: { $0.destination == .auto && $0.text == raw }) { queue[i].note = note; queue[i].checkOnly = checkOnly }
     }
 
     /// Where the last recording went (shown in settings).
@@ -160,7 +162,7 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
         let js: String
         switch item.destination {
         case .chat: js = CollectivIQ.script(for: item.text)
-        case .ddr(let name): js = CollectivIQ.ddrScript(for: item.text, ddr: name)
+        case .ddr(let name): js = CollectivIQ.ddrScript(for: item.text, ddr: name, checkOnly: item.checkOnly)
         case .auto: js = CollectivIQ.routeScript(notetaker: CiqRoute.notetakerName(Store.shared.prefs.ciqDDRName))
         }
         inFlight = true
@@ -182,13 +184,19 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
             return
         }
         switch r {
+        case "sent" where first.destination == .chat:
+            done()
         case "sent":
+            // Pressed Send; keep watching the conversation until the note shows up.
             if let note = first.note { CIQDelivery.shared.markSent(note) }
-            queue.removeFirst()
-            sentCount += 1
-            if shownForLogin && !Store.shared.prefs.ciqShowPreview { hideAgain() }
-            shownForLogin = false
             startedAt = Date()
+        case "confirmed":
+            if let note = first.note { CIQDelivery.shared.markConfirmed(note) }
+            done()
+        case "unverified":
+            // Sent but not seen: the local copy stays, and it isn't resent automatically.
+            if let note = first.note { CIQDelivery.shared.markUnverified(note) }
+            done()
         case "ddr:missing":
             // Never sent anywhere else: the note waits and explains how to fix it.
             fail(.noNotetaker)
@@ -206,6 +214,14 @@ final class CIQSender: NSObject, WKNavigationDelegate, ObservableObject {
         default:
             break
         }
+    }
+
+    private func done() {
+        queue.removeFirst()
+        sentCount += 1
+        if shownForLogin && !Store.shared.prefs.ciqShowPreview { hideAgain() }
+        shownForLogin = false
+        startedAt = Date()
     }
 
     private func hideAgain() {

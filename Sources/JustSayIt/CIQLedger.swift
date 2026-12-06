@@ -41,9 +41,14 @@ enum CIQFailure: String, Codable, CaseIterable {
 /// Remembers, per saved note file, whether CollectivIQ received it. Stored on this Mac only.
 struct CIQLedger: Codable, Equatable {
     struct Entry: Codable, Equatable {
+        /// Send was pressed in CollectivIQ.
         var sent: Date?
+        /// The message was seen in the Notetaker DDR conversation, so the local copy can go.
+        var confirmed: Date?
         var failure: CIQFailure?
         var failedAt: Date?
+        /// Sent but never seen in the conversation; not resent automatically.
+        var unverified: Date?
     }
     var entries: [String: Entry] = [:]
 
@@ -52,13 +57,20 @@ struct CIQLedger: Codable, Equatable {
         return l
     }
 
-    mutating func markSent(_ note: String, at d: Date) { entries[note] = Entry(sent: d) }
+    mutating func markSent(_ note: String, at d: Date) { entries[note] = Entry(sent: d, confirmed: entries[note]?.confirmed) }
+    mutating func markConfirmed(_ note: String, at d: Date) { entries[note] = Entry(sent: entries[note]?.sent ?? d, confirmed: d) }
+    mutating func markUnverified(_ note: String, at d: Date) { entries[note, default: Entry(sent: d)].unverified = d }
     mutating func markFailed(_ note: String, _ f: CIQFailure, at d: Date) {
         guard entries[note]?.sent == nil else { return }
         entries[note] = Entry(sent: nil, failure: f, failedAt: d)
     }
 
     func isSent(_ note: String) -> Bool { entries[note]?.sent != nil }
+    func isConfirmed(_ note: String) -> Bool { entries[note]?.confirmed != nil }
+    /// Sent before saving was confirmed (older versions): checked once, and resent only if not found.
+    func toConfirm(among notes: [String]) -> [String] {
+        notes.filter { if let e = entries[$0] { return e.sent != nil && e.confirmed == nil && e.unverified == nil }; return false }
+    }
     /// Tried and not confirmed: these are owed and retried automatically.
     func owed(among notes: [String]) -> [String] { notes.filter { entries[$0] != nil && entries[$0]?.sent == nil } }
     /// Never tried (saved before this feature, or while sending was off).

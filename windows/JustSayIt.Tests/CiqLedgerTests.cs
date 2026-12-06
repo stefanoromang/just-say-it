@@ -23,6 +23,23 @@ public class CiqLedgerTests
     }
 
     [Fact]
+    public void SavedOnlyWhenSeenInTheDdr()
+    {
+        var l = new CiqLedger();
+        l.MarkSent("s.txt", T0);
+        Assert.False(l.IsConfirmed("s.txt"));
+        Assert.Equal(new[] { "s.txt" }, l.ToConfirm(new[] { "s.txt" }));
+        l.MarkConfirmed("s.txt", T0);
+        Assert.True(l.IsConfirmed("s.txt") && l.IsSent("s.txt"));
+        Assert.Empty(l.ToConfirm(new[] { "s.txt" }));
+        l.MarkSent("u.txt", T0); l.MarkUnverified("u.txt", T0);
+        Assert.Empty(l.ToConfirm(new[] { "u.txt" }));
+        Assert.Empty(l.Owed(new[] { "u.txt" }));
+        Assert.Equal(new[] { "u.txt" }, l.UnverifiedNotes(new[] { "u.txt" }));
+        Assert.Equal(new[] { "a.txt" }, CiqLedger.Load("{\"Entries\":{\"a.txt\":{\"Sent\":\"2026-11-30T12:00:00\"}}}").ToConfirm(new[] { "a.txt" }));
+    }
+
+    [Fact]
     public void SentNoteIsNeverOwedAgain()
     {
         var l = Sample();

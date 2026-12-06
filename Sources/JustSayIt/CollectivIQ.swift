@@ -46,14 +46,15 @@ enum CollectivIQ {
             if let note { CIQDelivery.shared.markFailed([note], .off) }
             return
         }
-        CIQSender.shared.sendToNotetaker(raw: rawMessage(title: title, raw: raw), note: note)
+        // The note's file name makes the first line unique, so its arrival can be confirmed.
+        CIQSender.shared.sendToNotetaker(raw: rawMessage(title: note.map { ($0 as NSString).deletingPathExtension } ?? title, raw: raw), note: note)
     }
 
     /// "Send my last note now": same rule.
     static func send(title: String?, transcript: String, note: String? = nil, force: Bool = false) {
         let p = Store.shared.prefs
         guard (p.ciqEnabled || force), !transcript.isEmpty else { return }
-        CIQSender.shared.sendToNotetaker(raw: rawMessage(title: title, raw: transcript), note: note)
+        CIQSender.shared.sendToNotetaker(raw: rawMessage(title: note.map { ($0 as NSString).deletingPathExtension } ?? title, raw: transcript), note: note)
     }
 
     static func showWindow(signIn: Bool = false) {
@@ -89,14 +90,15 @@ enum CollectivIQ {
 """#
 
     /// Opens a DDR's direct-message chat, pastes the message and presses Send.
-    static func ddrScript(for msg: String, ddr: String) -> String {
-        let data = (try? JSONSerialization.data(withJSONObject: [msg, ddr])) ?? Data("[\"\",\"\"]".utf8)
+    /// `checkOnly`: only look for the note in the conversation (notes sent by older versions), never send it.
+    static func ddrScript(for msg: String, ddr: String, checkOnly: Bool = false) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: [msg, ddr, checkOnly] as [Any])) ?? Data("[\"\",\"\",false]".utf8)
         let args = String(decoding: data, as: UTF8.self)
-        return "(" + ddrSteps + ")(" + args + "[0], " + args + "[1])"
+        return "(" + ddrSteps + ")(" + args + "[0], " + args + "[1], " + args + "[2])"
     }
 
     static let ddrSteps = #"""
-(function(msg, ddrName){
+(function(msg, ddrName, checkOnly){
   var S = window.__jsiddr || (window.__jsiddr = {});
   if (location.pathname.indexOf('/login') === 0) return 'login';
   function txt(e){ return (e && (e.innerText || e.textContent) || '').trim(); }
@@ -113,7 +115,20 @@ enum CollectivIQ {
     if (!hit) return 'ddr:missing';
     S.clicked = Date.now(); hit.click(); return 'ddr:open';
   }
-  // 2. Paste into the DDR composer and press Send.
+  // 2. A unique first line ("RAW TRANSCRIPT ... – <note name>") showing in the conversation proves it's saved.
+  function flat(s){ return (s || '').replace(/\s+/g, ' ').trim(); }
+  var mark = flat(msg).slice(0, 160), unique = mark.length > 100;
+  // The first line names the note; the start of the transcript rules out notes with similar names.
+  function saved(){ return unique && flat(document.body.innerText).indexOf(mark) >= 0; }
+  if (!S.arrived) S.arrived = Date.now();
+  if (S.sentAt) {
+    if (saved()) return 'confirmed';
+    return Date.now() - S.sentAt > (unique ? 90000 : 3000) ? 'unverified' : 'wait';
+  }
+  if (Date.now() - S.arrived < 4000) return 'wait';  // let the conversation load
+  if (saved()) return 'confirmed';  // already there: never send twice
+  if (checkOnly) return Date.now() - S.arrived > 12000 ? 'unverified' : 'wait';
+  // 3. Paste into the DDR composer and press Send.
   var ta = document.querySelector('textarea[data-testid=ddr-composer-input]');
   if (!ta || ta.disabled) return 'wait';
   var b = document.querySelector('[data-testid=ddr-send-button]');

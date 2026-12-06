@@ -44,7 +44,12 @@ public sealed class CiqLedger
 {
     public sealed class Entry
     {
+        /// Send was pressed in CollectivIQ.
         public DateTime? Sent { get; set; }
+        /// The message was seen in the Notetaker DDR conversation, so the local copy can go.
+        public DateTime? Confirmed { get; set; }
+        /// Sent but never seen in the conversation; not resent automatically.
+        public DateTime? Unverified { get; set; }
         [JsonConverter(typeof(JsonStringEnumConverter))] public CiqFailure? Failure { get; set; }
         public DateTime? FailedAt { get; set; }
     }
@@ -58,7 +63,19 @@ public sealed class CiqLedger
     }
     public string ToJson() => JsonSerializer.Serialize(this);
 
-    public void MarkSent(string note, DateTime at) => Entries[note] = new Entry { Sent = at };
+    public void MarkSent(string note, DateTime at) => Entries[note] = new Entry { Sent = at, Confirmed = Entries.TryGetValue(note, out var e) ? e.Confirmed : null };
+    public void MarkConfirmed(string note, DateTime at) => Entries[note] = new Entry { Sent = Entries.TryGetValue(note, out var e) && e.Sent != null ? e.Sent : at, Confirmed = at };
+    public void MarkUnverified(string note, DateTime at)
+    {
+        if (!Entries.TryGetValue(note, out var e)) Entries[note] = e = new Entry { Sent = at };
+        e.Unverified = at;
+    }
+    public bool IsConfirmed(string note) => Entries.TryGetValue(note, out var e) && e.Confirmed != null;
+    /// Sent before saving was confirmed (older versions): checked once, and resent only if not found.
+    public List<string> ToConfirm(IEnumerable<string> notes) =>
+        notes.Where(n => Entries.TryGetValue(n, out var e) && e.Sent != null && e.Confirmed == null && e.Unverified == null).ToList();
+    public List<string> UnverifiedNotes(IEnumerable<string> notes) =>
+        notes.Where(n => Entries.TryGetValue(n, out var e) && e.Unverified != null && e.Confirmed == null).ToList();
     public void MarkFailed(string note, CiqFailure f, DateTime at)
     {
         if (Entries.TryGetValue(note, out var e) && e.Sent != null) return;

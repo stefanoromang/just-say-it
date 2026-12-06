@@ -922,7 +922,7 @@ struct DeliveryStatus: View {
                 }
                 .padding(10).background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
             } else if store.prefs.ciqEnabled {
-                Label(sender.isBusy ? "Sending to your Notetaker DDR…" : "Every saved note reached your Notetaker DDR.", systemImage: sender.isBusy ? "arrow.up.circle" : "checkmark.seal.fill")
+                Label(sender.isBusy ? "Sending to your Notetaker DDR…" : "Every note is saved in your Notetaker DDR.", systemImage: sender.isBusy ? "arrow.up.circle" : "checkmark.seal.fill")
                     .font(.caption).foregroundStyle(.green)
             }
             HStack {
@@ -935,6 +935,15 @@ struct DeliveryStatus: View {
                         .disabled(!store.prefs.ciqEnabled || sender.isBusy)
                 }
             }
+            if delivery.unverifiedCount > 0 {
+                let n = delivery.unverifiedCount
+                Text("\(n) note\(n == 1 ? " was" : "s were") sent, but CollectivIQ didn't show \(n == 1 ? "it" : "them") in your Notetaker DDR, so \(n == 1 ? "it stays" : "they stay") on this Mac. Check the DDR; resending may create a duplicate.")
+                    .font(.caption2).foregroundStyle(.orange)
+                Button("Resend \(n) unconfirmed note\(n == 1 ? "" : "s")") { delivery.resendUnverified() }
+                    .disabled(!store.prefs.ciqEnabled || sender.isBusy)
+            }
+            Text("Once CollectivIQ shows a note in your Notetaker DDR, its files on this Mac move to the Trash.")
+                .font(.caption2).foregroundStyle(.secondary)
             if older > 0 {
                 Text("\(older) older note\(older == 1 ? " is" : "s are") going to your Notetaker DDR, 10 at a time while Just Say It is idle. Notes sent before this update may arrive a second time.")
                     .font(.caption2).foregroundStyle(.secondary)

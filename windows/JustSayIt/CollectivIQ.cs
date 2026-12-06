@@ -37,7 +37,8 @@ public static class CollectivIQ
         if (string.IsNullOrWhiteSpace(raw)) return;
         // Kept as owed while sending is off, so it goes out once it is turned on.
         if (!p.CiqEnabled) { if (note != null) Ui.Run(() => CiqDelivery.Shared.MarkFailed(new[] { note }, CiqFailure.Off)); return; }
-        Ui.Run(() => CIQWindow.Shared.SendToNotetaker(RawMessage(title, raw), note));
+        // The note's file name makes the first line unique, so its arrival can be confirmed.
+        Ui.Run(() => CIQWindow.Shared.SendToNotetaker(RawMessage(note == null ? title : Path.GetFileNameWithoutExtension(note), raw), note));
     }
 
     /// "Send my last note now": same rule.
@@ -45,7 +46,7 @@ public static class CollectivIQ
     {
         var p = Store.Shared.Prefs;
         if ((!p.CiqEnabled && !force) || string.IsNullOrWhiteSpace(transcript)) return;
-        Ui.Run(() => CIQWindow.Shared.SendToNotetaker(RawMessage(title, transcript), note));
+        Ui.Run(() => CIQWindow.Shared.SendToNotetaker(RawMessage(note == null ? title : Path.GetFileNameWithoutExtension(note), transcript), note));
     }
 
     /// Finds this person's Notetaker DDR ("route:missing" when there is none).
@@ -74,11 +75,12 @@ public static class CollectivIQ
         """;
 
     /// Opens a DDR's direct-message chat, pastes the message and presses Send.
-    public static string DdrScript(string msg, string ddr) =>
-        "(" + DdrSteps + ")(" + JsonSerializer.Serialize(msg) + ", " + JsonSerializer.Serialize(ddr) + ")";
+    /// checkOnly: only look for the note in the conversation (notes sent by older versions), never send it.
+    public static string DdrScript(string msg, string ddr, bool checkOnly = false) =>
+        "(" + DdrSteps + ")(" + JsonSerializer.Serialize(msg) + ", " + JsonSerializer.Serialize(ddr) + ", " + (checkOnly ? "true" : "false") + ")";
 
     const string DdrSteps = """
-        (function(msg, ddrName){
+        (function(msg, ddrName, checkOnly){
           var S = window.__jsiddr || (window.__jsiddr = {});
           if (location.pathname.indexOf('/login') === 0) return 'login';
           function txt(e){ return (e && (e.innerText || e.textContent) || '').trim(); }
@@ -95,7 +97,20 @@ public static class CollectivIQ
             if (!hit) return 'ddr:missing';
             S.clicked = Date.now(); hit.click(); return 'ddr:open';
           }
-          // 2. Paste into the DDR composer and press Send.
+          // 2. A unique first line ("RAW TRANSCRIPT ... – <note name>") showing in the conversation proves it's saved.
+          function flat(s){ return (s || '').replace(/\s+/g, ' ').trim(); }
+          var mark = flat(msg).slice(0, 160), unique = mark.length > 100;
+          // The first line names the note; the start of the transcript rules out notes with similar names.
+          function saved(){ return unique && flat(document.body.innerText).indexOf(mark) >= 0; }
+          if (!S.arrived) S.arrived = Date.now();
+          if (S.sentAt) {
+            if (saved()) return 'confirmed';
+            return Date.now() - S.sentAt > (unique ? 90000 : 3000) ? 'unverified' : 'wait';
+          }
+          if (Date.now() - S.arrived < 4000) return 'wait';
+          if (saved()) return 'confirmed';
+          if (checkOnly) return Date.now() - S.arrived > 12000 ? 'unverified' : 'wait';
+          // 3. Paste into the DDR composer and press Send.
           var ta = document.querySelector('textarea[data-testid=ddr-composer-input]');
           if (!ta || ta.disabled) return 'wait';
           var b = document.querySelector('[data-testid=ddr-send-button]');
@@ -195,19 +210,21 @@ public sealed class CIQWindow : Form
         public CiqRoute.Destination Destination = dest;
         /// Saved note file this message came from, so its delivery can be recorded.
         public string? Note;
+        /// Already sent by an older version: only confirm it's in CollectivIQ, never resend.
+        public bool CheckOnly;
     }
 
     /// Where the last recording went (shown in settings).
     public static string LastRoute { get; private set; } = "";
 
     /// Queues one recording for the Notetaker DDR, found once CollectivIQ is open.
-    public void SendToNotetaker(string raw, string? note = null)
+    public void SendToNotetaker(string raw, string? note = null, bool checkOnly = false)
     {
         // The same note is never queued twice in one batch.
         if (note != null && queue.Any(i => i.Note == note)) return;
         SendMessages(new List<string> { raw }, CiqRoute.Destination.Routed);
         var last = queue.LastOrDefault(i => i.Destination.Auto && i.Text == raw);
-        if (last != null) last.Note = note;
+        if (last != null) { last.Note = note; last.CheckOnly = checkOnly; }
     }
 
     /// Stops this batch and records why each queued note did not arrive (it is retried later).
@@ -340,7 +357,7 @@ public sealed class CIQWindow : Form
         string result;
         var dest = item.Destination;
         var js = dest.Auto ? CollectivIQ.RouteScript(CiqRoute.NotetakerName(Store.Shared.Prefs.CiqDdrName))
-            : dest.Ddr == null ? CollectivIQ.Script(item.Text) : CollectivIQ.DdrScript(item.Text, dest.Ddr);
+            : dest.Ddr == null ? CollectivIQ.Script(item.Text) : CollectivIQ.DdrScript(item.Text, dest.Ddr, item.CheckOnly);
         try { result = JsonSerializer.Deserialize<string>(await web.CoreWebView2.ExecuteScriptAsync(js)) ?? ""; }
         catch { return; }
         if (queue.Count == 0 || !ReferenceEquals(queue.Peek(), item)) return;
@@ -352,9 +369,16 @@ public sealed class CIQWindow : Form
             pageReadyFor = null;
             return;
         }
-        if (result == "sent")
+        if (result == "sent" && dest.Ddr != null)
         {
+            // Pressed Send; keep watching the conversation until the note shows up.
             if (item.Note != null) CiqDelivery.Shared.MarkSent(item.Note);
+            startedAt = DateTime.Now;
+        }
+        else if (result is "sent" or "confirmed" or "unverified")
+        {
+            if (item.Note != null && result == "confirmed") CiqDelivery.Shared.MarkConfirmed(item.Note);
+            if (item.Note != null && result == "unverified") CiqDelivery.Shared.MarkUnverified(item.Note);
             queue.Dequeue(); sent++;
             if (shownForLogin && !Store.Shared.Prefs.CiqShowPreview) { background = true; Hide(); }
             shownForLogin = false;

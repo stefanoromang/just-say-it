@@ -104,6 +104,18 @@ var passed = 0
     check("Delivery: record survives save and load", CIQLedger.decode(try? JSONEncoder().encode(led)) == led)
     check("Delivery: corrupt record loads empty", CIQLedger.decode(Data("not json".utf8)).entries.isEmpty && CIQLedger.decode(nil).entries.isEmpty)
     check("Delivery: notes saved while off go out once turned on", { var l = CIQLedger(); l.markFailed("x.txt", .off, at: t0); return l.due(among: ["x.txt"], now: t0) == ["x.txt"] }())
+    do {
+        var l = CIQLedger()
+        l.markSent("s.txt", at: t0)
+        check("Saved: sent but not yet seen is not confirmed", !l.isConfirmed("s.txt") && l.toConfirm(among: ["s.txt"]) == ["s.txt"])
+        l.markConfirmed("s.txt", at: t0)
+        check("Saved: seen in the DDR is confirmed and keeps its send time", l.isConfirmed("s.txt") && l.isSent("s.txt") && l.toConfirm(among: ["s.txt"]).isEmpty)
+        l.markSent("u.txt", at: t0); l.markUnverified("u.txt", at: t0)
+        check("Saved: unverified is never checked or resent automatically", l.toConfirm(among: ["u.txt"]).isEmpty && l.owed(among: ["u.txt"]).isEmpty && !l.isConfirmed("u.txt"))
+        check("Saved: old records without confirmation still load", CIQLedger.decode(Data(#"{"entries":{"a.txt":{"sent":1}}}"#.utf8)).toConfirm(among: ["a.txt"]) == ["a.txt"])
+        let ciqSource = (try? String(contentsOf: storyURL.deletingLastPathComponent().appendingPathComponent("../Sources/JustSayIt/CollectivIQ.swift"), encoding: .utf8)) ?? ""
+        check("Saved: page script confirms by the note's unique first line and never resends a check", ciqSource.contains("return 'confirmed'") && ciqSource.contains("if (checkOnly)") && ciqSource.contains("already there: never send twice"))
+    }
     for f in CIQFailure.allCases { check("Delivery: \(f.rawValue) explains why and how to fix", !f.why.isEmpty && f.fix.count > 20 && f.retryAfter >= 0) }
     check("Update preflight allows source install", UpdatePreflight.blocker(hasBuildTools: true, installFolderWritable: true) == nil)
     check("Update preflight explains missing build tools", UpdatePreflight.blocker(hasBuildTools: false, installFolderWritable: true)?.contains("Command Line Tools") == true)

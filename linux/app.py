@@ -22,7 +22,7 @@ import uuid
 import gi
 gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
-from gi.repository import Gtk, GLib, WebKit2, Gdk
+from gi.repository import Gtk, GLib, WebKit2, Gdk, Gio
 from core import VERSION, REPO, DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, FAITHFUL_RULE, adds_content, scribe_body
 from appearance import PALETTES, MODES, css
 from writing_desk import WritingDesk
@@ -337,7 +337,8 @@ class App(Gtk.Application):
                 atomic(self.path.with_name(self.path.stem + ' - Smart.txt'), smart)
                 GLib.idle_add(lambda: self.buffer.set_text(smart if self.mode != 'notes' else text))
                 if self.mode == 'notes' and self.prefs['ciq'] and text.strip():
-                    GLib.idle_add(self.enqueue, 'RAW TRANSCRIPT (exactly as heard)\n\n' + text)
+                    # The note's file name makes the first line unique, so its arrival can be confirmed.
+                    GLib.idle_add(self.enqueue, 'RAW TRANSCRIPT (exactly as heard) – ' + self.path.stem + '\n\n' + text, self.path)
                 self.status('Saved to ' + str(self.path))
                 shutil.rmtree(self.work)
             except Exception as error:
@@ -423,8 +424,8 @@ class App(Gtk.Application):
         if not self.loading:
             self.web.run_javascript("window.__jsi=undefined;window.__jsiddr=undefined;window.__jsiroute=undefined", None, None, None)
 
-    def enqueue(self, raw):
-        self.queue.append({'destination': 'auto', 'text': raw, 'started': time.time()})
+    def enqueue(self, raw, path=None):
+        self.queue.append({'destination': 'auto', 'text': raw, 'path': path, 'started': time.time()})
         if len(self.queue) == 1: self.loading = True; self.web.load_uri('https://collectiviq.ai/chat')
         return False
 
@@ -433,7 +434,7 @@ class App(Gtk.Application):
         if time.time() - item['started'] > 900:
             self.status('CollectivIQ timed out; notes remain saved locally.'); self.queue.pop(0); return
         if item['destination'] == 'auto': js = '(' + (ROOT / 'ciq/route.js').read_text() + ')("Notetaker")'
-        else: js = '(' + (ROOT / 'ciq/ddr.js').read_text() + ')(' + json.dumps(item['text']) + ',' + json.dumps(item['destination']) + ')'
+        else: js = '(' + (ROOT / 'ciq/ddr.js').read_text() + ')(' + json.dumps(item['text']) + ',' + json.dumps(item['destination']) + ',false)'
         self.js_busy = True
         def result(web, async_result, _):
             self.js_busy = False
@@ -444,13 +445,23 @@ class App(Gtk.Application):
                     item['destination'] = route(value)
                     if item['destination'] is None: self.missing_notetaker(); return
                     self.loading = True; web.load_uri('https://collectiviq.ai/chat')
-                elif value == 'sent':
-                    self.queue.pop(0); self.status('Sent to CollectivIQ')
+                elif value == 'sent': item['started'] = time.time(); self.status('Sent; checking it is saved in your Notetaker DDR…')
+                elif value in ('confirmed', 'unverified'):
+                    self.queue.pop(0)
+                    if value == 'confirmed' and item.get('path'):
+                        self.trash_note(item['path']); self.status('Saved in your Notetaker DDR; local copy moved to the Trash')
+                    else: self.status('Sent, but not seen in your Notetaker DDR; the note stays on this computer')
                     if self.queue: self.loading = True; web.load_uri('https://collectiviq.ai/chat')
                 elif value == 'ddr:missing': self.missing_notetaker()
                 elif value == 'login': self.tabs.set_current_page(2); self.window.present(); self.status('Sign in to CollectivIQ to finish sending.')
             except GLib.Error as error: self.status('CollectivIQ page unavailable: ' + str(error))
         self.web.run_javascript(js, None, result, None)
+
+    def trash_note(self, path):
+        for p in (path, path.with_name(path.stem + ' - Raw.txt'), path.with_name(path.stem + ' - Smart.txt')):
+            if p.exists():
+                try: Gio.File.new_for_path(str(p)).trash(None)
+                except GLib.Error as error: self.status('Could not move to Trash: ' + str(error))
 
     def missing_notetaker(self):
         # Never sent anywhere else; the note stays saved locally.
