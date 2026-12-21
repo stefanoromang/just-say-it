@@ -5,6 +5,10 @@ All notable changes to **Just Say It**, an original app designed and built by **
 ## 3.0.6 – 2026-12-21
 
 - **New icon** on Mac, Windows and Linux: just the notebook, pen and microphone from the same artwork, on a clear background. The square tile and the small caption are gone, so it reads at tray and taskbar sizes.
+- **Faster text.** The on-device AI wakes up while you speak instead of after (first dictation measured at 0.6s instead of 1.6s on the test Mac). A short English enhanced-writing message is written in one pass (0.7s instead of 2.1s). Windows starts the microphone before it looks at the window, and no longer waits up to 1.5s for the screen read.
+- **Enhanced writing in Spanish, Portuguese and Italian** stays in the language you spoke and drops "dile a Laura que…" the way English drops "tell Laura…". Before, a Spanish message could come back empty or in English.
+- **Notes reach CollectivIQ sooner.** The raw note is sent as soon as the recording ends, instead of after the AI cleanup and summary (about 19 seconds per 10,000 characters, a minute or more for a long meeting).
+- **Easier first screen** (Mac and Windows): a three-step "Start here" at the top. On Mac the setup checklist folds away once everything is granted.
 - **Mac fix:** a "Just Say It Notes" folder that is a link to another location could not be listed, so the app saw no saved notes and never checked or sent older ones. The folder is now resolved first.
 - First public release of the 3.0.5 changes below (3.0.5 was installed locally but never published).
 

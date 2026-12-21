@@ -60,7 +60,7 @@ struct MainView: View {
             ScrollView {
                 Group {
                     switch ui.pane {
-                    case .home: HomePane(c: c, store: store)
+                    case .home: HomePane(c: c, store: store, ui: ui)
                     case .desk: WritingDesk(store: store, model: desk)
                     case .notes: NotesPane(store: store)
                     case .meetings: MeetingsPane(store: store)
@@ -100,6 +100,7 @@ struct MainView: View {
 struct HomePane: View {
     @ObservedObject var c: Controller
     @ObservedObject var store: Store
+    @ObservedObject var ui: UIState
     @ObservedObject var notes = NoteTaker.shared
 
     var wpm: Int {
@@ -128,20 +129,21 @@ struct HomePane: View {
 
             Rectangle().fill(BrandStyle.spectrum).frame(height: 2).accessibilityHidden(true)
 
-            ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 14) {
-                shortcut(title: "Dictate", icon: "mic", keys: store.prefs.hotkey.label, detail: "Hold, speak, release. Text where you need it.")
-                shortcut(title: "Enhanced writing", icon: "sparkles", keys: "⇧ Shift + " + store.prefs.hotkey.label, detail: "Clear, natural wording. No invented greeting.")
-            }
-            VStack(spacing: 14) {
-                shortcut(title: "Dictate", icon: "mic", keys: store.prefs.hotkey.label, detail: "Hold, speak, release. Text where you need it.")
-                shortcut(title: "Enhanced writing", icon: "sparkles", keys: "⇧ Shift + " + store.prefs.hotkey.label, detail: "Clear, natural wording. No invented greeting.")
-            }
+            GroupBox("Start here") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Click where you want to type.", systemImage: "1.circle.fill")
+                    Label("Hold **\(store.prefs.hotkey.label)** and speak.", systemImage: "2.circle.fill")
+                    Label("Let go. Your words are typed for you.", systemImage: "3.circle.fill")
+                    Text("For a polished message, hold ⇧ Shift + \(store.prefs.hotkey.label) instead. For meeting notes, press Right Shift three times.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .font(.title3).frame(maxWidth: .infinity, alignment: .leading).padding(8)
             }
 
             LanguageOverview(store: store, c: c)
 
-            GroupBox("Device readiness") {
+            // Once everything needed is granted this folds away, so the screen stays short.
+            DisclosureGroup(c.micGranted && c.axGranted && c.modelReady ? "Device readiness: all set" : "Device readiness: finish setup", isExpanded: $ui.showReadiness) {
                 VStack(alignment: .leading, spacing: 10) {
                     PermRow(ok: c.micGranted, title: "Microphone", detail: "To hear you") { c.requestMic() }
                     PermRow(ok: c.axGranted, title: "Accessibility", detail: "To type into other apps and use the hotkey") {
@@ -198,18 +200,10 @@ struct HomePane: View {
                 }
             }
         }
+        // Everything needed is granted: fold the setup rows so the three steps stay near the top.
+        .onAppear { if c.micGranted && c.axGranted && c.modelReady { ui.showReadiness = false } }
     }
 
-    private func shortcut(title: String, icon: String, keys: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Image(systemName: icon).font(.title2).foregroundStyle(icon == "mic" ? BrandStyle.cyan : BrandStyle.pink)
-                .frame(width: 42, height: 42).background(BrandStyle.editor, in: RoundedRectangle(cornerRadius: 12))
-            Text(title).font(.title3.weight(.semibold))
-            Text(keys).font(.system(.callout, design: .monospaced).weight(.medium))
-            Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        }.frame(minWidth: 210, maxWidth: .infinity, alignment: .leading).padding(20)
-             .modifier(BrandPanel())
-    }
 }
 
 struct LanguageOverview: View {
@@ -644,6 +638,8 @@ final class UIState: ObservableObject {
     @Published var search = ""
     @Published var busy = false
     @Published var locales: [Locale] = []
+    /// Home: the setup rows are open until everything needed is granted.
+    @Published var showReadiness = true
 }
 
 // MARK: Note Taker

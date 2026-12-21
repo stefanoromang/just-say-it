@@ -145,10 +145,7 @@ public sealed class Controller : IDisposable
             if (Card.Visible) Card.Hide();
             scribe = isScribe;
             startedAt = DateTime.Now;
-            ctx = ContextReader.Capture();
-            LastContext = Describe(ctx);
-            var hwnd = ctx.Window;
-            screenTask = store.Prefs.UseScreenContext ? Task.Run(() => ScreenReader.Read(hwnd)) : null;
+            // The microphone starts first, so the first words aren't lost while the app looks at the window.
             try { Transcriber.Start(); }
             catch (Exception e)
             {
@@ -156,6 +153,10 @@ public sealed class Controller : IDisposable
                 Hotkeys.Reset();
                 return;
             }
+            ctx = ContextReader.Capture();
+            LastContext = Describe(ctx);
+            var hwnd = ctx.Window;
+            screenTask = store.Prefs.UseScreenContext ? Task.Run(() => ScreenReader.Read(hwnd)) : null;
             Sound(true);
             // Wake the local AI while the user talks, so the text isn't held up by it loading afterwards.
             _ = TextBrain.Prewarm();

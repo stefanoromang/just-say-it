@@ -2,6 +2,13 @@
 
 **New icon.** Just the notebook, pen and microphone, on a clear background. The square tile and the small caption are gone, so it's easy to recognize in the Dock, the taskbar and the tray.
 
+**Faster, and easier to start.**
+
+- Your text appears sooner: the AI wakes up while you speak, and a short polished message is written in one pass.
+- Enhanced writing in Spanish, Portuguese and Italian stays in the language you spoke.
+- Meeting notes go to CollectivIQ as soon as the recording ends, before the AI cleanup.
+- The first screen is now three steps: click where you want to type, hold the key and speak, let go.
+
 **Saved in CollectivIQ, then off your computer.**
 
 - After pressing Send, Just Say It waits until the note shows up in your Notetaker DDR conversation. It matches the note's first line, which includes its file name, and the start of its transcript.

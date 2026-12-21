@@ -88,6 +88,13 @@ public sealed class MainWindow : Form
         f.Controls.Add(L("YOUR VOICE WORKSPACE", Small, AppTheme.Accent));
         f.Controls.Add(L("Speak freely. Write clearly.", H1));
         f.Controls.Add(L("Local speech, thoughtful writing and meeting notes in one workspace.", null, Color.DimGray));
+        var startHere = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
+        var key = Labels.Of(store.Prefs.Hotkey);
+        startHere.Controls.Add(L($"1.  Click where you want to type.", H2, null, 760));
+        startHere.Controls.Add(L($"2.  Hold {key} and speak.", H2, null, 760));
+        startHere.Controls.Add(L($"3.  Let go. Your words are typed for you.", H2, null, 760));
+        startHere.Controls.Add(L($"For a polished message, hold Shift + {key} instead. For meeting notes, press Right Shift three times.", Small, Color.DimGray, 760));
+        f.Controls.Add(Group("Start here", startHere));
         var languagePanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         var selectedLanguages = L("", H2);
         void RenderLanguages() => selectedLanguages.Text = string.Join("  +  ", store.Prefs.SpokenLanguages().Select(code => code == "en" ? "English" : code == "es" ? "Español" : code));
@@ -97,20 +104,6 @@ public sealed class MainWindow : Form
         languagePanel.Controls.Add(selectedLanguages);
         languagePanel.Controls.Add(L("English + Spanish are selected for new installations. Speak either without switching; short mixed phrases can still be misrecognised.", Small, Color.DimGray));
         f.Controls.Add(Group("Languages in sync", languagePanel));
-        if (Story.Bundled() is { } story)
-        {
-            var storyPanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
-            storyPanel.Controls.Add(L(story.Subtitle, Small, Color.DimGray, 760));
-            foreach (var s in story.Steps)
-            {
-                storyPanel.Controls.Add(L($"{s.Number}.  {s.Headline}", H2, null, 760));
-                storyPanel.Controls.Add(L(s.Body, null, Color.DimGray, 760));
-                storyPanel.Controls.Add(L(s.Tagline, H2, AppTheme.Accent, 760));
-            }
-            storyPanel.Controls.Add(L(story.CallToAction, H2, null, 760));
-            f.Controls.Add(Group(story.Title, storyPanel));
-        }
-
         var setup = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         modelLabel = L("", null, null, 760);
         aiLabel = L("", null, null, 760);
@@ -141,7 +134,21 @@ public sealed class MainWindow : Form
             "Rewrite · Ctrl+Alt+R (more styles in the tray menu).",
             "Meeting notes · Right Shift three times to start or stop.",
         }) how.Controls.Add(L(line, null, null, 760));
-        f.Controls.Add(Group("How to use", how));
+        f.Controls.Add(Group("More shortcuts", how));
+        if (Story.Bundled() is { } story)
+        {
+            var storyPanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
+            storyPanel.Controls.Add(L(story.Subtitle, Small, Color.DimGray, 760));
+            foreach (var s in story.Steps)
+            {
+                storyPanel.Controls.Add(L($"{s.Number}.  {s.Headline}", H2, null, 760));
+                storyPanel.Controls.Add(L(s.Body, null, Color.DimGray, 760));
+                storyPanel.Controls.Add(L(s.Tagline, H2, AppTheme.Accent, 760));
+            }
+            storyPanel.Controls.Add(L(story.CallToAction, H2, null, 760));
+            f.Controls.Add(Group(story.Title, storyPanel));
+        }
+
 
         statsLabel = L("", H2);
         f.Controls.Add(statsLabel);
