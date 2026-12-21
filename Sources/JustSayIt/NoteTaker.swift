@@ -46,7 +46,8 @@ final class NoteTaker: ObservableObject {
         let d = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Just Say It Notes", isDirectory: true)
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
-        return d
+        // The folder may be a link to another place; a linked folder can't be listed until it's resolved.
+        return d.resolvingSymlinksInPath()
     }
 
     private let engine = AVAudioEngine()

@@ -3,7 +3,7 @@
 ; https://github.com/stefanoromang/just-say-it
 
 #define AppName "Just Say It"
-#define AppVersion "3.0.5"
+#define AppVersion "3.0.6"
 #define AppPublisher "Stefano Roman Gunness"
 #define AppURL "https://github.com/stefanoromang/just-say-it"
 #define AppExe "JustSayIt.exe"

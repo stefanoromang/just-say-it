@@ -25,15 +25,15 @@ Use it for emails, messages, rough drafts, interview notes, bilingual conversati
 
 Speech recognition runs **on your computer** after model setup. Smart writing also runs locally using the platform's available AI engine. Optional CollectivIQ delivery sends text to a separate service using your account; platform captions follow the meeting provider's own processing and permissions. Read [Privacy and local data](#privacy-and-local-data) before enabling recording or automatic delivery.
 
-## Downloads — version 3.0.5
+## Downloads — version 3.0.6
 
 | Platform | Recommended download | Installation |
 |---|---|---|
-| **Mac** | [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.5/JustSayIt-3.0.5-mac-setup.pkg) · [App ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.5/JustSayIt-3.0.5-mac.zip) | Apple silicon, macOS 26+. Package installs to `/Applications` and can request administrator authentication. |
-| **Windows** | [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe) · [Portable ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.5/JustSayIt-3.0.5-win-x64-portable.zip) | Windows 10 2004+ / 11, x64. Per-user GUI setup; no terminal or administrator credentials requested. |
-| **Linux preview** | [Linux download bundle](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.5/JustSayIt-3.0.5-linux-x64-download.tar.gz) | Debian 12+ / compatible Ubuntu, x86_64. Extract and run the included per-user setup; no sudo. |
+| **Mac** | [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.6/JustSayIt-3.0.6-mac-setup.pkg) · [App ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.6/JustSayIt-3.0.6-mac.zip) | Apple silicon, macOS 26+. Package installs to `/Applications` and can request administrator authentication. |
+| **Windows** | [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe) · [Portable ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.6/JustSayIt-3.0.6-win-x64-portable.zip) | Windows 10 2004+ / 11, x64. Per-user GUI setup; no terminal or administrator credentials requested. |
+| **Linux preview** | [Linux download bundle](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.6/JustSayIt-3.0.6-linux-x64-download.tar.gz) | Debian 12+ / compatible Ubuntu, x86_64. Extract and run the included per-user setup; no sudo. |
 
-[All release files](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.5) · [SHA-256 checksums](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.5/JustSayIt-3.0.5-SHA256SUMS.txt) · [Release notes](docs/RELEASE-3.0.5.md) · [Changelog](CHANGELOG.md)
+[All release files](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.6) · [SHA-256 checksums](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.6/JustSayIt-3.0.6-SHA256SUMS.txt) · [Release notes](docs/RELEASE-3.0.6.md) · [Changelog](CHANGELOG.md)
 
 **Windows:** double-click the `.exe`, then choose **Install**. Do not download **Source code** for normal installation. If you see “Press any key”, you opened an old `.cmd`/`.ps1` launcher, not the compiled installer. [Installation help](windows/INSTALL.txt).
 
@@ -176,9 +176,9 @@ Larger speech/AI models need more memory, disk space and processing time. The Wi
 
 ## Install on Mac
 
-**Double-click setup:** download the [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.5/JustSayIt-3.0.5-mac-setup.pkg) for `/Applications`. End recordings and quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper.
+**Double-click setup:** download the [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.6/JustSayIt-3.0.6-mac-setup.pkg) for `/Applications`. End recordings and quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper.
 
-**App ZIP:** extract [JustSayIt-3.0.5-mac.zip](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.5/JustSayIt-3.0.5-mac.zip) and place the app in your chosen Applications folder. Keep one active copy so shortcuts and permissions refer to the intended installation.
+**App ZIP:** extract [JustSayIt-3.0.6-mac.zip](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.6/JustSayIt-3.0.6-mac.zip) and place the app in your chosen Applications folder. Keep one active copy so shortcuts and permissions refer to the intended installation.
 
 **Source / user-local installation:** the following route builds to `~/Applications` rather than using the system package. Read [install-mac.sh](install-mac.sh) before running a downloaded script. It requires Apple's Command Line Tools; installing those may involve a system prompt.
 
@@ -309,7 +309,7 @@ Waiting notes go out by themselves whenever the app is idle: never during a reco
 
 **Saved in CollectivIQ, then removed from your computer (3.0.5).** After pressing Send, Just Say It waits until the note shows up in your Notetaker DDR conversation, matching its unique first line (which includes the note's file name) and the start of its transcript. Only then are the note and its Raw/Smart copies moved to the Trash (Mac, Linux) or Recycle Bin (Windows), so nothing is permanently deleted until you empty it. Notes sent by earlier versions are checked the same way, without sending them again, and moved to the Trash when found. If a note isn't seen within 90 seconds, it stays on your computer and settings show **Resend N unconfirmed notes**. This depends on CollectivIQ's page showing the message text; if the page changes, notes simply stay on your computer.
 
-**Older notes:** notes saved before 3.0.3 have no delivery record. Since 3.0.5 they go to your Notetaker DDR by themselves too, 10 at a time while the app is idle, once sending is on. **Send N older notes now** sends them all at once. Notes you sent before 3.0.3 may arrive a second time.
+**Older notes:** notes saved before 3.0.3 have no delivery record. Since 3.0.4 they go to your Notetaker DDR by themselves too, 10 at a time while the app is idle, once sending is on. **Send N older notes now** sends them all at once. Notes you sent before 3.0.3 may arrive a second time.
 
 **Preview:** with **Show a live preview while sending** on (the default), you can watch the handoff; turn it off for background delivery. This is app-side web automation, not a guarantee about current service UI, account entitlements or model responses. Sign-in expiry, changed page controls and network errors can interrupt it. Keep the local note and verify important delivery in CollectivIQ; do not assume a queued send was received.
 
@@ -361,7 +361,7 @@ Then turn on **Join my calendar calls automatically**. Sign in to the meeting se
 
 **No administrator password requested by setup.** Installation is per-user. A managed work PC may still forbid unsigned/unapproved executable files; per-user installation does not override that policy.
 
-**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-3.0.5.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
+**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-3.0.6.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
 
 No PowerShell command is required. The old source launchers now only open the GUI download; they no longer execute an installation script or pause for Enter.
 
@@ -419,7 +419,7 @@ The app cannot check while closed or offline; it resumes when running again. Ins
 
 ## Debian / Linux preview
 
-**No-admin download:** `JustSayIt-3.0.5-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-3.0.5-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-3.0.5-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
+**No-admin download:** `JustSayIt-3.0.6-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-3.0.6-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-3.0.6-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
 
 This preview is **not full Mac/Windows parity**: start/end recordings manually and use Copy. No automatic call detection, calendar joining, screen context, global hold key, supported automatic insertion flow or learned dictionary yet. Writing Desk core tools and the logo-inspired light/dark theme are included. Release CI verified a non-root installation, bundled dependencies and GTK/WebKit startup, not real microphone hardware, desktop audio or live meetings. Mac remains the hands-on reference platform.
 
