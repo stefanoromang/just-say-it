@@ -186,21 +186,27 @@ final class NoteTaker: ObservableObject {
             return
         }
         Self.write(note, summary: nil)
+        lastNoteURL = note.fileURL
+        refreshSaved()
+        // The raw note goes to CollectivIQ now; it doesn't wait for the AI cleanup below (about a minute on a long meeting).
+        CollectivIQ.deliver(title: note.meeting?.title,
+                            raw: note.plainText,
+                            smart: nil,
+                            note: note.fileURL?.lastPathComponent,
+                            automatic: true)
+        // Once CollectivIQ has it, the local copy is gone: stop, and never write the file back.
+        func gone() -> Bool { note.fileURL.map { CIQDelivery.shared.ledger.isConfirmed($0.lastPathComponent) } ?? false }
         setStatus("Writing the smart transcript…")
         note.smart = await TextBrain.smartTranscript(note.plainText)
+        if gone() { setStatus("Saved in your Notetaker DDR"); return }
         if !isRecording && !isStarting { smartTranscript = note.smart }
         Self.write(note, summary: nil)
         setStatus("Writing summary…")
         let summary = await summarize(note)
+        if gone() { setStatus("Saved in your Notetaker DDR"); return }
         Self.write(note, summary: summary)
-        lastNoteURL = note.fileURL
         refreshSaved()
         setStatus("Saved to Documents › Just Say It Notes")
-        CollectivIQ.deliver(title: note.meeting?.title,
-                            raw: note.plainText,
-                            smart: note.smart,
-                            note: note.fileURL?.lastPathComponent,
-                            automatic: true)
     }
 
     /// Status of a finishing recording; never overwrites the status of a new one that's running.

@@ -202,21 +202,34 @@ public sealed class NoteTaker
                 }
                 return;
             }
+            WriteNote(note, null);
+            LastNotePath = note.FilePath;
+            // The raw note goes to CollectivIQ now; it doesn't wait for the AI cleanup below (minutes on a long meeting).
+            var name = note.FilePath == null ? null : Path.GetFileName(note.FilePath);
+            CollectivIQ.Deliver(note.Meeting?.Title, note.PlainText, null, name, sendImmediately && Store.Shared.Prefs.CiqAutoSend);
+            // Once CollectivIQ has it, the local copy is gone: stop, and never write the file back.
+            async Task<bool> Gone()
+            {
+                if (name == null) return false;
+                bool gone = false;
+                await Ui.Run(() => gone = CiqDelivery.Shared.Ledger.IsConfirmed(name));
+                return gone;
+            }
             string? summary = null;
             try
             {
                 SetIdle("Writing the smart transcript…");
                 note.Smart = await TextBrain.SmartTranscript(note.PlainText);
+                if (await Gone()) { SetIdle("Saved in your Notetaker DDR"); return; }
                 WriteNote(note, null);
                 SetIdle("Writing summary…");
                 summary = await Summarize(note);
             }
             catch { }
+            if (await Gone()) { SetIdle("Saved in your Notetaker DDR"); return; }
             WriteNote(note, summary);
-            LastNotePath = note.FilePath;
             if (!IsRecording && !IsStarting) SmartTranscript = note.Smart;
             SetIdle("Saved to Documents › Just Say It Notes");
-            CollectivIQ.Deliver(note.Meeting?.Title, note.PlainText, note.Smart, note.FilePath == null ? null : Path.GetFileName(note.FilePath), sendImmediately && Store.Shared.Prefs.CiqAutoSend);
         }
         finally
         {
