@@ -96,7 +96,9 @@ public static class TextBrain
         return starts.Any(l.StartsWith) || l.Contains("this text") || l.Contains("the selected");
     }
 
-    public static bool KeepsMeaning(string output, string input)
+    /// atLeast: share of the speaker's content words that must survive. Enhanced writing drops instruction
+    /// words and corrections, so it asks for less; a translation keeps almost none and still fails.
+    public static bool KeepsMeaning(string output, string input, double atLeast = 0.5)
     {
         if (!Numbers(input).IsSubsetOf(Numbers(output))) return false;
         var stop = new HashSet<string> { "the", "a", "an", "and", "or", "to", "of", "is", "it", "i", "you", "so", "like", "um", "uh", "that", "this", "in", "on", "at", "for", "be", "we", "my" };
@@ -104,7 +106,7 @@ public static class TextBrain
             .Where(w => w.Length > 1 && !stop.Contains(w)).ToHashSet();
         var src = Words(input);
         if (src.Count < 2) return true;
-        return (double)src.Intersect(Words(output)).Count() / src.Count >= 0.5;
+        return (double)src.Intersect(Words(output)).Count() / src.Count >= atLeast;
     }
 
     public static string RemovePlaceholders(string s)
@@ -245,7 +247,7 @@ public static class TextBrain
 
     /// Kept the user's meaning and added nothing they didn't say.
     public static bool Faithful(string output, string said, bool strict = true) =>
-        KeepsMeaning(output, said) && !ScribeRules.AddsContent(output, said, strict);
+        KeepsMeaning(output, said, strict ? 0.5 : 0.3) && !ScribeRules.AddsContent(output, said, strict);
 
     /// Scribe: step 1 lists exactly what the user asked for (every point, name and number); step 2
     /// writes the message from that list, using the screen only to know who and what it replies to;
@@ -254,6 +256,7 @@ public static class TextBrain
                                              List<string>? vocab = null, string? style = null)
     {
         var register = tone is Tone.Verbatim or Tone.Casual or Tone.VeryCasual ? Tone.Formal : tone;
+        text = ScribeRules.StripInstruction(text);
         const string planIns = """
             You read what a user dictated to an assistant that writes messages for them. Speech recognition may have misheard some words; fix them from the meaning. The user may mix English, Spanish, Portuguese and Italian.
             Output exactly these lines and nothing else:

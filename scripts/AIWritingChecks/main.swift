@@ -9,6 +9,8 @@ Task { @MainActor in
         ("dictation cleanup", await TextBrain.polish(raw, ctx: context, tone: .professional, custom: nil, vocabulary: [], style: stale)),
         ("enhanced writing", await TextBrain.scribe("tell Laura " + raw, ctx: context, tone: .formal, custom: nil, style: stale)),
         ("Spanish enhanced writing", await TextBrain.scribe("dile a Laura que el informe está listo pero necesitamos dos días más porque falta la aprobación del contrato", ctx: context, tone: .professional, custom: nil)),
+        ("short Spanish enhanced writing", await TextBrain.scribe("dile a Laura que el informe está listo", ctx: context, tone: .professional, custom: nil)),
+        ("short enhanced writing", await TextBrain.scribe("tell the team the launch moves to Monday", ctx: context, tone: .formal, custom: nil)),
         ("translation", await TextBrain.editSelection("The report is ready. We need two more days.", instruction: "Translate this to Spanish", ctx: context, tone: .professional)),
         ("rewrite", await TextBrain.rewrite("The report is ready but we need two more days because Legal has not approved the contract.", style: .formal)),
         ("preserve content name", await TextBrain.polish("Laura will send the report on Friday", ctx: context, tone: .professional, custom: nil, vocabulary: []))
@@ -27,7 +29,11 @@ Task { @MainActor in
     for (name, result) in results {
         guard let result, !result.isEmpty else { print("FAIL \(name): no output"); failed += 1; continue }
         let forbidden = result.range(of: #"(?i)^(?:(?:hi|dear|hello|hola|estimad[oa])\b|(?:stefano|laura)\s*[:,—–-])"#, options: .regularExpression) != nil
-        let bad = forbidden || (name == "preserve content name" && !result.contains("Laura"))
+        // Spanish in must be Spanish out: enhanced writing never translates on its own.
+        let translated = name.contains("Spanish enhanced writing") && !result.lowercased().contains("informe")
+        // "Tell Laura…" / "dile a Laura…" are instructions to the app and must not appear in the message.
+        let instruction = name.contains("enhanced writing") && result.range(of: #"(?i)^(tell|dile|let)\b"#, options: .regularExpression) != nil
+        let bad = forbidden || translated || instruction || (name == "preserve content name" && !result.contains("Laura"))
         if bad { failed += 1 }
         print("\(bad ? "FAIL" : "PASS") \(name): \(result)")
     }

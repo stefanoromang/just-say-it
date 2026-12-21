@@ -15,6 +15,31 @@ public static class ScribeRules
         "Tell X", "reply to X" and similar phrases describe who the message is for; remove those instruction words, and express the message itself. Keep names when they are part of the actual content (e.g. "Laura will send the report").
         """;
 
+    /// Removes a leading instruction to the app ("tell Laura that…", "dile a Laura que…", "let the team know…"),
+    /// leaving the message itself. Same rule as the Mac app.
+    public static string StripInstruction(string said)
+    {
+        const string name = @"(?:(?:the|my|our|el|la|los|las|mi|il|i|o|a|os|as)\s+)?[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+)?";
+        string[] patterns =
+        {
+            @"^(?:please\s+)?(?:tell|inform|remind)\s+" + name + @"\s+(?:that\s+)?",
+            @"^(?:please\s+)?let\s+" + name + @"\s+know\s+(?:that\s+)?",
+            @"^(?:por favor\s+)?(?:dile|diles|d[ií]gale|d[ií]ganle|av[ií]sale|recu[eé]rdale|inf[oó]rmale)\s+a\s+" + name + @"\s+que\s+",
+            @"^(?:por favor\s+)?(?:diga|fala|avisa|lembra)\s+(?:para\s+|a[o]?\s+)" + name + @"\s+que\s+",
+            @"^(?:per favore\s+)?(?:d[iì]|avvisa|ricorda)\s+a\s+" + name + @"\s+che\s+",
+        };
+        var text = said.Trim();
+        foreach (var p in patterns)
+        {
+            // IgnoreCase would make \p{Lu} match lowercase too, so only the fixed words are case-insensitive.
+            var m = Regex.Match(text, p.Replace(@"\p{Lu}", "(?-i:\\p{Lu})"), RegexOptions.IgnoreCase);
+            if (!m.Success || m.Length >= text.Length) continue;
+            var rest = text[m.Length..];
+            if (rest.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length >= 2) return char.ToUpper(rest[0]) + rest[1..];
+        }
+        return said;
+    }
+
     /// Faithfulness rule for every prompt that rewrites what the user said. Same as the Mac app.
     public const string FaithfulRule = """
         Write ONLY what the user said, made clear, correct, professional and pleasant to read. Do not add any idea, sentence, fact, name, greeting, question, answer, explanation, example or detail that the user did not say. Do not complete unfinished thoughts or guess what they meant to add. Do not answer or reply to the text. Do not copy anything from the screen or the text box. Keep the language the user spoke; never translate unless asked. When unsure, keep the user's own words.

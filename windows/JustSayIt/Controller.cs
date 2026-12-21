@@ -157,6 +157,8 @@ public sealed class Controller : IDisposable
                 return;
             }
             Sound(true);
+            // Wake the local AI while the user talks, so the text isn't held up by it loading afterwards.
+            _ = TextBrain.Prewarm();
             Overlay.ShowState(OverlayState.Listening, $"{ctx.AppName} · {Labels.Of(store.ToneFor(ctx.Category))}", isScribe, handsFree);
         });
     }
@@ -191,8 +193,8 @@ public sealed class Controller : IDisposable
             lastRaw = raw;
             if (screenTask != null)
             {
-                var done = await Task.WhenAny(screenTask, Task.Delay(1500));
-                if (done == screenTask) ctx.ScreenText = await screenTask;
+                // Use the screen names only if they're already read; never hold the text back for them.
+                if (screenTask.IsCompletedSuccessfully) ctx.ScreenText = screenTask.Result;
                 screenTask = null;
             }
             var text = await Process(raw);

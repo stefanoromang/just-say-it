@@ -168,6 +168,8 @@ final class Controller: ObservableObject {
         } : nil
 
         overlay.show(.listening(scribe: scribe, handsFree: handsFree))
+        // Wake the on-device AI while the user talks, so the text isn't held up by it loading afterwards.
+        TextBrain.prewarm()
         overlay.model.contextLabel = "\(ctx.appName) · \(store.tone(for: ctx.category).label)"
         if store.prefs.playSounds { NSSound(named: "Tink")?.play() }
 

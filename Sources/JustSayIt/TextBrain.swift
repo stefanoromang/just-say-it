@@ -3,6 +3,7 @@
 
 import Foundation
 import FoundationModels
+import NaturalLanguage
 
 /// Turns a raw transcript into finished text. Fast rules run first; Apple's
 /// on-device language model then polishes when it is available.
@@ -147,7 +148,9 @@ enum TextBrain {
     }
 
     /// Words that must survive formatting; if the model drops most of them it answered instead of formatting.
-    static func keepsMeaning(_ out: String, _ input: String) -> Bool {
+    /// `atLeast`: share of the speaker's content words that must survive. Enhanced writing drops instruction
+    /// words and corrections, so it asks for less; a translation keeps almost none and still fails.
+    static func keepsMeaning(_ out: String, _ input: String, atLeast: Double = 0.5) -> Bool {
         guard numbers(in: input).isSubset(of: numbers(in: out)) else { return false }
         let stop: Set<String> = ["the", "a", "an", "and", "or", "to", "of", "is", "it", "i", "you", "so", "like", "um", "uh", "that", "this", "in", "on", "at", "for", "be", "we", "my"]
         func words(_ s: String) -> Set<String> {
@@ -156,7 +159,7 @@ enum TextBrain {
         let src = words(input), dst = words(out)
         guard src.count >= 2 else { return true }
         let kept = Double(src.intersection(dst).count) / Double(src.count)
-        return kept >= 0.5
+        return kept >= atLeast
     }
 
     /// Language guidance for speech that may mix languages.
@@ -198,7 +201,7 @@ enum TextBrain {
 
     /// Kept the user's meaning and added nothing they didn't say.
     static func faithful(_ out: String, _ said: String, strict: Bool = true) -> Bool {
-        keepsMeaning(out, said) && !ScribeRules.addsContent(out, said: said, strict: strict)
+        keepsMeaning(out, said, atLeast: strict ? 0.5 : 0.3) && !ScribeRules.addsContent(out, said: said, strict: strict)
     }
 
     /// Scribe: writes the finished message from what the user said.
@@ -209,8 +212,15 @@ enum TextBrain {
                        vocabulary: [String] = [], style: String? = nil) async -> String? {
         let category = ctx.category
         let register = tone == .verbatim || tone == .casual || tone == .veryCasual ? Tone.formal : tone
+        let text = ScribeRules.stripInstruction(text)
 
-        // 1. What did the user actually say?
+        // 1. What did the user actually say? A short dictation in English has few points to lose, so it
+        // skips this pass and is written in one go (measured: 2.1s down to 0.6s). Other languages keep
+        // the plan: without it the model translated Spanish to English or left "dile a Laura" in the message.
+        let spoken = NLLanguageRecognizer.dominantLanguage(for: text)
+        let english = spoken == .english
+        let namesLanguage = text.range(of: #"(?i)\b(spanish|portuguese|italian|french|german|translat\w*)\b"#, options: .regularExpression) != nil
+        let needsPlan = !english || namesLanguage || text.split(whereSeparator: \.isWhitespace).count > 40
         let planIns = """
         You read what a user dictated to an assistant that writes messages for them. Speech recognition may have misheard some words; fix them from the meaning. The user may mix English, Spanish, Portuguese and Italian.
         Output exactly these lines and nothing else:
@@ -221,7 +231,7 @@ enum TextBrain {
         - every point, request, question, name, date, time, number and amount the user said, one per line, in order, with nothing added
         """
         let planPrompt = "CONTEXT (only to identify the recipient and topic):\n\(ctx.promptBlock(maxScreen: 700))\n\nWhat the user dictated:\n<<<\n\(text)\n>>>"
-        let plan = await run(planIns, planPrompt)
+        let plan = needsPlan ? await run(planIns, planPrompt) : nil
 
         // 2. Write it.
         var ins = """
@@ -247,6 +257,10 @@ enum TextBrain {
         ins += "\n\nCONTEXT:\n" + ctx.promptBlock(maxScreen: 1200)
         var prompt = ""
         if let plan, plan.contains("POINTS") { prompt += "PLAN:\n\(plan)\n\n" }
+        // Name the spoken language outright: the model otherwise tends to answer in English.
+        if !english, !namesLanguage, let code = spoken?.rawValue, let name = Locale(identifier: "en").localizedString(forLanguageCode: code) {
+            prompt += "Write the message in \(name), the language the user spoke. Do not translate it.\n\n"
+        }
         prompt += "What the user dictated:\n<<<\n\(text)\n>>>"
         var out = await run(ins, prompt)
         if out == nil, ctx.screenText != nil {

@@ -42,11 +42,24 @@ public class ScribeTests
     [InlineData("Laura will send the report on Friday.", "laura will send the report on friday", true)]
     public void DictationOnlyPolishesWhatWasSaid(string output, string said, bool ok) => Assert.Equal(ok, TextBrain.Faithful(output, said));
 
+    [Theory]
+    [InlineData("tell Laura the report is ready", "The report is ready")]
+    [InlineData("let the team know that the launch moves to Monday", "The launch moves to Monday")]
+    [InlineData("dile a Laura que el informe está listo", "El informe está listo")]
+    [InlineData("avisa a Paulo que o relatório está pronto", "O relatório está pronto")]
+    [InlineData("dì a Marco che il rapporto è pronto", "Il rapporto è pronto")]
+    [InlineData("Laura will tell the team tomorrow", "Laura will tell the team tomorrow")]
+    [InlineData("tell me", "tell me")]
+    [InlineData("I told Laura that we agree", "I told Laura that we agree")]
+    public void InstructionWordsAreRemovedBeforeWriting(string said, string expected) => Assert.Equal(expected, ScribeRules.StripInstruction(said));
+
     [Fact]
     public void EnhancedWritingConnectsButNeverPads()
     {
         Assert.True(TextBrain.Faithful("The report is ready, but we need two more days because Legal hasn't approved the contract. Could you confirm whether Friday works?", "the report is ready but we need two more days because legal has not approved the contract ask whether Friday works", strict: false));
         Assert.False(TextBrain.Faithful("I hope you're doing well. The report is ready. Our team has worked hard on the analysis, the charts and the executive summary, and we are confident it addresses every concern raised during the quarterly review.", "the report is ready", strict: false));
+        Assert.True(TextBrain.Faithful("I think we should meet on Wednesday at 3 PM.", "tell Laura um so I think we should uh meet on Tuesday no wait Wednesday at 3pm", strict: false));
+        Assert.False(TextBrain.Faithful("The report is ready, but we need two more days because the contract approval is missing.", "dile a Laura que el informe está listo pero necesitamos dos días más porque falta la aprobación del contrato", strict: false));
         Assert.False(Labels.MayAdd(RewriteStyle.Grammar));
         Assert.True(Labels.MayAdd(RewriteStyle.Longer));
     }
