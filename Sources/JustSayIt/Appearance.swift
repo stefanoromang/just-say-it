@@ -11,21 +11,45 @@ enum BrandStyle {
                            green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255, alpha: 1)
         })
     }
-    // A bright, quiet workspace: near-white canvas, white cards, dark ink and one green accent. Dark mode is the same idea on charcoal.
-    static let canvas = adaptive(0xF6F7F9, 0x12161B)
-    static let surface = adaptive(0xFFFFFF, 0x1C2229)
-    static let editor = adaptive(0xFFFFFF, 0x161B21)
-    static let border = adaptive(0xD5DAE1, 0x3A444F)
-    static let ink = adaptive(0x16202B, 0xEEF1F4)
-    static let muted = adaptive(0x55606E, 0xAEB7C2)
-    /// The accent: buttons, the selected page, links and highlights.
-    static let green = adaptive(0x0B7A5C, 0x5FD9B4)
+
+    /// One set of colors: light and dark values for each role.
+    struct Theme {
+        let canvas, surface, editor, border, ink, muted, accent, wash, fill, second: (UInt32, UInt32)
+    }
+    /// The standard look: near-white canvas, white cards, dark ink and one green accent. Charcoal in dark mode.
+    static let standard = Theme(canvas: (0xF6F7F9, 0x12161B), surface: (0xFFFFFF, 0x1C2229), editor: (0xFFFFFF, 0x161B21),
+                                border: (0xD5DAE1, 0x3A444F), ink: (0x16202B, 0xEEF1F4), muted: (0x55606E, 0xAEB7C2),
+                                accent: (0x0B7A5C, 0x5FD9B4), wash: (0xE3F4EE, 0x1D3A33), fill: (0x0B7A5C, 0x0B7A5C), second: (0x0E6B74, 0x7ACFD9))
+    /// SR Mode, Stefano Roman's own colors: neon red as the main color, with Optimus Prime blue in light
+    /// and Bumblebee yellow on black in dark.
+    static let sr = Theme(canvas: (0xEEF6F9, 0x000000), surface: (0xFFFFFF, 0x0A0B10), editor: (0xFFFFFF, 0x12141C),
+                          border: (0xC5D6DE, 0x3A3F52), ink: (0x0A2230, 0xF2F5FF), muted: (0x4A6170, 0xA9B1C6),
+                          accent: (0xB8000F, 0xFF5C5C), wash: (0xFDE8EA, 0x2A0A0C), fill: (0xC8000F, 0xD40F18), second: (0x1447E6, 0xFFF200))
+    /// Which set is showing. Set from the saved preference; the colors below follow it.
+    nonisolated(unsafe) static var theme = standard
+
+    private static func role(_ pick: @escaping (Theme) -> (UInt32, UInt32)) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let pair = pick(theme)
+            let hex = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? pair.1 : pair.0
+            return NSColor(srgbRed: Double((hex >> 16) & 255) / 255,
+                           green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255, alpha: 1)
+        })
+    }
+    static let canvas = role { $0.canvas }
+    static let surface = role { $0.surface }
+    static let editor = role { $0.editor }
+    static let border = role { $0.border }
+    static let ink = role { $0.ink }
+    static let muted = role { $0.muted }
+    /// The accent: the selected page, links and highlights. Green in the standard look, red in SR Mode.
+    static let green = role { $0.accent }
     /// A soft wash of the accent, behind the selected page and icon tiles.
-    static let greenWash = adaptive(0xE3F4EE, 0x1D3A33)
-    /// Solid fill for the main button; white text sits on it in both modes.
-    static let greenFill = adaptive(0x0B7A5C, 0x0B7A5C)
-    // Older names kept so existing views compile; both are now the accent family.
-    static let cyan = adaptive(0x0E6B74, 0x7ACFD9)
+    static let greenWash = role { $0.wash }
+    /// Solid fill for the main button; white text sits on it in every mode.
+    static let greenFill = role { $0.fill }
+    /// The second color: small labels and details. Teal in the standard look; blue or yellow in SR Mode.
+    static let cyan = role { $0.second }
     static let pink = green
     static var spectrum: LinearGradient {
         LinearGradient(colors: [border.opacity(0.6), border.opacity(0.6)], startPoint: .leading, endPoint: .trailing)
@@ -106,22 +130,42 @@ enum AppPalette: String, Codable, CaseIterable, Identifiable {
 }
 
 enum AppAppearance: String, Codable, CaseIterable, Identifiable {
-    case system, light, dark
+    case system, light, dark, srLight, srDark
     var id: String { rawValue }
-    var label: String { rawValue.capitalized }
-    var scheme: ColorScheme? { self == .system ? nil : self == .dark ? .dark : .light }
+    var label: String {
+        switch self {
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
+        case .srLight: "SR Mode Light"
+        case .srDark: "SR Mode Dark"
+        }
+    }
+    var scheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light, .srLight: .light
+        case .dark, .srDark: .dark
+        }
+    }
+    /// SR Mode uses Stefano Roman's own colors instead of the standard set.
+    var isSR: Bool { self == .srLight || self == .srDark }
+    var theme: BrandStyle.Theme { isSR ? BrandStyle.sr : BrandStyle.standard }
 }
 
 struct AppTheme: ViewModifier {
     @ObservedObject var store = Store.shared
     func body(content: Content) -> some View {
-        content
+        // The colors read this, so it is set before anything draws; `.id` below redraws when the look changes.
+        BrandStyle.theme = store.prefs.appearance.theme
+        return content
             .foregroundStyle(BrandStyle.ink)
-            .tint(store.prefs.palette.ink)
+            .tint(store.prefs.appearance.isSR ? BrandStyle.green : store.prefs.palette.ink)
             .buttonStyle(.bordered)
             .groupBoxStyle(BrandGroupBoxStyle())
             .background { BrandCanvas() }
             .preferredColorScheme(store.prefs.appearance.scheme)
+            .id(store.prefs.appearance.isSR)
     }
 }
 
@@ -132,11 +176,16 @@ struct AppearanceSettings: View {
             HStack(spacing: 14) {
                 BrandMark(size: 52)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Clean and bright").font(.headline)
-                    Text("White cards, dark text and one accent color. Dark is one click away.")
+                    Text(store.prefs.appearance.isSR ? "SR Mode" : "Clean and bright").font(.headline)
+                    Text(store.prefs.appearance.isSR ? "Stefano Roman's colors: neon red, with blue in light and yellow on black in dark."
+                         : "White cards, dark text and one accent color. Dark is one click away.")
                         .font(.caption).foregroundStyle(BrandStyle.muted)
                 }
             }.padding(.vertical, 6)
+            Picker("Look", selection: $store.prefs.appearance) {
+                ForEach(AppAppearance.allCases) { Text($0.label).tag($0) }
+            }
+            if !store.prefs.appearance.isSR {
             HStack(spacing: 10) {
                 ForEach(AppPalette.allCases) { p in
                     Button { store.prefs.palette = p } label: {
@@ -148,19 +197,10 @@ struct AppearanceSettings: View {
                         .accessibilityAddTraits(store.prefs.palette == p ? .isSelected : [])
                 }
             }.padding(.vertical, 4)
-            Picker("Color palette", selection: $store.prefs.palette) {
+            Picker("Accent color", selection: $store.prefs.palette) {
                 ForEach(AppPalette.allCases) { p in Text(p.label).tag(p) }
             }
-            Picker("Window appearance", selection: $store.prefs.appearance) {
-                ForEach(AppAppearance.allCases) { Text($0.label).tag($0) }
-            }.pickerStyle(.segmented)
-            HStack {
-                RoundedRectangle(cornerRadius: 7).fill(store.prefs.palette.color).frame(width: 34, height: 34)
-                VStack(alignment: .leading) {
-                    Text("\(store.prefs.palette.label) workspace").font(.headline)
-                    Text("Your accent color for links and highlights. Recording colors stay the same.").font(.caption).foregroundStyle(BrandStyle.muted)
-                }
-            }.padding(.vertical, 6)
+            }
         }
     }
 }

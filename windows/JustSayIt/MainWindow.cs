@@ -604,12 +604,15 @@ public sealed class MainWindow : Form
         foreach (var value in AppearanceOptions.Palettes) palette.Items.Add(value);
         palette.SelectedItem = AppearanceOptions.Palette(p.Palette);
         palette.SelectedIndexChanged += (_, _) => { p.Palette = palette.SelectedItem!.ToString()!; store.Save(); };
-        Row("Color palette", palette);
+        Row("Accent color", palette);
         var appearance = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
-        foreach (var value in AppearanceOptions.Modes) appearance.Items.Add(value);
-        appearance.SelectedItem = AppearanceOptions.Mode(p.Appearance);
-        appearance.SelectedIndexChanged += (_, _) => { p.Appearance = appearance.SelectedItem!.ToString()!; store.Save(); };
-        Row("Window appearance", appearance);
+        foreach (var value in AppearanceOptions.ModeLabels) appearance.Items.Add(value);
+        appearance.SelectedIndex = Array.IndexOf(AppearanceOptions.Modes, AppearanceOptions.Mode(p.Appearance));
+        // The accent choice applies to Light and Dark; SR Mode has its own colors.
+        void RenderPalette() => palette.Enabled = !AppearanceOptions.IsSR(p.Appearance);
+        appearance.SelectedIndexChanged += (_, _) => { p.Appearance = AppearanceOptions.Modes[appearance.SelectedIndex]; store.Save(); RenderPalette(); };
+        RenderPalette();
+        Row("Look", appearance);
 
         var hotkey = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
         foreach (HotkeyChoice h in Enum.GetValues<HotkeyChoice>()) hotkey.Items.Add(Labels.Of(h));

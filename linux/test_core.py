@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from core import DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body, adds_content
 from user_install import install
-from appearance import PALETTES, MODES, DARK_ACCENTS, DEFAULT_PALETTE, DEFAULT_MODE, colors, css
+from appearance import PALETTES, MODES, DARK_ACCENTS, DEFAULT_PALETTE, DEFAULT_MODE, colors, css, is_sr
 
 
 class CoreTests(unittest.TestCase):
@@ -17,7 +17,17 @@ class CoreTests(unittest.TestCase):
             values = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
             values = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in values]
             return sum(v*w for v,w in zip(values, (0.2126, 0.7152, 0.0722)))
-        self.assertEqual(len(PALETTES), 5); self.assertEqual(MODES, ('system', 'light', 'dark'))
+        self.assertEqual(len(PALETTES), 5); self.assertEqual(MODES, ('system', 'light', 'dark', 'srLight', 'srDark'))
+        self.assertTrue(is_sr('srLight') and is_sr('srDark') and not is_sr('light'))
+        for dark in (True, False):
+            theme = colors(dark, sr=True)
+            self.assertNotEqual(theme, colors(dark))
+            for foreground in ('text', 'muted', 'pink', 'cyan'):
+                for background in ('background', 'surface', 'editor'):
+                    a, b = luminance(theme[foreground]), luminance(theme[background])
+                    self.assertGreaterEqual((max(a, b) + 0.05) / (min(a, b) + 0.05), 4.5, ('SR', dark, foreground, background))
+            self.assertIn(theme['background'], css('forest', dark, True))
+            self.assertGreaterEqual(1.05 / (luminance('#d40f18' if dark else '#c8000f') + 0.05), 4.5)
         for name, color in PALETTES.items():
             self.assertGreaterEqual(1.05 / (luminance(color) + 0.05), 4.5, name)
             for dark in (True, False): self.assertIn(color, css(name, dark))

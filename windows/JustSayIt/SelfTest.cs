@@ -243,7 +243,7 @@ public static class SelfTest
             return (ok, "");
         });
 
-        await Step("Appearance: every palette and light/dark mode renders", async () =>
+        await Step("Appearance: every accent in Light, Dark, SR Mode Light and SR Mode Dark renders", async () =>
         {
             var p = Store.Shared.Prefs;
             var oldPalette = p.Palette; var oldMode = p.Appearance;
@@ -256,17 +256,27 @@ public static class SelfTest
                 var stop = new Button { Text = "End Note Taker", Tag = "danger", Dock = DockStyle.Left };
                 sample.Controls.Add(text); sample.Controls.Add(button);
                 sample.Controls.Add(stop);
-                foreach (var mode in new[] { "light", "dark" })
+                var main = new Button { Text = "Start Note Taker", Tag = "primary", Dock = DockStyle.Right };
+                sample.Controls.Add(main);
+                var seen = new HashSet<int>();
+                foreach (var mode in new[] { "light", "dark", "srLight", "srDark" })
                 foreach (var palette in AppearanceOptions.Palettes)
                 {
                     p.Appearance = mode; p.Palette = palette;
                     AppTheme.Apply(sample);
                     ok &= text.ForeColor.ToArgb() != text.BackColor.ToArgb();
                     ok &= button.ForeColor.ToArgb() != button.BackColor.ToArgb();
-                    if (!SystemInformation.HighContrast) ok &= stop.BackColor == Color.Firebrick && button.BackColor == AppTheme.Surface;
+                    if (!SystemInformation.HighContrast)
+                    {
+                        ok &= stop.BackColor == Color.Firebrick && button.BackColor == AppTheme.Surface;
+                        ok &= main.BackColor == AppTheme.MainFill && main.ForeColor == Color.White;
+                        seen.Add(sample.BackColor.ToArgb());
+                    }
                 }
+                // Light, Dark, SR Mode Light and SR Mode Dark must each look different.
+                if (!SystemInformation.HighContrast) ok &= seen.Count == 4;
                 await Pump(50);
-                return (ok, "5 palettes × 2 modes; system high-contrast preference respected");
+                return (ok, "5 accents × 4 looks (Light, Dark, SR Mode Light, SR Mode Dark); system high-contrast preference respected");
             }
             finally { p.Palette = oldPalette; p.Appearance = oldMode; }
         });

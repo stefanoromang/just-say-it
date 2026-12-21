@@ -30,6 +30,25 @@ Settings saved before 3.0.6 move to Light and Green once. After that, whatever t
 | Accent wash (selected page, icon tiles) | `#E3F4EE` | `#1D3A33` |
 | Main button | `#0B7A5C`, white text | `#0B7A5C`, white text |
 
+### SR Mode
+
+SR Mode is the creator's own palette, offered as two more looks: **SR Mode Light** and **SR Mode Dark**. Neon red is the main color in both; the second color is Optimus Prime blue in light and Bumblebee yellow on black in dark. The layout is identical to Light and Dark.
+
+| Role | SR Mode Light | SR Mode Dark |
+|---|---|---|
+| Background | `#EEF6F9` | `#000000` |
+| Card | `#FFFFFF` | `#0A0B10` |
+| Writing area | `#FFFFFF` | `#12141C` |
+| Edge | `#C5D6DE` | `#3A3F52` |
+| Text | `#0A2230` | `#F2F5FF` |
+| Secondary text | `#4A6170` | `#A9B1C6` |
+| Red (selected page, links) | `#B8000F` | `#FF5C5C` |
+| Red wash (selected page, icon tiles) | `#FDE8EA` | `#2A0A0C` |
+| Main button | `#C8000F`, white text | `#D40F18`, white text |
+| Second color (numbers, small icons) | `#1447E6` blue | `#FFF200` yellow |
+
+The brand reds `#E60012` and `#FF1A1A` are slightly darkened for the main button so white text on it reaches 4.5 to 1.
+
 These roles are implemented in `Appearance.swift`, Windows `AppTheme.cs` and Linux `appearance.py`. Tests check that every text color reaches at least 4.5 to 1 contrast on every background, and white on the main button. Windows high contrast stays with the operating system, and Mac increased contrast darkens card edges. No moving glow, extra animation or new font dependency. Red Stop actions and native keyboard focus remain meaningful.
 
 ## Screenshots

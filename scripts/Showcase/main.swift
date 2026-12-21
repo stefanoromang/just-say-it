@@ -59,7 +59,13 @@ MainActor.assumeIsolated {
         // Nothing is booted, so setup shows as not yet granted.
         try capture(MainView(c: Controller.shared, store: Store.shared).preferredColorScheme(.light), name: "home", size: NSSize(width: 1180, height: 820), appearance: .aqua)
         try capture(MainView(c: Controller.shared, store: Store.shared).preferredColorScheme(.dark), name: "home-dark", size: NSSize(width: 1180, height: 820), appearance: .darkAqua)
-        print("Captured seven production-view screenshots with synthetic text only, including light and dark desk surfaces.")
+        // SR Mode, Stefano Roman's own colors, in light and dark.
+        for (mode, name) in [(AppAppearance.srLight, "home-sr-light"), (.srDark, "home-sr-dark")] {
+            Store.shared.prefs.appearance = mode
+            try capture(MainView(c: Controller.shared, store: Store.shared), name: name, size: NSSize(width: 1180, height: 820), appearance: mode == .srDark ? .darkAqua : .aqua)
+        }
+        Store.shared.prefs.appearance = .light
+        print("Captured nine production-view screenshots with synthetic text only, including light and dark desk surfaces.")
         exit(0)
     } catch { print("Screenshot failed: \(error)"); exit(1) }
 }

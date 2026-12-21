@@ -312,17 +312,28 @@ var passed = 0
         }
         return zip(components, [0.2126, 0.7152, 0.0722]).map(*).reduce(0, +)
     }
+    // Every look (standard and SR Mode), in light and dark.
+    for (name, theme) in [("standard", BrandStyle.standard), ("SR Mode", BrandStyle.sr)] {
+    BrandStyle.theme = theme
     for mode in [NSAppearance.Name.aqua, .darkAqua] {
         let appearance = NSAppearance(named: mode)!
         for foreground in [BrandStyle.ink, BrandStyle.muted, BrandStyle.green, BrandStyle.cyan] + AppPalette.allCases.map(\.ink) {
             for background in [BrandStyle.surface, BrandStyle.canvas, BrandStyle.editor] {
                 let a = luminance(foreground, appearance: appearance), b = luminance(background, appearance: appearance)
-                check("Theme readable text \(mode.rawValue)", (max(a, b) + 0.05) / (min(a, b) + 0.05) >= 4.5)
+                check("\(name) readable text \(mode.rawValue)", (max(a, b) + 0.05) / (min(a, b) + 0.05) >= 4.5)
             }
         }
         let fill = luminance(BrandStyle.greenFill, appearance: appearance)
-        check("White text readable on the main button \(mode.rawValue)", 1.05 / (fill + 0.05) >= 4.5)
+        check("\(name): white text readable on the main button \(mode.rawValue)", 1.05 / (fill + 0.05) >= 4.5)
+        let accent = luminance(BrandStyle.green, appearance: appearance), wash = luminance(BrandStyle.greenWash, appearance: appearance)
+        check("\(name): the selected page is readable on its highlight \(mode.rawValue)", (max(accent, wash) + 0.05) / (min(accent, wash) + 0.05) >= 4.5)
     }
+    }
+    BrandStyle.theme = BrandStyle.standard
+    check("Four looks plus System", AppAppearance.allCases.map(\.label) == ["System", "Light", "Dark", "SR Mode Light", "SR Mode Dark"])
+    check("SR Mode uses its own colors, in light and in dark", AppAppearance.srLight.isSR && AppAppearance.srDark.isSR && !AppAppearance.light.isSR
+          && AppAppearance.srLight.scheme == .light && AppAppearance.srDark.scheme == .dark)
+    check("SR Mode survives save and load", (try! JSONDecoder().decode(Prefs.self, from: Data(#"{"appearance":"srDark","look":2}"#.utf8))).appearance == .srDark)
     let badTheme = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"palette":"invalid","appearance":"invalid"}"#.utf8))
     check("unknown theme falls back safely", badTheme.palette == .forest && badTheme.appearance == .light)
     let oldLook = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"palette":"ocean","appearance":"dark"}"#.utf8))

@@ -40,7 +40,7 @@ struct MainView: View {
                     Text("Just Say It").font(.title3.weight(.semibold))
                 }.padding(.horizontal, 8).padding(.top, 14).padding(.bottom, 14)
                 ForEach(Pane.everyday) { p in SidebarRow(pane: p, selection: $ui.pane) }
-                Text("MORE").font(.caption2.weight(.semibold)).tracking(0.8).foregroundStyle(BrandStyle.muted)
+                Text("MORE").font(.caption2.weight(.semibold)).tracking(0.8).foregroundStyle(store.prefs.appearance.isSR ? BrandStyle.cyan : BrandStyle.muted)
                     .padding(.horizontal, 12).padding(.top, 16).padding(.bottom, 2)
                 ForEach(Pane.more) { p in SidebarRow(pane: p, selection: $ui.pane) }
                 Spacer(minLength: 12)
@@ -225,7 +225,7 @@ struct HomePane: View {
                 Image(systemName: icon).font(.title3).foregroundStyle(BrandStyle.green)
                     .frame(width: 40, height: 40).background(BrandStyle.greenWash, in: RoundedRectangle(cornerRadius: 11))
                 Spacer()
-                Text("\(number)").font(.title2.weight(.semibold)).foregroundStyle(BrandStyle.border)
+                Text("\(number)").font(.title2.weight(.semibold)).foregroundStyle(store.prefs.appearance.isSR ? BrandStyle.cyan : BrandStyle.border)
             }
             Text(title).font(.headline).fixedSize(horizontal: false, vertical: true)
             Text(detail).font(.callout).foregroundStyle(BrandStyle.muted).fixedSize(horizontal: false, vertical: true)
@@ -236,7 +236,7 @@ struct HomePane: View {
 
     private func action(_ icon: String, _ title: String, _ detail: String, _ button: String?, _ run: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(title, systemImage: icon).font(.headline)
+            Label { Text(title) } icon: { Image(systemName: icon).foregroundStyle(store.prefs.appearance.isSR ? BrandStyle.cyan : BrandStyle.ink) }.font(.headline)
             Text(detail).font(.callout).foregroundStyle(BrandStyle.muted).fixedSize(horizontal: false, vertical: true)
             if let button {
                 Button(button, action: run).buttonStyle(MainButtonStyle(color: notes.isRecording ? .red : BrandStyle.greenFill))
@@ -254,7 +254,7 @@ struct LanguageOverview: View {
         VStack(alignment: .leading, spacing: 10) {
             // One line when all is well: which languages you can speak, and where to change them.
             HStack(spacing: 10) {
-                Label("You can speak", systemImage: "globe").font(.headline)
+                Label { Text("You can speak") } icon: { Image(systemName: "globe").foregroundStyle(store.prefs.appearance.isSR ? BrandStyle.cyan : BrandStyle.ink) }.font(.headline)
                 languageLabels
                 Spacer(minLength: 8)
                 Button("Change") { NotificationCenter.default.post(name: .openPane, object: Pane.settings.rawValue) }.buttonStyle(.borderless)

@@ -24,7 +24,7 @@ gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
 from gi.repository import Gtk, GLib, WebKit2, Gdk, Gio
 from core import VERSION, REPO, DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, FAITHFUL_RULE, adds_content, scribe_body
-from appearance import PALETTES, MODES, DEFAULT_PALETTE, DEFAULT_MODE, css
+from appearance import PALETTES, MODES, DEFAULT_PALETTE, DEFAULT_MODE, css, is_sr
 from writing_desk import WritingDesk
 
 ROOT = Path(__file__).resolve().parent
@@ -193,9 +193,9 @@ class App(Gtk.Application):
             settings = Gtk.Settings.get_default()
             dark = settings.get_property('gtk-application-prefer-dark-theme') or 'dark' in settings.get_property('gtk-theme-name').lower()
         else:
-            dark = mode == 'dark'
+            dark = mode in ('dark', 'srDark')
             Gtk.Settings.get_default().set_property('gtk-application-prefer-dark-theme', dark)
-        self.theme.load_from_data(css(self.prefs.get('palette'), dark).encode())
+        self.theme.load_from_data(css(self.prefs.get('palette'), dark, is_sr(mode)).encode())
 
     def update_count(self):
         text = self.buffer.get_text(self.buffer.get_start_iter(), self.buffer.get_end_iter(), False)

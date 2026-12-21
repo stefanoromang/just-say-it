@@ -70,7 +70,7 @@ Free, private, and local-first. Your voice is processed on your own computer, yo
 
 ## Take a peek
 
-The app has a **clean, bright look**: white cards on a soft grey background, dark text and one green accent for the main button and the page you're on. Prefer dark? Switch to Dark in Settings; your choice is remembered.
+The app has a **clean, bright look**: white cards on a soft grey background, dark text and one green accent for the main button and the page you're on. There are four looks in **Settings › Look**: Light, Dark, SR Mode Light and SR Mode Dark (the creator's own neon red, blue and yellow), plus System. Your choice is remembered.
 
 <img src="docs/screenshots/writing-desk.png" width="100%" alt="Production Mac Writing Desk with bilingual sample text, find and replace, formatting tools and export controls">
 
@@ -103,7 +103,7 @@ The app has a **clean, bright look**: white cards on a soft grey background, dar
 - **Optional meeting context:** authorised Teams-web/Meet captions and exported VTT/SRT/TXT transcripts can supply platform speaker names alongside the local audio transcript. This is not unrestricted access to Teams data or automatic identity verification.
 - **Call and calendar assistance on Mac/Windows:** supported-call detection, calendar links and automatic note starts. Existing recordings are not stopped by the next calendar appointment or scheduled end time.
 - **Optional CollectivIQ handoff:** finish a note and it goes automatically to your **Notetaker DDR**, as the raw transcript. Nowhere else. No per-recording choice dialog after setup.
-- **Clean, bright design:** a simple sidebar, roomy white cards and one green main button per screen. Choose Light, Dark or System, and Green, Violet, Ocean, Rose or Amber as the accent. Recording-status colours retain their meanings.
+- **Clean, bright design:** a simple sidebar, roomy white cards and one green main button per screen. Choose Light, Dark, SR Mode Light, SR Mode Dark or System. In Light and Dark you can also pick Green, Violet, Ocean, Rose or Amber as the accent. Recording-status colours retain their meanings.
 - **Local organisation:** saved-title search, word/character counts and Mac/Windows dictation history/statistics. Mac/Windows saved notes can also be sorted and copied directly.
 - **Setup support:** model readiness and retry controls, diagnostics designed to omit transcripts/account content, and links to local support files. Review any files before sharing them.
 

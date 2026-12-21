@@ -4,6 +4,8 @@
 
 **A clean, bright new look.** White cards on a soft grey background, dark text and one green accent, with a short sidebar and one main button per screen. Dark mode is one click away in Settings.
 
+**Four looks to choose from.** Light, Dark, SR Mode Light and SR Mode Dark, in Settings › Look. SR Mode is the creator's own palette: neon red, with blue in light and yellow on black in dark.
+
 **Faster, and easier to start.**
 
 - Your text appears sooner: the AI wakes up while you speak, and a short polished message is written in one pass.
