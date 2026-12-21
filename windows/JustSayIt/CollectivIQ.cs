@@ -109,7 +109,12 @@ public static class CollectivIQ
           }
           if (Date.now() - S.arrived < 4000) return 'wait';
           if (saved()) return 'confirmed';
-          if (checkOnly) return Date.now() - S.arrived > 12000 ? 'unverified' : 'wait';
+          if (checkOnly) {
+            // The page shows only recent messages; scrolling to the top loads older ones. Give up 12s after it stops growing.
+            var body = document.querySelector('section.ddr-panel-body');
+            if (body) { if (body.scrollHeight !== S.height) { S.height = body.scrollHeight; S.grew = Date.now(); } body.scrollTop = 0; }
+            return Date.now() - (S.grew || S.arrived) > 12000 ? 'unverified' : 'wait';
+          }
           // 3. Paste into the DDR composer and press Send.
           var ta = document.querySelector('textarea[data-testid=ddr-composer-input]');
           if (!ta || ta.disabled) return 'wait';
