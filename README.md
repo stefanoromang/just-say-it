@@ -35,7 +35,7 @@ Speech recognition runs **on your computer** after model setup. Smart writing al
 
 [All release files](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.6) · [SHA-256 checksums](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.6/JustSayIt-3.0.6-SHA256SUMS.txt) · [Release notes](docs/RELEASE-3.0.6.md) · [Changelog](CHANGELOG.md)
 
-**Windows:** double-click the `.exe`, then choose **Install**. Do not download **Source code** for normal installation. If you see “Press any key”, you opened an old `.cmd`/`.ps1` launcher, not the compiled installer. [Installation help](windows/INSTALL.txt).
+**Windows, no administrator password needed:** double-click the `.exe`, then choose **Install**. It installs for your own Windows account only. Prefer not to install anything? Download the Portable ZIP, unzip it anywhere and double-click `JustSayIt.exe`. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. Do not download **Source code** for normal installation. If you see “Press any key”, you opened an old `.cmd`/`.ps1` launcher, not the compiled installer. [Installation help](windows/INSTALL.txt).
 
 **Security:** Mac packages are locally signed, **not Developer ID signed or notarized**; Windows installers are not publicly code-signed. Gatekeeper, SmartScreen, antivirus, AppLocker or WDAC may require confirmation or IT approval. Per-user installation does not override company policy. Do not disable security protections to run the app.
 
@@ -71,6 +71,18 @@ Free, private, and local-first. Your voice is processed on your own computer, yo
 ## Take a peek
 
 The app has a **clean, bright look**: white cards on a soft grey background, dark text and one green accent for the main button and the page you're on. There are four looks in **Settings › Look**: Light, Dark, SR Mode Light and SR Mode Dark (the creator's own neon red, blue and yellow), plus System. Your choice is remembered.
+
+<img src="docs/screenshots/home.png" width="100%" alt="Just Say It home screen in the Light look: a short sidebar, three step cards (click where you want to type, hold the key and speak, let go) and a green Start Note Taker button">
+
+### Four looks
+
+| Light | Dark |
+|---|---|
+| <img src="docs/screenshots/home.png" width="480" alt="Home screen in the Light look: white cards and a green accent"> | <img src="docs/screenshots/home-dark.png" width="480" alt="Home screen in the Dark look: charcoal cards and a green accent"> |
+| **SR Mode Light** | **SR Mode Dark** |
+| <img src="docs/screenshots/home-sr-light.png" width="480" alt="Home screen in SR Mode Light: neon red main button with blue numbers on a pale background"> | <img src="docs/screenshots/home-sr-dark.png" width="480" alt="Home screen in SR Mode Dark: neon red main button with yellow numbers on black"> |
+
+### The Writing Desk
 
 <img src="docs/screenshots/writing-desk.png" width="100%" alt="Production Mac Writing Desk with bilingual sample text, find and replace, formatting tools and export controls">
 
