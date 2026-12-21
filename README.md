@@ -70,7 +70,7 @@ Free, private, and local-first. Your voice is processed on your own computer, yo
 
 ## Take a peek
 
-The workspace now follows the icon: **midnight blue, silver-edged panels, paper-white text and pink-to-cyan microphone accents**. Prefer daylight? Light mode keeps the same identity in pale blue and white. Your selected accent and recording-status colours remain yours.
+The app has a **clean, bright look**: white cards on a soft grey background, dark text and one green accent for the main button and the page you're on. Prefer dark? Switch to Dark in Settings; your choice is remembered.
 
 <img src="docs/screenshots/writing-desk.png" width="100%" alt="Production Mac Writing Desk with bilingual sample text, find and replace, formatting tools and export controls">
 
@@ -103,7 +103,7 @@ The workspace now follows the icon: **midnight blue, silver-edged panels, paper-
 - **Optional meeting context:** authorised Teams-web/Meet captions and exported VTT/SRT/TXT transcripts can supply platform speaker names alongside the local audio transcript. This is not unrestricted access to Teams data or automatic identity verification.
 - **Call and calendar assistance on Mac/Windows:** supported-call detection, calendar links and automatic note starts. Existing recordings are not stopped by the next calendar appointment or scheduled end time.
 - **Optional CollectivIQ handoff:** finish a note and it goes automatically to your **Notetaker DDR**, as the raw transcript. Nowhere else. No per-recording choice dialog after setup.
-- **Midnight notebook design:** the supplied notebook/pen/microphone icon carries through the panels, silver edges and pink/cyan accents. Choose Violet, Ocean, Forest, Rose or Amber and System/Light/Dark appearance. Recording-status colours retain their meanings.
+- **Clean, bright design:** a simple sidebar, roomy white cards and one green main button per screen. Choose Light, Dark or System, and Green, Violet, Ocean, Rose or Amber as the accent. Recording-status colours retain their meanings.
 - **Local organisation:** saved-title search, word/character counts and Mac/Windows dictation history/statistics. Mac/Windows saved notes can also be sorted and copied directly.
 - **Setup support:** model readiness and retry controls, diagnostics designed to omit transcripts/account content, and links to local support files. Review any files before sharing them.
 
@@ -392,7 +392,7 @@ You can change the hotkey (Right Alt, Right Ctrl, F8 or Scroll Lock), speech mod
 
 ## Logo, appearance and activity indicators
 
-The app icon is the supplied notebook, pen and glowing microphone artwork. The **midnight notebook** interface follows it with deep-blue surfaces, brushed-silver outlines, readable text and restrained pink/violet/cyan details. Light mode uses pale-blue surfaces and dark ink. Appearance preferences apply without changing speech languages or shortcut settings; the small activity icon remains deliberately simpler than the full logo.
+The app icon is the notebook, pen and glowing microphone, on a clear background. The interface is bright and quiet by default: near-white background, white cards, dark ink and one green accent. Dark mode uses charcoal surfaces with the same accent. Appearance preferences apply without changing speech languages or shortcut settings; the small activity icon remains deliberately simpler than the full logo.
 
 The menu-bar icon (Mac) and tray icon (Windows) change color so you always know what Just Say It is doing:
 
@@ -493,7 +493,7 @@ The Mac app is plain Swift / SwiftUI with no third-party dependencies:
 |---|---|
 | `Sources/JustSayIt/App.swift` | Menu bar app and menu |
 | `Sources/JustSayIt/MainView.swift` | Main workspace, settings, notes and navigation |
-| `Sources/JustSayIt/Appearance.swift` | Logo-inspired semantic colours, panels and appearance controls |
+| `Sources/JustSayIt/Appearance.swift` | Semantic colours, cards, the main button and appearance controls |
 | `Sources/JustSayIt/WritingDesk.swift` / `WritingTools.swift` | Local scratchpad UI and explicit text transformations |
 | `Sources/JustSayIt/Controller.swift` | Record → clean up → insert flow |
 | `Sources/JustSayIt/Transcriber.swift` | On-device speech recognition |
@@ -534,7 +534,7 @@ The Windows app is C# / WinForms, using [Whisper.net](https://github.com/sandroh
 |---|---|
 | `windows/JustSayIt/Program.cs` | Tray app, startup, About |
 | `windows/JustSayIt/MainWindow.cs` | Main workspace and settings tabs |
-| `windows/JustSayIt/AppTheme.cs` | Native logo-inspired theme and high-contrast handling |
+| `windows/JustSayIt/AppTheme.cs` | Native theme (same colours as the Mac) and high-contrast handling |
 | `windows/JustSayIt/WritingDesk.cs` / `WritingTools.cs` | Local scratchpad and text tools |
 | `windows/JustSayIt/Controller.cs` | Record → clean up → insert flow |
 | `windows/JustSayIt/Transcriber.cs` | Microphone + on-device Whisper |

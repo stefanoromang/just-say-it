@@ -55,9 +55,11 @@ MainActor.assumeIsolated {
         result.text = "The launch review is on Thursday. I’ll send the updated budget on Friday so we can agree on the next steps.\n\nLa revisión del lanzamiento es el jueves. Enviaré el presupuesto actualizado el viernes."
         result.mode = "Enhanced writing"; result.note = "Sample result · no email or microphone data used"
         try capture(ResultView(m: result, onInsert: {}, onCopy: {}, onRewrite: { _ in }, onRetry: {}, onClose: {}), name: "result-card", size: NSSize(width: 512, height: 480), appearance: .darkAqua)
-        // Home: the first screen a new person sees. Nothing is booted, so setup shows as not yet granted.
-        try capture(HomePane(c: Controller.shared, store: Store.shared, ui: UIState()).fixedSize(horizontal: false, vertical: true).padding(28).frame(width: 900, height: 1120, alignment: .top).modifier(AppTheme()), name: "home", size: NSSize(width: 900, height: 1120), appearance: .darkAqua)
-        print("Captured six production-view screenshots with synthetic text only, including light and dark desk surfaces.")
+        // The whole window as a new person first sees it, in the default light look and in dark.
+        // Nothing is booted, so setup shows as not yet granted.
+        try capture(MainView(c: Controller.shared, store: Store.shared).preferredColorScheme(.light), name: "home", size: NSSize(width: 1180, height: 820), appearance: .aqua)
+        try capture(MainView(c: Controller.shared, store: Store.shared).preferredColorScheme(.dark), name: "home-dark", size: NSSize(width: 1180, height: 820), appearance: .darkAqua)
+        print("Captured seven production-view screenshots with synthetic text only, including light and dark desk surfaces.")
         exit(0)
     } catch { print("Screenshot failed: \(error)"); exit(1) }
 }

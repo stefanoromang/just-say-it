@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from core import DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, scribe_body, adds_content
 from user_install import install
-from appearance import PALETTES, MODES, DARK_ACCENTS, colors, css
+from appearance import PALETTES, MODES, DARK_ACCENTS, DEFAULT_PALETTE, DEFAULT_MODE, colors, css
 
 
 class CoreTests(unittest.TestCase):
@@ -21,7 +21,12 @@ class CoreTests(unittest.TestCase):
         for name, color in PALETTES.items():
             self.assertGreaterEqual(1.05 / (luminance(color) + 0.05), 4.5, name)
             for dark in (True, False): self.assertIn(color, css(name, dark))
-        self.assertIn(PALETTES['violet'], css('invalid', False))
+        self.assertIn(PALETTES['forest'], css('invalid', False))
+        self.assertEqual((DEFAULT_PALETTE, DEFAULT_MODE), ('forest', 'light'))
+        for dark in (True, False):
+            for background in ('background', 'surface', 'editor'):
+                a, b = luminance((DARK_ACCENTS if dark else PALETTES)['forest']), luminance(colors(dark)[background])
+                self.assertGreaterEqual((max(a, b) + 0.05) / (min(a, b) + 0.05), 4.5, (dark, background))
         for dark in (True, False):
             theme = colors(dark)
             for foreground in ('text', 'muted', 'pink', 'cyan'):

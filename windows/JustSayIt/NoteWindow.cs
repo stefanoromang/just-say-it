@@ -19,7 +19,7 @@ public sealed class NoteWindow : Form
 
     readonly NoteTaker n = NoteTaker.Shared;
     readonly Label title = new() { Font = new Font("Segoe UI Semibold", 11f), AutoSize = true };
-    readonly Label status = new() { ForeColor = Color.DimGray, AutoSize = true, Font = new Font("Segoe UI", 8.5f) };
+    readonly Label status = new() { Tag = "muted", ForeColor = Color.DimGray, AutoSize = true, Font = new Font("Segoe UI", 8.5f) };
     readonly RichTextBox transcript = new() { ReadOnly = true, BorderStyle = BorderStyle.None, BackColor = Color.White, Font = new Font("Segoe UI", 10f) };
     readonly Button toggle = new() { AutoSize = true };
     readonly Button copy = new() { Text = "Copy transcript", AutoSize = true };
@@ -95,7 +95,7 @@ public sealed class NoteWindow : Form
             if (!appendOnly) { transcript.Clear(); shownLines = 0; }
             foreach (var l in lines.Skip(Math.Max(shownLines, 0)))
             {
-                transcript.SelectionColor = AppTheme.Dark ? Color.Silver : Color.DimGray;
+                transcript.SelectionColor = AppTheme.Muted;
                 transcript.AppendText(NoteTaker.Stamp(l.Time) + "  ");
                 transcript.SelectionColor = AppTheme.Dark ? (l.Speaker == "Me" ? Color.Plum : Color.LightSkyBlue) : (l.Speaker == "Me" ? AppTheme.Accent : Color.SteelBlue);
                 transcript.SelectionFont = Bold;

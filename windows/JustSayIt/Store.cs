@@ -115,8 +115,11 @@ public class Prefs
 {
     public int ReadingSize { get; set; } = 17;
     public int NoteSort { get; set; } = 0;
-    public string Palette { get; set; } = "violet";
-    public string Appearance { get; set; } = "system";
+    public string Palette { get; set; } = "forest";
+    public string Appearance { get; set; } = "light";
+    /// Which look these settings were saved under: 2 = the light look with the green accent (3.0.6).
+    /// 0 means a settings file from before that look, which has no such value.
+    public int Look { get; set; }
     public HotkeyChoice Hotkey { get; set; } = HotkeyChoice.RightAlt;
     public string Language { get; set; } = "en";
     /// Every language you speak (Whisper codes, e.g. "en", "es"). With two or more, each phrase is
@@ -253,6 +256,8 @@ public class Store
         p.NoteSort = Math.Clamp(p.NoteSort, 0, 2);
         p.Palette = AppearanceOptions.Palette(p.Palette);
         p.Appearance = AppearanceOptions.Mode(p.Appearance);
+        // Settings saved before the 3.0.6 look move to it once; after that the person's own choice is kept.
+        if (p.Look < 2) { p.Palette = "forest"; p.Appearance = "light"; p.Look = 2; }
         p.CalendarFeeds ??= new();
         p.CalendarFeeds.RemoveAll(f => f == null || f.Url == null);
         p.DisabledCallServices ??= new();

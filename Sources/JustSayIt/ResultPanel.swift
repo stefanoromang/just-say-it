@@ -54,7 +54,7 @@ struct ResultView: View {
             HStack(spacing: 8) {
                 Button(action: onInsert) { Label(m.autoInserted ? "Insert again" : "Insert", systemImage: "text.insert") }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent).tint(store.prefs.palette.color)
+                    .buttonStyle(MainButtonStyle())
                 Button(action: onCopy) { Label("Copy", systemImage: "doc.on.doc") }
                     .keyboardShortcut("c", modifiers: [.command, .shift])
                 Menu {

@@ -31,7 +31,7 @@ struct NoteView: View {
                         .help("Finish now, save the notes and send them to CollectivIQ")
                 } else {
                     Button { Task { await n.start() } } label: { Label("New note", systemImage: "record.circle") }
-                        .buttonStyle(.borderedProminent).tint(store.prefs.palette.color)
+                        .buttonStyle(MainButtonStyle())
                         .disabled(n.isStarting)
                 }
             }

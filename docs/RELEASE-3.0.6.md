@@ -1,6 +1,8 @@
-# Just Say It 3.0.6 — a clearer icon, and notes that clean up after themselves
+# Just Say It 3.0.6 — a new look, faster text, and notes that clean up after themselves
 
 **New icon.** Just the notebook, pen and microphone, on a clear background. The square tile and the small caption are gone, so it's easy to recognize in the Dock, the taskbar and the tray.
+
+**A clean, bright new look.** White cards on a soft grey background, dark text and one green accent, with a short sidebar and one main button per screen. Dark mode is one click away in Settings.
 
 **Faster, and easier to start.**
 

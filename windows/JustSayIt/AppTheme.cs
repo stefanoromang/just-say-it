@@ -5,10 +5,12 @@ namespace JustSayIt;
 
 public static class AppTheme
 {
-    public static Color Foreground => Hex(Dark ? "#EDF2FA" : "#202D44");
-    public static Color Canvas => Hex(Dark ? "#101626" : "#EEF2F9");
-    public static Color Surface => Hex(Dark ? "#1B263B" : "#FFFFFF");
-    public static Color Edge => Hex(Dark ? "#65748F" : "#79869C");
+    // Same colors as the Mac app: near-white canvas, white cards, dark ink; charcoal in dark mode.
+    public static Color Foreground => Hex(Dark ? "#EEF1F4" : "#16202B");
+    public static Color Muted => Hex(Dark ? "#AEB7C2" : "#55606E");
+    public static Color Canvas => Hex(Dark ? "#12161B" : "#F6F7F9");
+    public static Color Surface => Hex(Dark ? "#1C2229" : "#FFFFFF");
+    public static Color Edge => Hex(Dark ? "#3A444F" : "#D5DAE1");
     public static Color AccentInk => Hex((Dark ? AppearanceOptions.DarkAccents : AppearanceOptions.Accents)[Array.IndexOf(AppearanceOptions.Palettes, AppearanceOptions.Palette(Store.Shared.Prefs.Palette))]);
     static Color Hex(string value) => ColorTranslator.FromHtml(value);
     public static Color Accent => ColorTranslator.FromHtml(AppearanceOptions.Accents[Array.IndexOf(AppearanceOptions.Palettes, AppearanceOptions.Palette(Store.Shared.Prefs.Palette))]);
@@ -32,21 +34,27 @@ public static class AppTheme
         void Paint(Control c)
         {
             if (c is Microsoft.Web.WebView2.WinForms.WebView2) return;
-            c.BackColor = c is TextBoxBase ? Hex(dark ? "#121D30" : "#F8FAFE") : c is ListControl or ListView or GroupBox ? surface : background;
+            c.BackColor = c is TextBoxBase ? Hex(dark ? "#161B21" : "#FFFFFF") : c is ListControl or ListView or GroupBox ? surface : background;
             c.ForeColor = foreground;
             if (c is Button b)
             {
                 b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderSize = 1;
                 b.FlatAppearance.BorderColor = Edge; b.BackColor = surface; b.ForeColor = foreground;
-                b.FlatAppearance.MouseOverBackColor = Hex(dark ? "#303D56" : "#E0E8F6");
+                b.FlatAppearance.MouseOverBackColor = Hex(dark ? "#262E37" : "#EEF1F4");
                 if (b.Tag as string is "primary" or "danger")
                 {
-                    b.BackColor = b.Tag as string == "danger" ? Color.Firebrick : Accent;
+                    // The main button is always the solid green, whatever accent is chosen for text.
+                    b.BackColor = b.Tag as string == "danger" ? Color.Firebrick : Hex("#0B7A5C");
                     b.ForeColor = Color.White; b.FlatAppearance.BorderColor = b.BackColor;
                     b.FlatAppearance.MouseOverBackColor = ControlPaint.Dark(b.BackColor);
                 }
             }
             if (c is LinkLabel l) { l.LinkColor = AccentInk; l.VisitedLinkColor = l.LinkColor; }
+            if (c is Label label)
+            {
+                if (label.Tag as string == "muted") label.ForeColor = Muted;
+                if (label.Tag as string == "accent") label.ForeColor = AccentInk;
+            }
             foreach (Control child in c.Controls) Paint(child);
         }
         Paint(root);
@@ -65,8 +73,8 @@ public static class AppTheme
         words.Controls.Add(name); header.Controls.Add(words); header.Controls.Add(mark);
         header.Paint += (_, e) => {
             if (SystemInformation.HighContrast) return;
-            using var brush = new System.Drawing.Drawing2D.LinearGradientBrush(header.ClientRectangle, Hex("#D489B9"), Hex("#74D9F1"), 0f);
-            e.Graphics.FillRectangle(brush, 18, header.Height - 3, Math.Max(1, header.Width - 36), 2);
+            using var brush = new SolidBrush(Edge);
+            e.Graphics.FillRectangle(brush, 0, header.Height - 1, header.Width, 1);
         };
         root.Controls.Add(header); header.BringToFront();
     }

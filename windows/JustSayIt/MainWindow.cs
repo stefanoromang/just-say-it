@@ -28,18 +28,19 @@ public sealed class MainWindow : Form
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.White;
 
+        // Everyday pages first, in the same order as the Mac sidebar; the rest after.
         tabs.TabPages.Add(HomeTab());
-        tabs.TabPages.Add(new WritingDesk());
-        tabs.TabPages.Add(MeetingsTab());
         tabs.TabPages.Add(NotesTab());
+        tabs.TabPages.Add(new WritingDesk());
+        tabs.TabPages.Add(HistoryTab());
+        tabs.TabPages.Add(MeetingsTab());
         tabs.TabPages.Add(StyleTab());
         tabs.TabPages.Add(DictionaryTab());
         tabs.TabPages.Add(SnippetsTab());
         tabs.TabPages.Add(RewriteTab());
-        tabs.TabPages.Add(HistoryTab());
         tabs.TabPages.Add(SettingsTab());
         Controls.Add(tabs);
-        AppTheme.AddBrandHeader(this, "Your voice. Your words. Your midnight notebook.");
+        AppTheme.AddBrandHeader(this, "Your words, typed for you.");
         AppTheme.Apply(this);
         appliedTheme = store.Prefs.Palette + store.Prefs.Appearance;
         void OnPreferences() => Ui.Run(() => {
@@ -68,6 +69,8 @@ public sealed class MainWindow : Form
     {
         Text = text, Font = f ?? new Font("Segoe UI", 9.5f), ForeColor = color ?? Color.Black,
         AutoSize = true, MaximumSize = new Size(width, 0), Margin = new Padding(0, 4, 0, 4),
+        // Grey and accent text follow the theme (see AppTheme.Apply), so they stay readable in light and dark.
+        Tag = color == Color.DimGray ? "muted" : color != null && color != Color.Black && color != Color.DarkOrange ? "accent" : null,
     };
 
     static GroupBox Group(string title, Control content)
@@ -85,16 +88,24 @@ public sealed class MainWindow : Form
     {
         var page = new TabPage("Home");
         var f = Flow();
-        f.Controls.Add(L("YOUR VOICE WORKSPACE", Small, AppTheme.Accent));
         f.Controls.Add(L("Speak freely. Write clearly.", H1));
-        f.Controls.Add(L("Local speech, thoughtful writing and meeting notes in one workspace.", null, Color.DimGray));
+        f.Controls.Add(L("Your words, typed for you. Speech is recognized on this PC.", null, Color.DimGray));
         var startHere = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         var key = Labels.Of(store.Prefs.Hotkey);
         startHere.Controls.Add(L($"1.  Click where you want to type.", H2, null, 760));
         startHere.Controls.Add(L($"2.  Hold {key} and speak.", H2, null, 760));
         startHere.Controls.Add(L($"3.  Let go. Your words are typed for you.", H2, null, 760));
-        startHere.Controls.Add(L($"For a polished message, hold Shift + {key} instead. For meeting notes, press Right Shift three times.", Small, Color.DimGray, 760));
+        startHere.Controls.Add(L($"For a polished message, hold Shift + {key} instead.", Small, Color.DimGray, 760));
         f.Controls.Add(Group("Start here", startHere));
+        // One main button on the screen: meeting notes.
+        var notesCard = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
+        notesCard.Controls.Add(L("Records a meeting and writes the notes. Or press Right Shift three times.", null, Color.DimGray, 760));
+        var notesButton = new Button { Text = "Start Note Taker", AutoSize = true, Tag = "primary", Padding = new Padding(12, 6, 12, 6), Margin = new Padding(0, 6, 0, 4) };
+        notesButton.Click += (_, _) => c.ToggleNotes();
+        void RenderNotesButton() => Ui.Run(() => { if (!IsDisposed) notesButton.Text = NoteTaker.Shared.IsRecording ? "End Note Taker" : "Start Note Taker"; });
+        NoteTaker.Shared.Changed += RenderNotesButton; FormClosed += (_, _) => NoteTaker.Shared.Changed -= RenderNotesButton;
+        notesCard.Controls.Add(notesButton);
+        f.Controls.Add(Group("Meeting notes", notesCard));
         var languagePanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
         var selectedLanguages = L("", H2);
         void RenderLanguages() => selectedLanguages.Text = string.Join("  +  ", store.Prefs.SpokenLanguages().Select(code => code == "en" ? "English" : code == "es" ? "Español" : code));

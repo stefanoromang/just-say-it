@@ -24,7 +24,7 @@ gi.require_version('Gtk', '3.0')
 gi.require_version('WebKit2', '4.1')
 from gi.repository import Gtk, GLib, WebKit2, Gdk, Gio
 from core import VERSION, REPO, DEFAULT_LANGUAGES, parse_story, combined, merge_caption, parse_transcript, unique_note, version_parts, release_asset, route, SCRIBE_INSTRUCTIONS, IDENTITY_RULE, FAITHFUL_RULE, adds_content, scribe_body
-from appearance import PALETTES, MODES, css
+from appearance import PALETTES, MODES, DEFAULT_PALETTE, DEFAULT_MODE, css
 from writing_desk import WritingDesk
 
 ROOT = Path(__file__).resolve().parent
@@ -48,9 +48,12 @@ def request(url, data=None):
 class App(Gtk.Application):
     def __init__(self):
         super().__init__(application_id='com.stefano.justsayit')
-        self.prefs = {'captions': False, 'auto_update': True, 'ciq': False, 'languages': list(DEFAULT_LANGUAGES), 'model': 'small', 'ollama_model': 'qwen2.5:1.5b', 'system_audio': True, 'autostart': True, 'palette': 'violet', 'appearance': 'system'}
+        self.prefs = {'captions': False, 'auto_update': True, 'ciq': False, 'languages': list(DEFAULT_LANGUAGES), 'model': 'small', 'ollama_model': 'qwen2.5:1.5b', 'system_audio': True, 'autostart': True, 'palette': DEFAULT_PALETTE, 'appearance': DEFAULT_MODE, 'look': 2}
         try:
-            self.prefs.update(json.loads((DATA / 'prefs.json').read_text()))
+            saved = json.loads((DATA / 'prefs.json').read_text())
+            # Settings saved before the 3.0.6 look move to it once; after that the person's own choice is kept.
+            if saved.get('look', 1) < 2: saved.update(palette=DEFAULT_PALETTE, appearance=DEFAULT_MODE, look=2)
+            self.prefs.update(saved)
         except (OSError, ValueError):
             pass
         self.recording = False; self.busy = False; self.installing = False
@@ -98,7 +101,7 @@ class App(Gtk.Application):
             header.pack_start(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(logo), 72, 72, True)), False, False, 0)
         words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         title = Gtk.Label(label='Speak freely. Write clearly.', xalign=0); title.get_style_context().add_class('title'); words.pack_start(title, False, False, 0)
-        subtitle = Gtk.Label(label='Just Say It · Your midnight notebook · Debian preview', xalign=0); subtitle.get_style_context().add_class('subtitle'); words.pack_start(subtitle, False, False, 0)
+        subtitle = Gtk.Label(label='Just Say It · Your words, typed for you · Debian preview', xalign=0); subtitle.get_style_context().add_class('subtitle'); words.pack_start(subtitle, False, False, 0)
         header.pack_start(words, True, True, 0); outer.pack_start(header, False, False, 0)
         self.status_label = Gtk.Label(label='Ready · captions need the optional browser connector', xalign=0, wrap=True); outer.pack_start(self.status_label, False, False, 0)
         tabs = Gtk.Notebook(); outer.pack_start(tabs, True, True, 0)
@@ -184,7 +187,7 @@ class App(Gtk.Application):
         self.prefs[key] = value; self.save()
 
     def apply_theme(self):
-        mode = self.prefs.get('appearance', 'system')
+        mode = self.prefs.get('appearance', DEFAULT_MODE)
         if mode == 'system':
             Gtk.Settings.get_default().reset_property('gtk-application-prefer-dark-theme')
             settings = Gtk.Settings.get_default()

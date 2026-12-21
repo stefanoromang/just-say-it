@@ -135,8 +135,10 @@ struct HistoryItem: Codable, Identifiable, Hashable {
 struct Prefs: Codable {
     var readingSize = 17
     var noteSort: NoteSort = .newest
-    var palette: AppPalette = .violet
-    var appearance: AppAppearance = .system
+    var palette: AppPalette = .forest
+    var appearance: AppAppearance = .light
+    /// Which look these settings were saved under. 2 = the light look with the green accent (3.0.6).
+    var look = 2
     var hotkey: HotkeyChoice = .rightCommand
     var localeID: String = "en_US"
     /// Every language you speak (first = main). With more than one, Just Say It works out which one
@@ -221,8 +223,10 @@ struct Prefs: Codable {
         let size = (try? c.decode(Int.self, forKey: .readingSize)) ?? 17
         readingSize = [14, 17, 20].contains(size) ? size : 17
         noteSort = (try? c.decode(NoteSort.self, forKey: .noteSort)) ?? .newest
-        palette = (try? c.decode(AppPalette.self, forKey: .palette)) ?? .violet
-        appearance = (try? c.decode(AppAppearance.self, forKey: .appearance)) ?? .system
+        palette = (try? c.decode(AppPalette.self, forKey: .palette)) ?? def.palette
+        appearance = (try? c.decode(AppAppearance.self, forKey: .appearance)) ?? def.appearance
+        // Settings saved before the 3.0.6 look move to it once; after that the person's own choice is kept.
+        if ((try? c.decode(Int.self, forKey: .look)) ?? 1) < 2 { palette = def.palette; appearance = def.appearance }
         hotkey = (try? c.decode(HotkeyChoice.self, forKey: .hotkey)) ?? def.hotkey
         localeID = (try? c.decode(String.self, forKey: .localeID)) ?? def.localeID
         // A missing setting is a fresh/legacy default; an explicit selection is never overwritten.

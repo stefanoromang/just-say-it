@@ -5,9 +5,10 @@ import SwiftUI
 enum Pane: String, CaseIterable, Identifiable {
     case home = "Home", desk = "Writing Desk", collectiviq = "CollectivIQ", meetings = "Meetings", notes = "Note Taker", style = "Tone & Style", dictionary = "Dictionary", snippets = "Snippets", rewrite = "AI Rewrite", history = "History", settings = "Settings"
     var id: String { rawValue }
-    static let workspace: [Pane] = [.home, .desk, .notes, .meetings, .history]
-    static let writing: [Pane] = [.style, .dictionary, .snippets, .rewrite]
-    static let account: [Pane] = [.collectiviq, .settings]
+    /// What most people use every day.
+    static let everyday: [Pane] = [.home, .notes, .desk, .history]
+    /// Everything else, one click away. Settings sits on its own at the bottom of the sidebar.
+    static let more: [Pane] = [.meetings, .collectiviq, .style, .dictionary, .snippets, .rewrite]
     var icon: String {
         switch self {
         case .home: "house"
@@ -33,29 +34,24 @@ struct MainView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $ui.pane) {
-                Section("Workspace") {
-                    ForEach(Pane.workspace) { p in Label(p.rawValue, systemImage: p.icon).padding(.vertical, 3).tag(p) }
-                }
-                Section("Writing tools") {
-                    ForEach(Pane.writing) { p in Label(p.rawValue, systemImage: p.icon).padding(.vertical, 3).tag(p) }
-                }
-                Section("Connections & settings") {
-                    ForEach(Pane.account) { p in Label(p.rawValue, systemImage: p.icon).padding(.vertical, 3).tag(p) }
-                }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 10) {
+                    BrandMark(size: 34)
+                    Text("Just Say It").font(.title3.weight(.semibold))
+                }.padding(.horizontal, 8).padding(.top, 14).padding(.bottom, 14)
+                ForEach(Pane.everyday) { p in SidebarRow(pane: p, selection: $ui.pane) }
+                Text("MORE").font(.caption2.weight(.semibold)).tracking(0.8).foregroundStyle(BrandStyle.muted)
+                    .padding(.horizontal, 12).padding(.top, 16).padding(.bottom, 2)
+                ForEach(Pane.more) { p in SidebarRow(pane: p, selection: $ui.pane) }
+                Spacer(minLength: 12)
+                SidebarRow(pane: .settings, selection: $ui.pane)
+                Text("Version \(Updater.shared.current)").font(.caption2).foregroundStyle(BrandStyle.muted)
+                    .padding(.horizontal, 12).padding(.top, 4).padding(.bottom, 12)
             }
-            .scrollContentBackground(.hidden)
-            .background(BrandStyle.canvas)
-            .navigationSplitViewColumnWidth(min: 190, ideal: 205, max: 240)
-            .safeAreaInset(edge: .bottom) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Rectangle().fill(BrandStyle.spectrum).frame(height: 2).padding(.bottom, 10).accessibilityHidden(true)
-                    BrandMark(size: 46)
-                    Label("JUST SAY IT", systemImage: "waveform").font(.caption.weight(.semibold)).tracking(1.1)
-                    Text("Version \(Updater.shared.current) · Private by default").font(.caption).foregroundStyle(.secondary)
-                }.frame(maxWidth: .infinity, alignment: .leading).padding(18)
-                    .background(BrandStyle.surface)
-            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(BrandStyle.surface)
+            .navigationSplitViewColumnWidth(min: 200, ideal: 216, max: 250)
         } detail: {
             ScrollView {
                 Group {
@@ -95,6 +91,27 @@ struct MainView: View {
     }
 }
 
+/// One page in the sidebar: an icon and a name, with a soft green highlight on the page that's open.
+struct SidebarRow: View {
+    let pane: Pane
+    @Binding var selection: Pane
+    var body: some View {
+        let on = selection == pane
+        Button { selection = pane } label: {
+            HStack(spacing: 10) {
+                Image(systemName: pane.icon).frame(width: 20).foregroundStyle(on ? BrandStyle.green : BrandStyle.muted)
+                Text(pane.rawValue).fontWeight(on ? .semibold : .regular).foregroundStyle(on ? BrandStyle.green : BrandStyle.ink)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .background(on ? BrandStyle.greenWash : .clear, in: RoundedRectangle(cornerRadius: 9))
+            .contentShape(RoundedRectangle(cornerRadius: 9))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
 // MARK: Home
 
 struct HomePane: View {
@@ -109,35 +126,33 @@ struct HomePane: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("YOUR VOICE WORKSPACE").font(.caption.weight(.semibold)).tracking(1.5).foregroundStyle(BrandStyle.cyan)
-                    Text("Speak freely.\nWrite clearly.").font(.system(size: 36, weight: .semibold, design: .rounded)).lineSpacing(1)
-                    Text("Dictation, thoughtful writing and meeting notes.\nLocal speech recognition. Your choice of languages.")
-                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 20) {
+            // A friendly greeting, the app's state, and nothing else competing for attention.
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Speak freely. Write clearly.").font(.system(size: 30, weight: .semibold))
+                    Text("Your words, typed for you. Speech is recognized on this Mac.").foregroundStyle(BrandStyle.muted)
                 }
                 Spacer(minLength: 16)
-                VStack(alignment: .trailing, spacing: 12) {
-                    BrandMark(size: 136)
-                    Label(notes.isRecording ? "Taking notes" : c.isDictating ? "Listening" : c.modelReady ? "Speech ready" : c.modelPreparing ? "Preparing speech" : "Setup needed",
-                          systemImage: notes.isRecording ? "record.circle" : c.modelReady ? "checkmark.shield" : c.modelPreparing ? "arrow.triangle.2.circlepath" : "exclamationmark.circle")
-                        .font(.caption.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(.quaternary.opacity(0.45), in: Capsule())
-                }
-            }.padding(24).modifier(BrandPanel(radius: 22))
+                Label(notes.isRecording ? "Taking notes" : c.isDictating ? "Listening" : c.modelReady ? "Ready" : c.modelPreparing ? "Preparing speech" : "Setup needed",
+                      systemImage: notes.isRecording ? "record.circle" : c.modelReady ? "checkmark.circle.fill" : c.modelPreparing ? "arrow.triangle.2.circlepath" : "exclamationmark.circle")
+                    .font(.callout.weight(.medium)).foregroundStyle(c.modelReady ? BrandStyle.green : BrandStyle.ink)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(c.modelReady ? BrandStyle.greenWash : BrandStyle.surface, in: Capsule())
+            }
 
-            Rectangle().fill(BrandStyle.spectrum).frame(height: 2).accessibilityHidden(true)
+            // The three things a new person needs, each as its own step.
+            HStack(alignment: .top, spacing: 14) {
+                step(1, "cursorarrow.click", "Click where you want to type", "Any app: email, chat, a document.")
+                step(2, "mic.fill", "Hold \(store.prefs.hotkey.label) and speak", "Keep it held while you talk.")
+                step(3, "text.cursor", "Let go", "Your words are typed for you.")
+            }
 
-            GroupBox("Start here") {
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("Click where you want to type.", systemImage: "1.circle.fill")
-                    Label("Hold **\(store.prefs.hotkey.label)** and speak.", systemImage: "2.circle.fill")
-                    Label("Let go. Your words are typed for you.", systemImage: "3.circle.fill")
-                    Text("For a polished message, hold ⇧ Shift + \(store.prefs.hotkey.label) instead. For meeting notes, press Right Shift three times.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                .font(.title3).frame(maxWidth: .infinity, alignment: .leading).padding(8)
+            // Two ways to use it, one main button each.
+            HStack(alignment: .top, spacing: 14) {
+                action("sparkles", "Polished message", "Hold ⇧ Shift + \(store.prefs.hotkey.label) and say what you want to send. It comes out clear and professional.", nil) {}
+                action("note.text", "Meeting notes", notes.isRecording ? "Recording now. Press the button to finish and save." : "Records a meeting and writes the notes. Or press Right Shift three times.",
+                       notes.isRecording ? "End Note Taker" : "Start Note Taker") { c.toggleNotes() }
             }
 
             LanguageOverview(store: store, c: c)
@@ -204,43 +219,59 @@ struct HomePane: View {
         .onAppear { if c.micGranted && c.axGranted && c.modelReady { ui.showReadiness = false } }
     }
 
+    private func step(_ number: Int, _ icon: String, _ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Image(systemName: icon).font(.title3).foregroundStyle(BrandStyle.green)
+                    .frame(width: 40, height: 40).background(BrandStyle.greenWash, in: RoundedRectangle(cornerRadius: 11))
+                Spacer()
+                Text("\(number)").font(.title2.weight(.semibold)).foregroundStyle(BrandStyle.border)
+            }
+            Text(title).font(.headline).fixedSize(horizontal: false, vertical: true)
+            Text(detail).font(.callout).foregroundStyle(BrandStyle.muted).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading).padding(18).modifier(BrandPanel())
+        .accessibilityElement(children: .combine).accessibilityLabel("Step \(number): \(title). \(detail)")
+    }
+
+    private func action(_ icon: String, _ title: String, _ detail: String, _ button: String?, _ run: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(title, systemImage: icon).font(.headline)
+            Text(detail).font(.callout).foregroundStyle(BrandStyle.muted).fixedSize(horizontal: false, vertical: true)
+            if let button {
+                Button(button, action: run).buttonStyle(MainButtonStyle(color: notes.isRecording ? .red : BrandStyle.greenFill))
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading).padding(18).modifier(BrandPanel())
+    }
+
 }
 
 struct LanguageOverview: View {
     @ObservedObject var store: Store
     @ObservedObject var c: Controller
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Label("Languages in sync", systemImage: "globe").font(.headline)
-                Spacer()
-                Text("\(store.prefs.spokenLanguages.count) selected · \(c.modelReady ? "ready" : c.modelPreparing ? "preparing" : "setup needed")")
-                    .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+        VStack(alignment: .leading, spacing: 10) {
+            // One line when all is well: which languages you can speak, and where to change them.
+            HStack(spacing: 10) {
+                Label("You can speak", systemImage: "globe").font(.headline)
+                languageLabels
+                Spacer(minLength: 8)
+                Button("Change") { NotificationCenter.default.post(name: .openPane, object: Pane.settings.rawValue) }.buttonStyle(.borderless)
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { languageLabels }
-                VStack(alignment: .leading, spacing: 8) { languageLabels }
-            }
-            Text("English + Spanish are selected by default. Speak either language without changing a switch; recognition accuracy still depends on audio and phrase length.")
-                .font(.caption).foregroundStyle(.secondary)
-            Button("Restore English + Spanish") {
-                store.prefs.restoreEnglishSpanish()
-                Task { await c.prepareModel() }
-            }.buttonStyle(.borderless).disabled(c.modelPreparing)
             if !c.modelReady {
                 Text(c.modelStatus).font(.caption).foregroundStyle(.secondary)
                 if !c.modelPreparing {
                     Button("Retry speech setup") { Task { await c.prepareModel() } }.buttonStyle(.bordered)
                 }
             }
-        }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        }.padding(.horizontal, 18).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
             .modifier(BrandPanel())
     }
     @ViewBuilder private var languageLabels: some View {
         ForEach(store.prefs.spokenLanguages, id: \.self) { id in
-            Text(Controller.languageName(id)).font(.callout.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
-                .background(BrandStyle.editor, in: Capsule())
-                .overlay(Capsule().strokeBorder(BrandStyle.border.opacity(0.6)))
+            Text(Controller.languageName(id)).font(.callout.weight(.medium)).foregroundStyle(BrandStyle.green)
+                .padding(.horizontal, 12).padding(.vertical, 6).background(BrandStyle.greenWash, in: Capsule())
         }
     }
 }
@@ -657,7 +688,7 @@ struct NotesPane: View {
                 Button { n.toggle() } label: {
                     Label(n.isRecording ? "End Note Taker" : "Start Note Taker", systemImage: n.isRecording ? "stop.fill" : "record.circle")
                 }
-                .buttonStyle(.borderedProminent).tint(n.isRecording ? .red : store.prefs.palette.color)
+                .buttonStyle(MainButtonStyle(color: n.isRecording ? .red : BrandStyle.greenFill))
                 Button("Show live window") { NoteWindow.shared.show() }
                 Button("Open notes folder") { NSWorkspace.shared.open(NoteTaker.notesDir) }
             }
@@ -866,7 +897,7 @@ struct UpdatesSection: View {
                 Spacer()
                 if u.installing { ProgressView().controlSize(.small) }
                 if u.updateAvailable, let v = u.latest {
-                    Button("Install \(v)") { u.install() }.buttonStyle(.borderedProminent).tint(store.prefs.palette.color).disabled(u.installing)
+                    Button("Install \(v)") { u.install() }.buttonStyle(MainButtonStyle()).disabled(u.installing)
                 } else {
                     Button("Check now") { Task { await u.check(userInitiated: true) } }.disabled(u.installing)
                 }
@@ -966,7 +997,7 @@ struct CollectivIQPane: View {
                     Button {
                         CollectivIQ.showWindow(signIn: true)
                     } label: { Label("Sign in to CollectivIQ", systemImage: "person.crop.circle.badge.checkmark") }
-                    .buttonStyle(.borderedProminent).tint(.purple)
+                    .buttonStyle(MainButtonStyle())
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(6)
             }

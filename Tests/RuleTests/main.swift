@@ -314,13 +314,21 @@ var passed = 0
     }
     for mode in [NSAppearance.Name.aqua, .darkAqua] {
         let appearance = NSAppearance(named: mode)!
-        for foreground in [BrandStyle.ink, BrandStyle.muted, BrandStyle.pink, BrandStyle.cyan] + AppPalette.allCases.map(\.ink) {
-            let a = luminance(foreground, appearance: appearance), b = luminance(BrandStyle.surface, appearance: appearance)
-            check("Logo theme readable text \(mode.rawValue)", (max(a, b) + 0.05) / (min(a, b) + 0.05) >= 4.5)
+        for foreground in [BrandStyle.ink, BrandStyle.muted, BrandStyle.green, BrandStyle.cyan] + AppPalette.allCases.map(\.ink) {
+            for background in [BrandStyle.surface, BrandStyle.canvas, BrandStyle.editor] {
+                let a = luminance(foreground, appearance: appearance), b = luminance(background, appearance: appearance)
+                check("Theme readable text \(mode.rawValue)", (max(a, b) + 0.05) / (min(a, b) + 0.05) >= 4.5)
+            }
         }
+        let fill = luminance(BrandStyle.greenFill, appearance: appearance)
+        check("White text readable on the main button \(mode.rawValue)", 1.05 / (fill + 0.05) >= 4.5)
     }
     let badTheme = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"palette":"invalid","appearance":"invalid"}"#.utf8))
-    check("unknown theme falls back safely", badTheme.palette == .violet && badTheme.appearance == .system)
+    check("unknown theme falls back safely", badTheme.palette == .forest && badTheme.appearance == .light)
+    let oldLook = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"palette":"ocean","appearance":"dark"}"#.utf8))
+    check("settings from before 3.0.6 move to the light green look once", oldLook.palette == .forest && oldLook.appearance == .light && oldLook.look == 2)
+    let chosen = try! JSONDecoder().decode(Prefs.self, from: Data(#"{"palette":"ocean","appearance":"dark","look":2}"#.utf8))
+    check("a choice made in the new look is kept", chosen.palette == .ocean && chosen.appearance == .dark)
 
     // Exercise the actual AppKit hotkey handler with physical modifier bits and controlled time.
     func flags(_ code: UInt16, _ bits: UInt) -> NSEvent {

@@ -45,7 +45,7 @@ public sealed class ResultCard : Form
         busy.TextAlign = ContentAlignment.MiddleRight;
         busy.ForeColor = Color.Gray;
         context.SetBounds(14, 34, 492, 34);
-        context.ForeColor = Color.DimGray;
+        context.ForeColor = Color.DimGray; context.Tag = "muted";
         context.Font = new Font("Segoe UI", 8.5f);
 
         box.Multiline = true;

@@ -1,23 +1,25 @@
 """Shared theme values; color is never the only recording-status indicator."""
-PALETTES = {'violet': '#6e52d4', 'ocean': '#146ec2', 'forest': '#147a57', 'rose': '#b83664', 'amber': '#965a0f'}
+# The 3.0.6 look: a bright window with one green accent ('forest'). Other palettes remain a choice.
+PALETTES = {'violet': '#6e52d4', 'ocean': '#146ec2', 'forest': '#0b7a5c', 'rose': '#b83664', 'amber': '#965a0f'}
+DEFAULT_PALETTE, DEFAULT_MODE = 'forest', 'light'
 MODES = ('system', 'light', 'dark')
-DARK_ACCENTS = dict(zip(PALETTES, ('#b7a7ff', '#86c8ff', '#79dfbc', '#f2a4c4', '#f2cd8a')))
+DARK_ACCENTS = dict(zip(PALETTES, ('#b7a7ff', '#86c8ff', '#5fd9b4', '#f2a4c4', '#f2cd8a')))
 
 
 def colors(dark):
     return dict(zip(('background', 'surface', 'editor', 'text', 'muted', 'border', 'pink', 'cyan'),
-                    ('#101626', '#1b263b', '#121d30', '#edf2fa', '#b9c5d8', '#65748f', '#f3a2cc', '#74d9f1') if dark else
-                    ('#eef2f9', '#ffffff', '#f8fafe', '#202d44', '#526078', '#79869c', '#9a315f', '#12667c')))
+                    ('#12161b', '#1c2229', '#161b21', '#eef1f4', '#aeb7c2', '#3a444f', '#5fd9b4', '#7acfd9') if dark else
+                    ('#f6f7f9', '#ffffff', '#ffffff', '#16202b', '#55606e', '#d5dae1', '#0b7a5c', '#0e6b74')))
 
 
 def css(palette, dark):
-    accent = PALETTES.get(palette, PALETTES['violet'])
-    ink = DARK_ACCENTS.get(palette, DARK_ACCENTS['violet']) if dark else accent
+    accent = PALETTES.get(palette, PALETTES[DEFAULT_PALETTE])
+    ink = DARK_ACCENTS.get(palette, DARK_ACCENTS[DEFAULT_PALETTE]) if dark else accent
     theme = colors(dark)
     background, surface, editor, text, muted, border = (theme[key] for key in ('background', 'surface', 'editor', 'text', 'muted', 'border'))
     return f'''window, notebook {{background:{background};color:{text}}}
     label {{color:{text}}} .title {{font-size:30px;font-weight:700}} .subtitle {{color:{muted}}}
-    .brand-header {{border-bottom:2px solid {theme['cyan']};padding-bottom:16px}}
+    .brand-header {{border-bottom:1px solid {border};padding-bottom:16px}}
     entry, textview, textview text {{background:{editor};color:{text}}}
     entry, scrolledwindow {{border:1px solid {border};border-radius:10px}}
     entry selection, textview text selection {{background:{accent};color:white}}
