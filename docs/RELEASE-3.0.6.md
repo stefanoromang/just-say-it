@@ -1,6 +1,6 @@
 # Just Say It 3.0.6 — a clearer icon, and notes that clean up after themselves
 
-**New icon.** The notebook, pen and microphone now fill the icon, so it's easy to recognize in the Dock, the taskbar and the tray. Same artwork, larger and without the small caption.
+**New icon.** Just the notebook, pen and microphone, on a clear background. The square tile and the small caption are gone, so it's easy to recognize in the Dock, the taskbar and the tray.
 
 **Saved in CollectivIQ, then off your computer.**
 

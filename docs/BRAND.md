@@ -4,7 +4,7 @@
 
 ## The mark
 
-The notebook, pen and glowing microphone are the user's supplied artwork. The original JPEG is kept in `assets/brand/logo-original.jpeg`; it has an opaque checkerboard, not alpha transparency. The icon pipeline crops the artwork, zooms on the notebook, pen and microphone so they fill the tile (the small caption falls outside, which keeps the icon clear at 16 to 32 pixels), adds a fresh silver edge and rounded corners, then exports PNG, ICO and ICNS. The Mac icon sits on Apple's icon grid (824 of 1024) with a soft shadow. No generated substitute is used.
+The notebook, pen and glowing microphone are the user's supplied artwork. The original JPEG is kept in `assets/brand/logo-original.jpeg`; it has an opaque checkerboard, not alpha transparency. The icon is the notebook, pen and microphone alone, on a clear background with no tile. The icon pipeline crops the artwork, lifts those three objects off the dark tile with Apple's on-device Vision (`scripts/cutout.swift`), adds a soft shadow so they read on light and dark backgrounds, then exports PNG, ICO and ICNS.
 
 Rebuild on Mac, with Pillow available: `python3 scripts/build-brand-assets.py`. This is a developer asset tool, not a runtime dependency. App build uses the committed generated files, so users do not install Pillow. The notebook/microphone mark identifies the app; tiny menu/tray status symbols remain simple and use the existing cyan/pink/purple/green/orange activity colors for legibility.
 

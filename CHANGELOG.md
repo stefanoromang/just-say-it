@@ -4,7 +4,7 @@ All notable changes to **Just Say It**, an original app designed and built by **
 
 ## 3.0.6 – 2026-12-21
 
-- **New icon** on Mac, Windows and Linux: the same notebook, pen and microphone artwork, enlarged to fill the tile and without the small caption, so it reads at tray and taskbar sizes. The Mac icon now sits on Apple's icon grid with a soft shadow.
+- **New icon** on Mac, Windows and Linux: just the notebook, pen and microphone from the same artwork, on a clear background. The square tile and the small caption are gone, so it reads at tray and taskbar sizes.
 - **Mac fix:** a "Just Say It Notes" folder that is a link to another location could not be listed, so the app saw no saved notes and never checked or sent older ones. The folder is now resolved first.
 - First public release of the 3.0.5 changes below (3.0.5 was installed locally but never published).
 
