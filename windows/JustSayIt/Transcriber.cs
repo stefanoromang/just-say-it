@@ -60,14 +60,26 @@ public sealed class Transcriber : IDisposable
         File.Move(tmp, path, true);
     }
 
+    readonly object factoryGate = new();
+
     void EnsureFactory(ModelSize m)
     {
-        var path = ModelPath(m);
-        if (factory != null && loadedPath == path) return;
-        factory?.Dispose();
-        factory = WhisperFactory.FromPath(path);
-        loadedPath = path;
+        // One load at a time: the background warm-up and a first dictation may ask together.
+        lock (factoryGate)
+        {
+            var path = ModelPath(m);
+            if (factory != null && loadedPath == path) return;
+            factory?.Dispose();
+            factory = WhisperFactory.FromPath(path);
+            loadedPath = path;
+        }
     }
+
+    /// Loads the speech model into memory in the background, so the first dictation doesn't wait for it.
+    public Task Warm(ModelSize m) => Task.Run(() =>
+    {
+        try { if (ModelExists(m) && !IsRecording) EnsureFactory(m); } catch { /* the first dictation loads it and reports any error */ }
+    });
 
     public void Start()
     {

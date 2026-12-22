@@ -65,12 +65,13 @@ public sealed class Controller : IDisposable
     public async Task PrepareModel()
     {
         var m = store.Prefs.Model;
-        if (Transcriber.ModelExists(m)) { ModelStatus = "Speech model ready (on-device)"; StatusChanged?.Invoke(); return; }
+        if (Transcriber.ModelExists(m)) { ModelStatus = "Speech model ready (on-device)"; StatusChanged?.Invoke(); _ = Transcriber.Warm(m); return; }
         try
         {
             var progress = new Progress<double>(p => { ModelStatus = $"Downloading speech model… {p:P0} (first run only)"; StatusChanged?.Invoke(); });
             await Transcriber.EnsureModel(m, progress);
             ModelStatus = "Speech model ready (on-device)";
+            _ = Transcriber.Warm(m);
         }
         catch (Exception e)
         {

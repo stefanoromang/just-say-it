@@ -13,6 +13,10 @@ namespace JustSayIt;
 /// Ollama model (free, offline) polishes when it is installed.
 public static class TextBrain
 {
+    /// One dictation uses about 150 text patterns (the rules, plus one per learned word). .NET keeps only
+    /// 15 compiled patterns by default and rebuilds the rest each time, which was most of the work.
+    static TextBrain() { if (Regex.CacheSize < 600) Regex.CacheSize = 600; }
+
     static readonly string[] Fillers = { "um", "umm", "uh", "uhh", "uh huh", "er", "erm", "ah", "hmm", "mm", "you know", "i mean", "sort of", "kind of like" };
     const RegexOptions I = RegexOptions.IgnoreCase;
 

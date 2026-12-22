@@ -48,6 +48,15 @@ var passed = 0
     check("inline snippet", inline, "here it is https://x.y thanks")
     check("inline snippet flag", !inlineWhole)
 
+    // Speed guard: text patterns are built once and reused. Rebuilding them each time made this 4x slower.
+    check("patterns are compiled once and reused", TextBrain.regex("[ \\t]+") === TextBrain.regex("[ \\t]+") && TextBrain.regex("(") == nil)
+    check("reused patterns give the same text", TextBrain.replacing("a  b   c", "[ \\t]+", " ") == "a b c" && TextBrain.matches("say it in Spanish", #"(?i)\bspanish\b"#) && !TextBrain.matches("hello", #"\d"#))
+    do {
+        let said = "um so I think we should uh meet on Tuesday no wait Wednesday at 3pm comma and you know send the the report to Laura full stop"
+        let started = Date()
+        for _ in 0..<200 { _ = TextBrain.ruleClean(said) }
+        check("200 dictation cleanups finish well under a second", Date().timeIntervalSince(started) < 1.0)
+    }
     check("edit command", TextBrain.looksLikeEditCommand("make this shorter"))
     check("not edit command", !TextBrain.looksLikeEditCommand("I will be there at noon"))
     check("keepsMeaning rejects answer", !TextBrain.keepsMeaning("Paris", "What's the capital of France"))

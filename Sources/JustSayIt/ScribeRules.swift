@@ -25,6 +25,8 @@ enum ScribeRules {
         ]
         let text = said.trimmingCharacters(in: .whitespacesAndNewlines)
         for p in patterns {
+            // Left on Swift's own matcher: a compiled pattern treats "(?i)" differently for capital-letter
+            // classes, and would take "the" as part of the name in "tell Laura the report is ready".
             if let r = text.range(of: "(?i)" + p, options: .regularExpression), r.upperBound < text.endIndex {
                 let rest = String(text[r.upperBound...])
                 // Keep it only when a real message is left.
@@ -32,6 +34,13 @@ enum ScribeRules {
             }
         }
         return said
+    }
+
+    /// First match of the pattern, like `range(of:options: .regularExpression)`, with the pattern compiled once and reused.
+    static func range(_ text: String, _ pattern: String) -> Range<String.Index>? {
+        guard let re = TextBrain.regex(pattern),
+              let m = re.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) else { return nil }
+        return Range(m.range, in: text)
     }
 
     /// Faithfulness rule for every prompt that rewrites what the user said.
@@ -79,12 +88,12 @@ enum ScribeRules {
         var text = output.trimmingCharacters(in: .whitespacesAndNewlines)
         let greeting = #"(?i)^(?:dear|hi|hello|hey|good morning|good afternoon|good evening|hola|buenos días|buenas tardes|buenas noches|estimad[oa]s?|querid[oa]s?|olá|oi|bom dia|boa tarde|boa noite|prezad[oa]s?|car[oa]|ciao|buongiorno|buonasera|gentile|gentili)\b[^\n,.!:;]{0,60}[,!:;\n]\s*"#
         for _ in 0..<3 {
-        if let range = text.range(of: greeting, options: .regularExpression) {
+        if let range = ScribeRules.range(text, greeting) {
             let opening = String(text[range])
             if !spokenOpening(opening) { text.removeSubrange(range) }
         }
         // Name-like address labels are not a message; preserve names in ordinary source sentences.
-        if let range = text.range(of: #"^([\p{L}][\p{L}'’.-]*(?:[ \t]+[\p{L}][\p{L}'’.-]*){0,4})(?:[:,\n]|\s+[—–-])\s*"#, options: .regularExpression) {
+        if let range = ScribeRules.range(text, #"^([\p{L}][\p{L}'’.-]*(?:[ \t]+[\p{L}][\p{L}'’.-]*){0,4})(?:[:,\n]|\s+[—–-])\s*"#) {
             let prefix = String(text[range]).trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters).union(.symbols))
             let tokens = prefix.split(whereSeparator: \.isWhitespace)
             let absent = !(" " + spoken + " ").contains(" " + norm(prefix) + " ")
@@ -94,7 +103,7 @@ enum ScribeRules {
             if (knownName(prefix) || (absent && nameLike)) && !spokenOpening(prefix) { text.removeSubrange(range) }
         }
         // Known names can also be copied as an unpunctuated address before a new sentence.
-        if let range = text.range(of: #"^([\p{Lu}][\p{L}'’-]*(?:[ \t]+[\p{Lu}][\p{L}'’-]*){0,2})[ \t]+(?=(?:I |The |Please |We |El |La |O |Il |Necesito |Preciso |Vorrei ))"#, options: .regularExpression) {
+        if let range = ScribeRules.range(text, #"^([\p{Lu}][\p{L}'’-]*(?:[ \t]+[\p{Lu}][\p{L}'’-]*){0,2})[ \t]+(?=(?:I |The |Please |We |El |La |O |Il |Necesito |Preciso |Vorrei ))"#) {
             let name = String(text[range]).trimmingCharacters(in: .whitespaces)
             if knownName(name), !spokenOpening(name) { text.removeSubrange(range) }
         }
@@ -108,7 +117,7 @@ enum ScribeRules {
         // A closing and anything after it is boilerplate unless it was spoken.
         if let i = lines.indices.last(where: { idx in
             let line = lines[idx].trimmingCharacters(in: .whitespacesAndNewlines)
-            return line.range(of: #"(?i)^(?:best regards|kind regards|regards|sincerely|yours sincerely|warm regards|best wishes|saludos(?: cordiales)?|atentamente|cordiali saluti|distinti saluti|atenciosamente|cumprimentos|com os melhores cumprimentos)[,.!]*$"#, options: .regularExpression) != nil
+            return ScribeRules.range(line, #"(?i)^(?:best regards|kind regards|regards|sincerely|yours sincerely|warm regards|best wishes|saludos(?: cordiales)?|atentamente|cordiali saluti|distinti saluti|atenciosamente|cumprimentos|com os melhores cumprimentos)[,.!]*$"#) != nil
                 && !(" " + spoken + " ").contains(" " + norm(line) + " ")
         }) { lines = Array(lines[..<i]) }
         text = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)

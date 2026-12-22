@@ -82,9 +82,12 @@ final class Controller: ObservableObject {
     }
 
     func refreshPermissions() {
-        micGranted = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
-        axGranted = Inserter.hasAccessibility
-        screenGranted = ContextReader.hasScreenAccess
+        // This runs every 3 seconds. Only a real change is published, so the windows don't redraw for nothing.
+        let mic = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
+        let ax = Inserter.hasAccessibility, screen = ContextReader.hasScreenAccess
+        if mic != micGranted { micGranted = mic }
+        if ax != axGranted { axGranted = ax }
+        if screen != screenGranted { screenGranted = screen }
     }
 
     func requestMic() {

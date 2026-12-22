@@ -2,6 +2,14 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 3.0.7 – 2026-12-22
+
+- **Text handling about four times faster on Mac and Windows**, found and verified with Fast Anything. Every dictation rebuilt the same text patterns; they are now built once and reused. Mac benchmark: 4.11s to 1.10s (3.7x, 7 runs each way, identical output). Windows: .NET's default cache of 15 patterns was far smaller than the roughly 150 one dictation uses; raised to 600, benchmark about 880ms to 200ms (run with .NET on a Mac, identical output).
+- Windows loads the speech model in the background at startup, so the first dictation doesn't wait for it.
+- Mac no longer redraws its windows every 3 seconds when permissions haven't changed.
+- `scripts/bench.sh` runs the text benchmark with synthetic text. Tests now fail if patterns stop being reused.
+- Tried and not kept: cleaning meeting notes in parallel (no faster with Apple's on-device AI: 15.7s in order, 16.9s at once).
+
 ## 3.0.6 – 2026-12-21
 
 - **New icon** on Mac, Windows and Linux: just the notebook, pen and microphone from the same artwork, on a clear background. The square tile and the small caption are gone, so it reads at tray and taskbar sizes.

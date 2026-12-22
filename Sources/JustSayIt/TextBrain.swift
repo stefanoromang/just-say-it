@@ -12,6 +12,29 @@ enum TextBrain {
 
     // MARK: Fast local rules (always run)
 
+    /// Compiled patterns, kept for the life of the app. Compiling one costs far more than using it,
+    /// and the same few dozen patterns run on every dictation.
+    /// NSCache is safe to use from any thread and drops old entries by itself under memory pressure.
+    nonisolated(unsafe) private static let patterns: NSCache<NSString, NSRegularExpression> = { let c = NSCache<NSString, NSRegularExpression>(); c.countLimit = 600; return c }()
+
+    nonisolated static func regex(_ pattern: String) -> NSRegularExpression? {
+        if let hit = patterns.object(forKey: pattern as NSString) { return hit }
+        guard let made = try? NSRegularExpression(pattern: pattern) else { return nil }
+        patterns.setObject(made, forKey: pattern as NSString)
+        return made
+    }
+
+    /// Whether the pattern matches anywhere in the text.
+    nonisolated static func matches(_ s: String, _ pattern: String) -> Bool {
+        regex(pattern)?.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil
+    }
+
+    /// Same result as `replacingOccurrences(of:with:options: .regularExpression)`, with the pattern compiled once.
+    nonisolated static func replacing(_ s: String, _ pattern: String, _ template: String) -> String {
+        guard let re = regex(pattern) else { return s }
+        return re.stringByReplacingMatches(in: s, range: NSRange(location: 0, length: (s as NSString).length), withTemplate: template)
+    }
+
     static let fillers = ["um", "umm", "uh", "uhh", "uh huh", "er", "erm", "ah", "hmm", "mm", "you know", "i mean", "sort of", "kind of like"]
 
     static func ruleClean(_ input: String) -> String {
@@ -35,10 +58,10 @@ enum TextBrain {
         // Filler words.
         for f in fillers {
             let pattern = "(?i)(?<![\\p{L}'])" + NSRegularExpression.escapedPattern(for: f) + "(?![\\p{L}'])[,.]?"
-            s = s.replacingOccurrences(of: pattern, with: "", options: .regularExpression)
+            s = replacing(s, pattern, "")
         }
         // Stand-alone "like," used as filler.
-        s = s.replacingOccurrences(of: "(?i)(?<=[,.]|^|\\s)like,\\s", with: " ", options: .regularExpression)
+        s = replacing(s, "(?i)(?<=[,.]|^|\\s)like,\\s", " ")
         // Spoken punctuation & layout.
         let spoken: [(String, String)] = [
             ("new paragraph", "\n\n"), ("new line", "\n"), ("next line", "\n"),
@@ -46,17 +69,17 @@ enum TextBrain {
             ("full stop", "."), ("comma", ","), ("colon", ":"), ("semicolon", ";"),
         ]
         for (k, v) in spoken {
-            s = s.replacingOccurrences(of: "(?i)\\s*\\b" + k + "\\b[,.]?\\s*", with: v == "\n" || v == "\n\n" ? v : v + " ", options: .regularExpression)
+            s = replacing(s, "(?i)\\s*\\b" + k + "\\b[,.]?\\s*", v == "\n" || v == "\n\n" ? v : v + " ")
         }
         // Repeated words ("the the").
-        s = s.replacingOccurrences(of: "(?i)\\b(\\w+)(\\s+\\1\\b)+", with: "$1", options: .regularExpression)
+        s = replacing(s, "(?i)\\b(\\w+)(\\s+\\1\\b)+", "$1")
         // Whitespace & punctuation tidy.
-        s = s.replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression)
-        s = s.replacingOccurrences(of: " +([,.!?;:])", with: "$1", options: .regularExpression)
-        s = s.replacingOccurrences(of: "([,.!?;:])(?=[A-Za-z])", with: "$1 ", options: .regularExpression)
-        s = s.replacingOccurrences(of: ",+", with: ",", options: .regularExpression)
-        s = s.replacingOccurrences(of: "^[\\s,.]+", with: "", options: .regularExpression)
-        s = s.replacingOccurrences(of: " *\\n *", with: "\n", options: .regularExpression)
+        s = replacing(s, "[ \\t]+", " ")
+        s = replacing(s, " +([,.!?;:])", "$1")
+        s = replacing(s, "([,.!?;:])(?=[A-Za-z])", "$1 ")
+        s = replacing(s, ",+", ",")
+        s = replacing(s, "^[\\s,.]+", "")
+        s = replacing(s, " *\\n *", "\n")
         s = s.trimmingCharacters(in: .whitespaces)
         return capitalizeSentences(s)
     }
@@ -75,11 +98,11 @@ enum TextBrain {
     static func applyReplacements(_ s: String, _ reps: [Replacement], vocabulary: [String]) -> String {
         var out = s
         for r in reps where !r.heard.isEmpty {
-            out = out.replacingOccurrences(of: "(?i)\\b" + NSRegularExpression.escapedPattern(for: r.heard) + "\\b", with: NSRegularExpression.escapedTemplate(for: r.write), options: .regularExpression)
+            out = replacing(out, "(?i)\\b" + NSRegularExpression.escapedPattern(for: r.heard) + "\\b", NSRegularExpression.escapedTemplate(for: r.write))
         }
         // Enforce exact spelling/casing of dictionary words.
         for w in vocabulary where !w.isEmpty {
-            out = out.replacingOccurrences(of: "(?i)\\b" + NSRegularExpression.escapedPattern(for: w) + "\\b", with: NSRegularExpression.escapedTemplate(for: w), options: .regularExpression)
+            out = replacing(out, "(?i)\\b" + NSRegularExpression.escapedPattern(for: w) + "\\b", NSRegularExpression.escapedTemplate(for: w))
         }
         return out
     }
@@ -93,7 +116,7 @@ enum TextBrain {
         }
         var out = s
         for sn in snippets where !sn.trigger.isEmpty {
-            out = out.replacingOccurrences(of: "(?i)\\binsert\\s+" + NSRegularExpression.escapedPattern(for: sn.trigger) + "\\b[.,]?", with: NSRegularExpression.escapedTemplate(for: sn.text), options: .regularExpression)
+            out = replacing(out, "(?i)\\binsert\\s+" + NSRegularExpression.escapedPattern(for: sn.trigger) + "\\b[.,]?", NSRegularExpression.escapedTemplate(for: sn.text))
         }
         return (out, false)
     }
@@ -219,7 +242,7 @@ enum TextBrain {
         // the plan: without it the model translated Spanish to English or left "dile a Laura" in the message.
         let spoken = NLLanguageRecognizer.dominantLanguage(for: text)
         let english = spoken == .english
-        let namesLanguage = text.range(of: #"(?i)\b(spanish|portuguese|italian|french|german|translat\w*)\b"#, options: .regularExpression) != nil
+        let namesLanguage = matches(text, #"(?i)\b(spanish|portuguese|italian|french|german|translat\w*)\b"#)
         let needsPlan = !english || namesLanguage || text.split(whereSeparator: \.isWhitespace).count > 40
         let planIns = """
         You read what a user dictated to an assistant that writes messages for them. Speech recognition may have misheard some words; fix them from the meaning. The user may mix English, Spanish, Portuguese and Italian.
@@ -286,7 +309,7 @@ enum TextBrain {
 
     /// Numbers (digits) in a text, for checking nothing was lost.
     nonisolated static func numbers(in s: String) -> Set<String> {
-        let re = try! NSRegularExpression(pattern: "\\d+")
+        let re = regex("\\d+")!
         let ns = s as NSString
         return Set(re.matches(in: s, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) })
     }
@@ -329,10 +352,10 @@ enum TextBrain {
 
     static func removePlaceholders(_ s: String) -> String {
         var lines = s.components(separatedBy: "\n")
-        lines = lines.map { $0.replacingOccurrences(of: "\\[[A-Z][A-Za-z ]{1,24}\\]", with: "", options: .regularExpression) }
-        lines = lines.map { $0.replacingOccurrences(of: "[ \\t]+$", with: "", options: .regularExpression) }
+        lines = lines.map { replacing($0, "\\[[A-Z][A-Za-z ]{1,24}\\]", "") }
+        lines = lines.map { replacing($0, "[ \\t]+$", "") }
         while let last = lines.last, last.trimmingCharacters(in: .whitespaces).isEmpty || last.trimmingCharacters(in: .whitespaces) == "," { lines.removeLast() }
-        return lines.joined(separator: "\n").replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
+        return replacing(lines.joined(separator: "\n"), "\n{3,}", "\n\n")
     }
 
     /// A clean version of a whole conversation transcript: fixes misheard words, grammar,
@@ -379,12 +402,12 @@ enum TextBrain {
     /// The cleaned chunk must keep roughly as many speaker lines and most of the content words.
     nonisolated static func keepsDetail(_ cleaned: String, _ original: String) -> Bool {
         func labels(_ s: String) -> Int {
-            s.components(separatedBy: "\n").filter { $0.range(of: #"^\s*(\[[^\]]*\]\s*)?[A-Za-z ]{1,20}:"#, options: .regularExpression) != nil }.count
+            s.components(separatedBy: "\n").filter { matches($0, #"^\s*(\[[^\]]*\]\s*)?[A-Za-z ]{1,20}:"#) }.count
         }
         let lo = labels(original), lc = labels(cleaned)
         if lo > 0 && Double(lc) < Double(lo) * 0.7 { return false }
         if Double(cleaned.count) < Double(original.count) * 0.45 { return false }
-        let numberRegex = try! NSRegularExpression(pattern: "\\d+")
+        let numberRegex = regex("\\d+")!
         let ns = original as NSString
         let numbers = Set(numberRegex.matches(in: original, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) })
         let kept = numbers.filter { cleaned.contains($0) }.count

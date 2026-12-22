@@ -78,6 +78,18 @@ public class HelperTests
         Assert.Equal(expected, TextBrain.LooksLikeEditCommand(s));
 
     [Fact]
+    public void TextPatternsAreKeptInsteadOfRebuilt()
+    {
+        // One dictation uses about 150 patterns; the default cache of 15 rebuilt most of them every time.
+        TextBrain.RuleClean("warm up");
+        Assert.True(System.Text.RegularExpressions.Regex.CacheSize >= 600);
+        const string said = "um so I think we should uh meet on Tuesday no wait Wednesday at 3pm comma and you know send the the report to Laura full stop";
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 200; i++) TextBrain.RuleClean(said);
+        Assert.True(watch.ElapsedMilliseconds < 1000, $"200 cleanups took {watch.ElapsedMilliseconds} ms");
+    }
+
+    [Fact]
     public void KeepsMeaningRejectsAnswers() =>
         Assert.False(TextBrain.KeepsMeaning("Paris", "What's the capital of France"));
 
