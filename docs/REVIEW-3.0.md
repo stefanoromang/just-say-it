@@ -81,3 +81,16 @@ Local: 242 Mac and 164 Windows checks, Linux and distribution tests. Real Apple 
 Local: 356 Mac checks, 175 Windows checks, Linux and distribution tests. GitHub on `ab25d0a`: Tests (five jobs), Windows build and Linux build passed. Real-Windows self-test 20 of 20, including all four looks rendering; the separate job that installs, runs and uninstalls as a standard non-admin Windows user passed. Neither the installer nor the app requests administrator rights (manifest `asInvoker`, checked in the released files). Ten public files match `final/3.0.6/`; the stable Windows download redirects to v3.0.6.
 
 Not checked: the Windows and Linux windows were not viewed on those desktops (colors and layout are covered by tests and the self-test, not by eye). Scrolling the Notetaker conversation did not load anything older than December 10 in a live test, so notes from before then cannot be confirmed by the page and stay on the computer.
+
+## 3.0.7 — faster text handling on Mac and Windows
+
+[v3.0.7 is public and latest](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.7) (tag `4b7982b`). Measured with Fast Anything 3.2.0 on a copy of the text code (the tool refuses the project root because the Mac tests use linked files). Its scan gave whole-command timing only, so Apple's `sample` profiler was used to find the cause: 58% of the benchmark was `TextBrain.ruleClean`, almost all of it compiling regular expressions that were rebuilt on every call.
+
+- **Mac:** patterns are compiled once and kept in a cache. Fast Anything verified the trial against the original: 4.11s to 1.10s, 3.74x, 7 runs each way, identical output, memory 0.81x. One converted pattern (`stripInstruction`) behaved differently when precompiled ("tell Laura the report" lost "the") and was left on the original matcher; a test caught it. The other converted patterns were compared old against new on 1,794 pattern and text pairs with no difference.
+- **Windows:** `Regex.CacheSize` raised from the default 15 to 600. The same benchmark, run with .NET on the Mac: about 880ms to 200ms, identical output. Not timed on a Windows PC.
+- Windows warms the speech model at startup. Mac publishes permission changes only when they change.
+- Not kept: parallel cleanup of meeting notes (15.7s in order, 16.9s at once on Apple's on-device AI).
+
+Local: 359 Mac checks, 176 Windows checks, Linux and distribution tests; real Apple on-device AI 14 of 14, so typed output is unchanged. GitHub on `4b7982b`: Tests (five jobs), Windows build and Linux build passed; real-Windows self-test 20 of 20; install, run and uninstall as a standard non-admin Windows user passed. Ten public files match `final/3.0.7/`; the stable Windows download redirects to v3.0.7. Installed on the Mac at 3.0.7 while the app was not running.
+
+Not measured: the wait a person feels end to end. The text step is a small part of it; speech recognition and the AI take most of the time and were not changed in this release.
