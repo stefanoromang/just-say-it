@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build on Debian 12 x86_64, never on the user's machine.
+# Build on Ubuntu 22.04 x86_64 (the oldest supported system, so it runs on newer ones), never on the user's machine.
 set -eu
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
@@ -17,6 +17,10 @@ python3 -m PyInstaller --noconfirm --clean --onedir --name justsayit \
   --add-data "$ROOT/integrations/captions:captions" --add-data "$ROOT/integrations/ciq:ciq" \
   --add-binary '/usr/bin/ffmpeg:bin' --add-binary '/usr/bin/parec:bin' \
   linux/bundle-entry.py
+# The desktop's own GTK, WebKit, GLib, display, sound-server and C++ runtime libraries are used instead
+# of bundled copies: older copies inside the download clash with the newer ones on recent Debian and Ubuntu
+# (Debian 13 and Ubuntu 24.04 failed to start WebKit). Speech, ffmpeg and Python stay in the download.
+python3 "$ROOT/linux/prune-system-libs.py" linux/dist/bundle/justsayit/_internal
 ARCHIVE=linux/build/payload.tar.gz
 mkdir -p linux/build
 tar -C linux/dist/bundle -czf "$ARCHIVE" justsayit
