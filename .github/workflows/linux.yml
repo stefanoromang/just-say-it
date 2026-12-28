@@ -1,4 +1,4 @@
-name: Debian preview build
+name: Linux build (Debian and Ubuntu)
 on:
   push:
     branches: [main]
@@ -85,3 +85,55 @@ jobs:
               gh release upload '${{ github.event.release.tag_name }}' "$file"
             fi
           done
+  # The same download, installed and started on clean Debian and Ubuntu systems, as a normal user.
+  # Only the system pieces a desktop already has are added (GTK, WebKit, sound); everything else is in the download.
+  distros:
+    needs: user-installer
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12', 'debian:13', 'ubuntu:22.04', 'ubuntu:24.04']
+    container: ${{ matrix.image }}
+    steps:
+      - name: Desktop pieces a Debian or Ubuntu desktop already has (CI only)
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates libgtk-3-0 gir1.2-gtk-3.0 libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1 python3-gi libpulse0 xvfb xauth dbus-x11 dbus
+          (apt-get install -y --no-install-recommends libasound2t64 || apt-get install -y --no-install-recommends libasound2) >/dev/null
+      - uses: actions/download-artifact@v5
+        with:
+          name: JustSayIt-Linux-user-setup
+          path: download
+      - name: Install from the download bundle as a normal user (no sudo) and run its checks
+        run: |
+          useradd --create-home jsi-test
+          mkdir -p /home/jsi-test/dl && tar -xzf download/*download.tar.gz -C /home/jsi-test/dl && chown -R jsi-test /home/jsi-test/dl
+          su - jsi-test -c 'test "$(id -u)" != 0; /bin/sh ~/dl/*setup.run --no-launch; "$HOME/.local/bin/just-say-it" --bundle-check; test -f "$HOME/.local/share/applications/just-say-it.desktop"'
+          su - jsi-test -c 'dbus-run-session -- xvfb-run -a "$HOME/.local/bin/just-say-it" --gtk-smoke'
+          echo "Installed and started on ${{ matrix.image }} as a normal user."
+  deb-install:
+    needs: package
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12', 'debian:13', 'ubuntu:22.04', 'ubuntu:24.04']
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: JustSayIt-Debian-preview
+          path: deb
+      - name: Install the .deb with apt, which pulls its dependencies from the system's own repositories
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ./deb/*.deb
+          dpkg -s just-say-it | grep -E '^(Status|Version):'
+          test -x /usr/bin/just-say-it
+          python3 -c "import ast; ast.parse(open('/usr/share/just-say-it/app.py').read())"
+          echo "The .deb installed on ${{ matrix.image }}."
