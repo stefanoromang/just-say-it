@@ -94,3 +94,16 @@ Not checked: the Windows and Linux windows were not viewed on those desktops (co
 Local: 359 Mac checks, 176 Windows checks, Linux and distribution tests; real Apple on-device AI 14 of 14, so typed output is unchanged. GitHub on `4b7982b`: Tests (five jobs), Windows build and Linux build passed; real-Windows self-test 20 of 20; install, run and uninstall as a standard non-admin Windows user passed. Ten public files match `final/3.0.7/`; the stable Windows download redirects to v3.0.7. Installed on the Mac at 3.0.7 while the app was not running.
 
 Not measured: the wait a person feels end to end. The text step is a small part of it; speech recognition and the AI take most of the time and were not changed in this release.
+
+## 3.0.8 — Linux on Ubuntu as well as Debian
+
+[v3.0.8 is public and latest](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.8) (tag `47902fb`). Until now the Linux download was installed and started only on Debian 12, and Ubuntu was described as "compatible" without a test. Adding Debian 13, Ubuntu 22.04 and Ubuntu 24.04 to CI showed it failed on all three:
+
+- **Ubuntu 22.04:** built on Debian 12, so the bundled Python needed glibc 2.36 and Ubuntu 22.04 has 2.35.
+- **Ubuntu 24.04, Debian 13:** bundled libstdc++ and GLib were older than the system WebKit needs (`CXXABI_1.3.15`, `g_once_init_enter_pointer`).
+
+Fix: build on Ubuntu 22.04 (oldest supported), and remove from the bundle the libraries every Debian and Ubuntu desktop provides (GTK, WebKit, GLib, X and Wayland, sound server, C++ runtime), using the system's own. A first attempt also removed libexpat and libffi, which broke Debian 12 (its libexpat lacks `XML_SetHashSalt16Bytes`, which Ubuntu's Python calls); both are kept bundled. Speech recognition, ffmpeg and Python stay bundled. The download went from 223 MB to 167 MB.
+
+CI on `47902fb`, every job passed: the download installed as a non-root user, `--bundle-check` and the GTK/WebKit startup check, on Ubuntu 22.04, Ubuntu 24.04, Debian 12 and Debian 13; the `.deb` installed with `apt` on the same four; Mac build and rules; Windows build, real-Windows self-test and the standard-user install. Ten public files match `final/3.0.8/`; the stable Windows download redirects to v3.0.8. Mac installed at 3.0.8 while the app was not running.
+
+Not tested: a person using the Linux app on real hardware with a microphone. The CI checks install, start the window and load WebKit in a virtual display; they do not record audio. Linux remains a preview.
