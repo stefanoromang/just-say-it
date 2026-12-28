@@ -25,15 +25,15 @@ Use it for emails, messages, rough drafts, interview notes, bilingual conversati
 
 Speech recognition runs **on your computer** after model setup. Smart writing also runs locally using the platform's available AI engine. Optional CollectivIQ delivery sends text to a separate service using your account; platform captions follow the meeting provider's own processing and permissions. Read [Privacy and local data](#privacy-and-local-data) before enabling recording or automatic delivery.
 
-## Downloads — version 3.0.7
+## Downloads — version 3.0.8
 
 | Platform | Recommended download | Installation |
 |---|---|---|
-| **Mac** | [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.7/JustSayIt-3.0.7-mac-setup.pkg) · [App ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.7/JustSayIt-3.0.7-mac.zip) | Apple silicon, macOS 26+. Package installs to `/Applications` and can request administrator authentication. |
-| **Windows** | [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe) · [Portable ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.7/JustSayIt-3.0.7-win-x64-portable.zip) | Windows 10 2004+ / 11, x64. Per-user GUI setup; no terminal or administrator credentials requested. |
-| **Linux preview** | [Linux download bundle](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.7/JustSayIt-3.0.7-linux-x64-download.tar.gz) | Debian 12+ / compatible Ubuntu, x86_64. Extract and run the included per-user setup; no sudo. |
+| **Mac** | [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.8/JustSayIt-3.0.8-mac-setup.pkg) · [App ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.8/JustSayIt-3.0.8-mac.zip) | Apple silicon, macOS 26+. Package installs to `/Applications` and can request administrator authentication. |
+| **Windows** | [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe) · [Portable ZIP](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.8/JustSayIt-3.0.8-win-x64-portable.zip) | Windows 10 2004+ / 11, x64. Per-user GUI setup; no terminal or administrator credentials requested. |
+| **Linux preview** (Ubuntu and Debian) | [Linux download bundle](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.8/JustSayIt-3.0.8-linux-x64-download.tar.gz) · [.deb package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.8/just-say-it_3.0.8_all.deb) | **Ubuntu 22.04 and 24.04, Debian 12 and 13**, x86_64, each tested on every build. The download bundle installs for your account only, with no sudo. The `.deb` is the system-wide alternative. |
 
-[All release files](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.7) · [SHA-256 checksums](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.7/JustSayIt-3.0.7-SHA256SUMS.txt) · [Release notes](docs/RELEASE-3.0.7.md) · [Changelog](CHANGELOG.md)
+[All release files](https://github.com/stefanoromang/just-say-it/releases/tag/v3.0.8) · [SHA-256 checksums](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.8/JustSayIt-3.0.8-SHA256SUMS.txt) · [Release notes](docs/RELEASE-3.0.8.md) · [Changelog](CHANGELOG.md)
 
 **Windows, no administrator password needed:** double-click the `.exe`, then choose **Install**. It installs for your own Windows account only. Prefer not to install anything? Download the Portable ZIP, unzip it anywhere and double-click `JustSayIt.exe`. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. Do not download **Source code** for normal installation. If you see “Press any key”, you opened an old `.cmd`/`.ps1` launcher, not the compiled installer. [Installation help](windows/INSTALL.txt).
 
@@ -177,7 +177,7 @@ The Writing Desk is the no-drama space between “I said it” and “I’m read
 
 | | Mac | Windows | Linux preview |
 |---|---|---|---|
-| System | macOS 26+ | Windows 10 2004+ / Windows 11 | Debian 12+ / compatible Ubuntu |
+| System | macOS 26+ | Windows 10 2004+ / Windows 11 | Ubuntu 22.04 / 24.04, Debian 12 / 13 |
 | Hardware | Apple silicon M1 or newer | x64-compatible PC; 8 GB RAM recommended | x86_64; working PulseAudio/PipeWire audio service |
 | First speech setup | Apple language assets may download | Whisper model downloads once; default Small is about 470 MB | Bundled speech engine; chosen model downloads once |
 | Smart writing | Apple Intelligence must be enabled/available | Default Qwen 2.5 1.5B local model, about 1.1 GB; optional alternatives | Local Ollama + configured model, installed separately |
@@ -188,9 +188,9 @@ Larger speech/AI models need more memory, disk space and processing time. The Wi
 
 ## Install on Mac
 
-**Double-click setup:** download the [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.7/JustSayIt-3.0.7-mac-setup.pkg) for `/Applications`. End recordings and quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper.
+**Double-click setup:** download the [Mac setup package](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.8/JustSayIt-3.0.8-mac-setup.pkg) for `/Applications`. End recordings and quit Just Say It first. macOS may request administrator authentication and security confirmation: the package is **not Developer ID signed or notarized**. We do not bypass Gatekeeper.
 
-**App ZIP:** extract [JustSayIt-3.0.7-mac.zip](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.7/JustSayIt-3.0.7-mac.zip) and place the app in your chosen Applications folder. Keep one active copy so shortcuts and permissions refer to the intended installation.
+**App ZIP:** extract [JustSayIt-3.0.8-mac.zip](https://github.com/stefanoromang/just-say-it/releases/download/v3.0.8/JustSayIt-3.0.8-mac.zip) and place the app in your chosen Applications folder. Keep one active copy so shortcuts and permissions refer to the intended installation.
 
 **Source / user-local installation:** the following route builds to `~/Applications` rather than using the system package. Read [install-mac.sh](install-mac.sh) before running a downloaded script. It requires Apple's Command Line Tools; installing those may involve a system prompt.
 
@@ -373,7 +373,7 @@ Then turn on **Join my calendar calls automatically**. Sign in to the meeting se
 
 **No administrator password requested by setup.** Installation is per-user. A managed work PC may still forbid unsigned/unapproved executable files; per-user installation does not override that policy.
 
-**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-3.0.7.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
+**Recommended:** [JustSayIt-Windows-Setup.exe](https://github.com/stefanoromang/just-say-it/releases/latest/download/JustSayIt-Windows-Setup.exe). The versioned `JustSayIt-Setup-3.0.8.exe` is identical. It installs in your account's `%LOCALAPPDATA%\Programs\JustSayIt` without elevation. Setup logs automatically to Temp. Optional local-AI download is unchecked by default, so blocked model hosting does not hold up installation; speech/AI readiness is shown in the app.
 
 No PowerShell command is required. The old source launchers now only open the GUI download; they no longer execute an installation script or pause for Enter.
 
@@ -431,7 +431,9 @@ The app cannot check while closed or offline; it resumes when running again. Ins
 
 ## Debian / Linux preview
 
-**No-admin download:** `JustSayIt-3.0.7-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-3.0.7-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-3.0.7-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
+**Tested on Ubuntu 22.04, Ubuntu 24.04, Debian 12 and Debian 13.** On every build, GitHub installs the download as a normal user (no sudo) on each of these four systems and starts the app, and installs the `.deb` on each with `apt`. It uses the desktop's own GTK and WebKit, which every Ubuntu and Debian desktop already has.
+
+**No-admin download:** `JustSayIt-3.0.8-linux-x64-download.tar.gz`. Extract it, open the included `JustSayIt-3.0.8-linux-x64-setup.run`, and choose **Run**. Your desktop may require **Properties › Permissions › Allow executing**; if it opens as text, run `sh JustSayIt-3.0.8-linux-x64-setup.run`. No sudo/root: installs to `~/.local/opt/just-say-it`, with an application-menu shortcut. Python, GTK/WebKit, audio tools and the speech engine are bundled; speech models download on first use. Optional AI uses separately installed local Ollama. The `.deb` is an optional system-managed alternative, not the no-admin route. See [linux/README.md](linux/README.md).
 
 This preview is **not full Mac/Windows parity**: start/end recordings manually and use Copy. No automatic call detection, calendar joining, screen context, global hold key, supported automatic insertion flow or learned dictionary yet. Writing Desk core tools and the logo-inspired light/dark theme are included. Release CI verified a non-root installation, bundled dependencies and GTK/WebKit startup, not real microphone hardware, desktop audio or live meetings. Mac remains the hands-on reference platform.
 

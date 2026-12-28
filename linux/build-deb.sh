@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-VERSION=3.0.7
+VERSION=3.0.8
 OUT="${1:-linux/dist}"
 mkdir -p "$OUT"
 STAGE=$(mktemp -d)

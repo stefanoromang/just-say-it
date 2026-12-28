@@ -2,6 +2,12 @@
 
 All notable changes to **Just Say It**, an original app designed and built by **Stefano Roman Gunness**.
 
+## 3.0.8 – 2026-12-28
+
+- **Linux runs on Ubuntu 22.04 and 24.04 and Debian 12 and 13**, each now tested on every build: the download is installed as a normal user and started, and the `.deb` is installed with `apt`. Before, only Debian 12 was tested, and the download failed to start on the other three.
+- The Linux download is built on Ubuntu 22.04 (the oldest supported system) and uses the desktop's own GTK, WebKit, GLib and C++ runtime instead of bundled older copies, which clashed on Debian 13 and Ubuntu 24.04. Speech recognition, ffmpeg, Python and Python's own libexpat and libffi stay bundled.
+- Mac and Windows unchanged from 3.0.7.
+
 ## 3.0.7 – 2026-12-22
 
 - **Text handling about four times faster on Mac and Windows**, found and verified with Fast Anything. Every dictation rebuilt the same text patterns; they are now built once and reused. Mac benchmark: 4.11s to 1.10s (3.7x, 7 runs each way, identical output). Windows: .NET's default cache of 15 patterns was far smaller than the roughly 150 one dictation uses; raised to 600, benchmark about 880ms to 200ms (run with .NET on a Mac, identical output).
