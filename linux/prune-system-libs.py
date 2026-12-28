@@ -3,6 +3,8 @@
 Older bundled copies of GTK, GLib and the C++ runtime clash with newer system ones (for example WebKit on
 Debian 13 needs a newer libstdc++ than the one the build machine had). The desktop pieces removed here are
 the same ones the GTK interface needs anyway; speech recognition, ffmpeg and Python stay bundled.
+libexpat and libffi stay bundled: the bundled Python is built against Ubuntu's copies (Debian 12's libexpat
+lacks a function Ubuntu's Python calls), and both are backwards-compatible on newer systems.
 """
 from pathlib import Path
 import sys
@@ -10,8 +12,8 @@ import sys
 SYSTEM = ('libgtk-3', 'libgdk-3', 'libgdk_pixbuf', 'libglib-2.0', 'libgobject-2.0', 'libgio-2.0', 'libgmodule-2.0',
           'libgirepository', 'libcairo', 'libpango', 'libharfbuzz', 'libfontconfig', 'libfreetype', 'libatk', 'libatspi',
           'libepoxy', 'libX', 'libxcb', 'libxkbcommon', 'libwayland', 'libdbus-1', 'libsystemd', 'libudev', 'libstdc++',
-          'libgcc_s', 'libicu', 'libpixman', 'libpng16', 'libfribidi', 'libthai', 'libdatrie', 'libgraphite2', 'libexpat',
-          'libffi', 'libpcre2', 'libmount', 'libblkid', 'libselinux', 'libpulse', 'libasound', 'libdrm', 'libgbm',
+          'libgcc_s', 'libicu', 'libpixman', 'libpng16', 'libfribidi', 'libthai', 'libdatrie', 'libgraphite2',
+          'libpcre2', 'libmount', 'libblkid', 'libselinux', 'libpulse', 'libasound', 'libdrm', 'libgbm',
           'libvulkan', 'libbrotli', 'libuuid', 'libcap', 'libgcrypt', 'libgpg-error', 'libjpeg', 'libtiff', 'libwebp',
           'librsvg', 'libxml2', 'libdeflate', 'libLerc', 'libjbig', 'libsharpyuv', 'libtinfo', 'libncursesw', 'libreadline')
 
